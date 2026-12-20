@@ -1,0 +1,37 @@
+{
+  "name": "yun-que",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "start": "npm run dev",
+    "build": "tsc --noEmit && vite build",
+    "harmony:sync": "tsc --noEmit && node scripts/harmony.mjs",
+    "harmony:build": "npm run harmony:sync && node scripts/hap.mjs",
+    "harmony:device": "npm run harmony:sync && node scripts/hap.mjs --device",
+    "harmony:release:check": "node scripts/release-app.mjs --check",
+    "harmony:release": "npm run harmony:sync && node scripts/release-app.mjs",
+    "harmony:release:mac:check": "node scripts/release-app.mjs --keychain --check",
+    "harmony:release:mac": "npm run harmony:sync && node scripts/release-app.mjs --keychain",
+    "harmony:check": "node scripts/device.mjs",
+    "harmony:callback": "node server/huawei-callback/index.mjs",
+    "harmony:install": "npm run harmony:device && node scripts/device.mjs --install",
+    "harmony:pc": "node scripts/pc-emulator.mjs",
+    "bench:10v10": "node --experimental-strip-types scripts/bench-10v10.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "test:harmony": "npm run harmony:sync && node scripts/check-harmony.mjs",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@fontsource/ma-shan-zheng": "^5.3.2",
+    "@playwright/test": "^1.66.1",
+    "json5": "^2.2.3",
+    "typescript": "~5.9",
+    "vite": "^7.3.8"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "layered-image": {
+    "background": "$media:crest_background",
+    "foreground": "$media:crest_foreground"
+  }
+}

@@ -1,0 +1,27 @@
+node_modules/
+dist/
+.DS_Store
+playwright-report/
+test-results/
+# Release archives, device records and AppGallery submission materials stay local.
+/release/
+/docs/harmony/
+# Local DevEco settings and Huawei identifiers are initialized from templates.
+/harmony/build-profile.json5
+/harmony/entry/src/main/module.json5
+agconnect-services*.json
+.env
+.env.*
+!.env.example
+*.log
+*.hap
+*.app
+*.pfx
+*.pem
+*.key
+*.keystore
+*.p12
+*.p7b
+*.csr
+*.cer
+*.jks

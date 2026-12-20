@@ -1,0 +1,74 @@
+.duel-mode .innate {display:none}
+.abilities .innate kbd {font-size:.73rem;padding-inline:.25rem;color:#b8f7e7;border-color:#6ca4a0}
+/* Siege, sight and recall */
+.tower-order {text-align:center;white-space:nowrap;color:#f1d49c;background:#051724ba;padding:.52rem .22rem;font-size:.83rem}
+.defenses,.defenses span {display:flex;align-items:center;gap:.28rem}
+.defenses {justify-content:space-between;color:#bfcfdf;font-size:.8rem;margin:.48rem 0}
+.defenses i {height:.55rem;width:.55rem;border:1px solid #415061;border-radius:1px}
+.defenses i.intact {background:#61c8f7;border-color:#9ddfff}
+.teams section+section .defenses i.intact {background:#ed736e;border-color:#f9ada7}
+.channel,.field-status {position:absolute;pointer-events:none;left:50%;transform:translateX(-50%);letter-spacing:.08em;
+  box-shadow:0 4px 14px #00141dc2;white-space:nowrap;font-size:.93rem;text-align:center}
+.channel {bottom:21%;min-width:18rem;background:linear-gradient(#092336ed,#082933ee);color:#d6fcff;
+  border:1px solid #90d5d9a6;border-radius:.38rem;overflow:hidden;padding:.48rem .88rem .75rem;font-variant-numeric:tabular-nums}
+.channel i {position:absolute;bottom:0;height:.32rem;left:0;background:linear-gradient(90deg,#32bba5,#bafcff);box-shadow:0 0 .7rem #34f8ec}
+.field-status {bottom:29%;background:#032521df;color:#c1ffce;border:1px solid #87db8e99;border-radius:2rem;padding:.23rem .95rem}
+.field-status.revealed {background:#481809df;color:#ffe8b4;border-color:#f9bc63}
+.field-status:empty {display:none}
+.recall {order:-1;flex:none;display:grid;place-items:center;position:relative;width:3.68rem;height:3.68rem;border-radius:50%;
+  background:radial-gradient(#297e89,#092c48 65%,#0e1c32);border:2px solid #98e3e3;box-shadow:0 0 0 3px #061721af,inset 0 0 .55rem #42cde5ab,0 3px 9px #041321aa;color:#c2ffff}
+.recall .icon {width:1.9rem;height:1.9rem;filter:drop-shadow(0 0 5px #2ad6f4)}
+.recall:disabled {opacity:.65}
+.recall em {position:absolute;top:calc(100% + .48rem);font-style:normal;font-size:.93rem;font-weight:600;letter-spacing:.1em;white-space:nowrap;text-shadow:0 1px 4px #020f19,0 1px 5px #020f19}
+.recall kbd {position:absolute;right:-.3rem;bottom:0;min-width:1.34rem;border:1px solid #73a8b7;background:#0b1924;color:#b5efff;border-radius:3px;font:500 .87rem/1.28rem Arial,sans-serif}
+.rank {display:flex;justify-content:center;gap:.28rem;position:absolute;bottom:calc(100% + .29rem);width:100%;left:0}
+.rank i {width:.38rem;height:.38rem;transform:rotate(45deg);background:#091929;box-shadow:0 0 0 1px #091929;outline:1px solid #ceb78488}
+.rank i.active {background:#ffdf86;box-shadow:0 0 0 1px #554023,0 0 7px #ffb241b8}
+
+/* Shop and hero guide */
+.passive {display:block;margin:1rem 0;padding:.62rem .95rem;background:#19444869;border-left:2px solid #54bea9;color:#c2e7e2}
+.passive b {color:#92ebdb;font-weight:600;margin-right:1em;white-space:nowrap}
+dialog.store.team {width:min(95vw,58rem)}
+.store.team .item-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+.item-list button {gap:.8rem;border-radius:.32rem;min-height:6.44rem;transition:background .16s}
+.item-list h3 {display:flex;align-items:center;gap:.56rem;font-size:1.04rem;white-space:nowrap}
+.item-list h3 small {margin:0;font-size:.8rem}
+.item-list p {font-size:.87rem}
+.item-list .suggested {border-color:#b69968;background:linear-gradient(110deg,#51412d88,#152b3d)}
+.item-list h3 em {border:1px solid #ffc9778a;color:#ffda86;border-radius:.22rem;font:500 .75rem/1.4 system-ui;padding:0 .28rem;letter-spacing:0}
+.item-list .item-art {width:3.45rem;height:3.45rem;flex:none;position:relative;border:1px solid #bda171;border-radius:.38rem;box-shadow:0 2px .55rem #030d1866}
+.item-art svg {border-radius:inherit}
+.item-art kbd {position:absolute;bottom:-.24rem;right:-.16rem;background:#081420;border:1px solid #c1b495;color:#ffe9bb;border-radius:.19rem;
+  font:500 .8rem/1.25 Arial,sans-serif;min-width:1.16rem;text-align:center}
+.loadout {display:flex;justify-content:space-around;align-items:center;color:#abc4d6;font-size:.92rem;margin-top:1.25rem}
+.loadout b {margin-left:.32rem;color:#f1e4c7}
+.store.team .continue {max-width:14rem;margin-top:.9rem}
+@media(max-height:580px) and (orientation:landscape) {
+ .recall {width:3.1rem;height:3.1rem}
+ .recall .icon {width:1.6rem;height:1.6rem}
+ .store .panel-inner {padding:.66rem 1.2rem}
+ .balance,.loadout,.store .passive {margin:.55rem auto}
+ .item-list button {min-height:4.9rem;padding:.42rem .64rem}
+ .store .passive {padding:.34rem .66rem}
+ .store.team .continue {margin-top:.44rem}
+ .channel {bottom:26%}
+ .field-status {bottom:37%}
+}
+@media(max-width:720px) {
+ .item-list button {gap:.58rem;padding:.65rem .55rem}
+ .item-list .item-art {width:2.75rem;height:2.75rem}
+ .item-list h3 {gap:.31rem}
+ .tower-order {font-size:.74rem}
+}
+@media(max-width:620px) {
+ dialog.store.team {width:min(96vw,31rem)}
+ .store.team .item-list {grid-template-columns:1fr;gap:.44rem}
+ .item-list button {min-height:5.1rem}
+ .item-list .item-art {width:3.15rem;height:3.15rem}
+ .recall {width:3.1rem;height:3.1rem}
+}
+@media(max-width:480px) {
+ .recall {position:absolute;right:14.7rem;bottom:.15rem}
+ .field-status {bottom:34%}
+ .channel {bottom:27%;min-width:15.6rem}
+}

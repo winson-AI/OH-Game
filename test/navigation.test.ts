@@ -1,0 +1,85 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { obstacles, paths, bases, brushes, camps, teamBounds, towerSpots, width, height } from '../src/game/map.ts'
+import { clearPath, clipMove, nearestWalkable, nextWaypoint, pathTo, walkable } from '../src/game/navigation.ts'
+import type { Point } from '../src/game/types.ts'
+
+test('the four jungle quarters mirror each other and leave all lanes, objectives and brush centers open',()=>{
+  for(const o of obstacles) {
+    assert.ok(obstacles.some(k=>k.x===width-o.x-o.w&&k.y===o.y&&k.w===o.w&&k.h===o.h))
+    assert.ok(obstacles.some(k=>k.x===o.x&&k.y===height-o.y-o.h&&k.w===o.w&&k.h===o.h))
+  }
+  for(const lane of paths) {
+    for(let i=1;i<lane.length;i++)assert.ok(clearPath(lane[i-1],lane[i],64))
+  }
+  for(const p of [...bases,...towerSpots.flat(),...camps,...brushes])assert.ok(walkable(p,58))
+  assert.deepEqual(camps.map(c=>c.camp),['blue','dragon','blue','red','boss','red'])
+})
+
+test('movement respects map edges, wall clearance, tangents and nearest free tap positions',()=>{
+  assert.equal(walkable({x:0,y:0}),false)
+  assert.deepEqual(nearestWalkable({x:-1,y:1e5}),{x:teamBounds.left,y:teamBounds.bottom})
+  for(const {x,y,w,h} of obstacles) {
+    const tap={x:x+w/2,y:y+h/2}
+    assert.equal(walkable(tap),false)
+    const p=nearestWalkable(tap)
+    assert.equal(walkable(p),true)
+    assert.equal(Math.hypot(p.x-tap.x,p.y-tap.y),Math.min(w,h)/2+28)
+    const tangent={x:x-28,y:y-28}
+    assert.ok(clearPath(tangent,{x:x+w+28,y:y-28}))
+    assert.equal(clearPath(tangent,tap),false)
+    assert.ok(walkable(clipMove(tap,{x:x+150,y:y+180})))
+  }
+})
+
+test('a fast dash cannot tunnel through rock, while manual motion slides along its face',()=>{
+  for(const {x,y,w,h} of obstacles) {
+    const a={x:x+w/2-20,y:y-52}
+    const b={x:x+w/2+20,y:y+h+52}
+    assert.ok(walkable(a)&&walkable(b))
+    assert.equal(clearPath(a,b),false)
+    const stopped=clipMove(a,b)
+    assert.ok(Math.abs(stopped.y-(y-28))<.01)
+    assert.ok(stopped.x<b.x&&walkable(stopped))
+    const slide=clipMove(a,b,28,true)
+    assert.ok(Math.abs(slide.x-b.x)<.01&&Math.abs(slide.y-(y-28))<.01&&walkable(slide))
+    const retreat=clipMove(stopped,a)
+    assert.deepEqual(retreat,a)
+  }
+})
+
+function verifyRoute(start:Point,dest:Point,r:number) {
+  let pos=start
+  const end=nearestWalkable(dest,r)
+  for(let i=0;i<24;i++) {
+    const next=nextWaypoint(pos,dest,r)
+    assert.ok(walkable(next,r)&&clearPath(pos,next,r))
+    if(next.x===end.x&&next.y===end.y)return
+    pos=next
+  }
+  assert.fail('trapped while routing '+JSON.stringify({start,dest,pos,r}))
+}
+
+test('paths between all camps, towers, spawn points and grass remain connected at unit sizes',()=>{
+  const stops=[...camps,...bases,...brushes,...towerSpots.flat()]
+  for(const r of [17,19,28,29,41,50]) {
+    for(const a of stops)for(const b of stops)verifyRoute(a,b,r)
+  }
+})
+
+test('repeated short steps go around outcrops without corner oscillation or penetration',()=>{
+  const target={x:3470,y:1020}
+  let p:Point={x:930,y:1020}
+  assert.equal(clearPath(p,target),false)
+  const path=pathTo(p,target)
+  assert.ok(path.length>2)
+  assert.deepEqual(path.at(-1),target)
+  assert.deepEqual(pathTo(target,target),[])
+  for(let i=0;i<1000&&Math.hypot(target.x-p.x,target.y-p.y)>.1;i++) {
+    const v=nextWaypoint(p,target)
+    const dx=v.x-p.x,dy=v.y-p.y,k=Math.min(1,5/Math.hypot(dx,dy))
+    p=clipMove(p,{x:p.x+dx*k,y:p.y+dy*k})
+    assert.ok(walkable(p))
+  }
+  assert.ok(Math.hypot(target.x-p.x,target.y-p.y)<.1)
+})

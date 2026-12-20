@@ -1,0 +1,150 @@
+/* Keep the canvas at (0, 0) for pointer coordinates. Inset only the HUD
+   and menus when ArkWeb exposes display cutouts or system gesture areas. */
+:root {
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px)
+}
+.selection {padding-block:var(--safe-top) var(--safe-bottom);grid-template-columns:minmax(0,1fr)}
+.selection .custom-plan:not([hidden]) {margin-top:var(--safe-top)}
+@media (orientation:landscape) {
+  .selection header {padding-inline:max(3.8vw,var(--safe-left)) max(3.8vw,var(--safe-right))}
+  .hero-info {padding-left:max(var(--margin),calc(var(--safe-left) + .3rem))}
+  .selection footer {padding-inline:max(var(--margin),var(--safe-left)) max(var(--margin),var(--safe-right))}
+  .selection .prepare,.selection .custom-plan:not([hidden]) {right:max(var(--margin),var(--safe-right))}
+  .roster {min-width:0}
+  .selection footer {gap:.7rem}
+}
+dialog {
+  inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  max-width:min(96vw,calc(100vw - var(--safe-left) - var(--safe-right) - 1rem));
+  max-height:min(93dvh,calc(100dvh - var(--safe-top) - var(--safe-bottom) - 1rem))
+}
+.map-area,.scoreboard,.battle-tools,.objective,.kill-feed,.watch-tip,.live-tools {margin-top:var(--safe-top)}
+.battle-tools,.combat,.live-tools {margin-right:var(--safe-right)}
+.map-area,.joystick {margin-left:var(--safe-left)}
+.combat,.joystick,.field-status,.channel {margin-bottom:var(--safe-bottom)}
+.battle .mini {max-width:100%}
+
+/* A small floating desktop window can still have a mouse and keyboard.
+   Keep the stick on hybrid devices where a touch screen is available. */
+@media (pointer:fine) and (hover:hover) and (not (any-pointer:coarse)) and (max-width:800px) {
+  .combat kbd {display:grid}
+  .joystick {display:none}
+  @media (max-width:480px) {
+    .battle .combat {width:auto;transform:none;gap:2.25vw}
+    .battle .combat button {
+      position:relative;inset:auto;margin:0;
+      width:min(12.5vw,3.7rem);height:min(12.5vw,3.7rem)
+    }
+    .battle .combat .attack {width:14vw;height:14vw}
+    .battle .combat em {font-size:min(3vw,.87rem)}
+  }
+}
+/* The launch button's clip-path also clips the normal focus outline. */
+.start:focus-visible>span {box-shadow:inset 0 0 0 .24rem #885019}
+.spectator:has(.live-toggle[aria-expanded=true]) .watch-tip {display:none}
+
+/* Keep the guide beside the skill heading even when a description wraps. */
+@media (orientation:portrait) {
+  .selection {--header:max(8dvh,2.65rem)}
+  .hero-info section {display:grid}
+  .ability-label,.read-guide {grid-area:4 / 1;align-self:center}
+  .ability-label .trail {width:min(11rem,30vw)}
+  .read-guide {position:static;justify-self:end}
+  .selection .mode,.watch-toggle,.prepare {min-height:2.8rem}
+}
+
+/* Two rows leave room to tap all ten heroes without horizontal scrolling. */
+@media (orientation:portrait) and (max-width:540px) and (min-height:560px) {
+  .selection {--footer:28dvh}
+  .roster {display:grid;grid-template-columns:repeat(5,1fr);gap:.44rem;max-width:58dvh}
+  .card {width:100%;height:min(8.1dvh,16vw)}
+  .card .portrait {background-size:465% auto}
+  .card-title {font-size:.91rem;padding-bottom:.13rem}
+  .start {min-height:40px}
+}
+@media (max-width:450px) {
+  header {padding-inline:3vw;gap:.4rem}
+  header nav {gap:1rem}
+  header nav .icon {display:none}
+  .logo {white-space:nowrap}
+}
+@media (max-width:350px) {
+  .selection .logo {font-size:1.28rem}
+  .selection header nav {gap:.6rem}
+}
+@media (orientation:landscape) and (max-width:560px) {
+  .selection {--margin:3vw}
+  .selection header .icon-button {width:2.1rem}
+  .launch {gap:.25rem}
+  .start {min-width:8.9rem}
+  .start .icon,.prepare .icon,.prepare small {display:none}
+  .prepare {padding:.25rem .52rem;gap:.3rem}
+  .card-title {font-size:.84rem;letter-spacing:0;text-indent:0}
+  .custom-plan:not([hidden]) {top:calc(var(--header) + 4.5rem)}
+  .read-guide {white-space:nowrap}
+}
+@media (orientation:landscape) and (max-width:450px) {
+  .selection .mode,.selection .watch-toggle {padding-inline:.15rem}
+  .match-tools {gap:.2rem}
+  .mode .icon {display:none}
+  .start>span {font-size:1.05rem}
+  .start {min-width:8.2rem}
+  .card-title {font-size:.78rem}
+  .hero-info section {width:22rem}
+}
+
+/* Anchor the objective below the portraits, clear of the action buttons. */
+@media (orientation:landscape) and (max-height:550px) {
+  .team .objective {top:6.65rem}
+  .battle .channel {bottom:max(26%,7.7rem)}
+  .battle .field-status {bottom:max(37%,11rem)}
+}
+@media (orientation:landscape) and (max-height:550px) and (max-width:680px) {
+  .team:has(.line-status[data-size="10"]) .objective {top:7.9rem}
+  .spectator .watch-tip {top:5.6rem}
+}
+@media (orientation:landscape) and (max-width:480px) {
+  .spectator .watch-tip {top:8.5rem;padding-inline:1rem}
+}
+@media (min-width:345px) and (max-width:365px) {
+  .combat {transform:none}
+  .joystick {width:7.1rem;height:7.1rem}
+}
+
+/* At tablet and narrow window widths the map and twenty portraits share
+   the same row. Keep the canvas inside the map and allow room for both. */
+@media (orientation:portrait) and (min-width:681px) {
+  :root:has(.battle) {font-size:clamp(12px,1.5vw,21px)}
+}
+@media (min-width:681px) and (max-width:820px),
+       (min-width:681px) and (orientation:portrait) {
+  .battle:not(.spectator) .scoreboard {transform:translateX(-50%) scale(.8);transform-origin:top}
+  .battle:not(.spectator) .map-area {width:min(17vw,10rem);left:.8rem}
+  .battle:not(.spectator) .mini {width:100%}
+  .team .shop kbd,.team .shop span,.rally .icon {display:none}
+  .team .shop {padding-inline:.36rem}
+  .team .rally {min-width:3.4rem}
+}
+@media (max-width:900px),(orientation:portrait) {
+  .battle .instructions {display:none}
+}
+
+/* Free the top right corner for live data and leave the bottom camera
+   target accessible when the second row of 10v10 portraits is shown. */
+@media (max-width:365px) {
+  .spectator .live-tools {top:5.35rem}
+}
+@media (orientation:portrait) {
+  .spectator[data-size="10"] .live-tools {bottom:calc(14rem + var(--safe-bottom))}
+}
+@media (orientation:landscape) {
+  .spectator .live-tools {margin-bottom:var(--safe-bottom)}
+}
+@media (orientation:landscape) and (min-width:821px) {
+  .spectator[data-size="10"] .watch-face .guide-face {
+    --face:min(2.75rem,calc((100vw - var(--safe-left) - var(--safe-right)) / 20 - 1.18rem))
+  }
+}

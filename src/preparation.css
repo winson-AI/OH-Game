@@ -1,0 +1,180 @@
+/* Hero roster and local pre-match setup */
+.roster {gap:min(.72rem,.61vw)}
+.card {width:min(5.75rem,5.92vw,12.8dvh);height:min(7.27rem,7.5vw,16.15dvh)}
+.prepare,.prep-hero,.talents,.rune-slots section,.rune-slots button,.talents button,.rune-row,.map-legend {
+  display:flex;align-items:center
+}
+.prepare {position:absolute;bottom:calc(100% + 1.3rem);right:var(--margin);justify-content:space-around;gap:.69rem;color:#fff0cc;
+  padding:.43rem .8rem .43rem .56rem;border:1px solid #ddb270ad;border-radius:2rem .34rem .34rem 2rem;
+  background:linear-gradient(110deg,#041323df,#142637da 70%,#17191fcc);box-shadow:0 .3rem 1.4rem #00132250}
+.prepare small {display:block;color:#d6dedf;font-size:.78rem;line-height:1.2}
+.prepare .talent-art {height:2.72rem;width:2.72rem}
+.talent-art {display:block;flex:none;border-radius:50%;border:1px solid #e9c98399;width:3rem;height:3rem;background:#071424}
+.rune-row {gap:.15rem;border-left:1px solid #bfab7b5c;padding-left:.58rem}
+.duel-mode .prepare {display:none}
+.rune {display:grid;place-items:center;color:#fff8d6;flex:none;background:linear-gradient(45deg,var(--flame),#fff1b8,var(--flame));
+  width:2.5rem;aspect-ratio:1;position:relative;clip-path:polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%)}
+.rune:before {content:"";position:absolute;inset:1px;clip-path:inherit;background:radial-gradient(ellipse at top,var(--flame),#0a1b38 95%)}
+.rune .icon {position:relative;width:60%;height:60%;filter:drop-shadow(0 1px 2px #010e18)}
+.rune-0 {--flame:#ec5343}
+.rune-1 {--flame:#10c68a}
+.rune-2 {--flame:#50b7ff}
+.prepare .rune {width:1.72rem}
+dialog.preparation {width:min(95vw,48rem)}
+.prep-hero {gap:.68rem;margin:1rem 0;padding-bottom:.8rem;border-bottom:1px solid #cbac7240}
+.prep-hero .guide-face {height:2.7rem;width:2.7rem;border-color:var(--gold)}
+.prep-hero strong {color:var(--ivory);font-weight:500}
+.reset-build {margin-left:auto;color:#9bd4eb;font-size:.92rem;padding:.35rem .7rem;border:1px solid #8db5bf6e;border-radius:.25rem}
+.preparation h3 {margin-bottom:.68rem}
+.talents,.rune-slots section {gap:.7rem}
+.talents button,.rune-slots button {position:relative;flex:1;gap:.74rem;padding:.62rem;border-radius:.35rem;
+  color:#e6f1fc;background:#091b2a9c;border:1px solid #5b738788;font-size:1.03rem;text-align:left}
+.preparation button[aria-pressed="true"] {color:#ffdf97;background:linear-gradient(118deg,#85623850,#1b2934);
+  border-color:#f6cf80;box-shadow:inset 0 0 1rem #eab3470c}
+.preparation button[aria-pressed="true"]:after {content:"";position:absolute;width:.46rem;height:.46rem;top:.36rem;right:.36rem;
+  background:linear-gradient(45deg,#d69841,#fff2a7);transform:rotate(45deg);box-shadow:0 0 .5rem #ffd05685}
+.preparation button small {display:block;margin:0;color:#bdd0e1;font-size:.84rem}
+.talent-detail {color:#cce2ef;margin:.62rem 0 1.3rem;font-size:.95rem;min-height:1.8em}
+.rune-slots section {margin-top:.58rem}
+.rune-slots b {width:3.25rem;color:#ebad9a;font-size:.94rem;font-weight:500}
+.rune-slots section:nth-child(2) b {color:#8be8bf}
+.rune-slots section:nth-child(3) b {color:#79cbff}
+.save-build {margin:1.45rem auto 0;width:14rem}
+.map-legend {justify-content:space-around;background:#071725aa;font-size:.78rem;padding:0 .25rem .42rem}
+.map-legend span:nth-child(1),.camp-status .blue {color:#7fcfff}
+.map-legend span:nth-child(2),.camp-status .red {color:#ff9989}
+.map-legend span:nth-child(3),.camp-status .dragon {color:#ffce7f}
+.map-legend span:nth-child(4),.camp-status span.boss {color:#fda6ff}
+@media(orientation:landscape) and (max-width:960px){
+ .prepare {bottom:calc(100% + .86rem);font-size:.92rem}
+ .card-title {font-size:.89rem;letter-spacing:0}
+ .start {width:min(24vw,40dvh)}
+ .card .portrait {background-size:508% auto}
+}
+@media(orientation:portrait){
+ .roster {gap:0}
+ .card {width:min(8.25vw,8.1dvh);height:min(11.75vw,11.4dvh)}
+ .card-title {letter-spacing:0;font-size:clamp(9px,2.47vw,1rem);padding-bottom:.17rem}
+ .launch {gap:.5rem}
+ .prepare {position:static;border-radius:.28rem;font-size:.89rem;gap:.34rem;padding:.36rem .48rem}
+ .prepare .talent-art {width:1.56rem;height:1.56rem}
+ .prepare .icon,.prepare .rune-row,.prepare small {display:none}
+ .mode {padding:.53rem .45rem;gap:.32rem;font-size:.86rem}
+ .start {width:33vw}
+ .start>span {font-size:1.09rem;letter-spacing:.08em;gap:.28rem}
+}
+@media(max-width:620px){
+ .preparation .panel-inner {padding:1.12rem .95rem}
+ .prep-hero small {display:none}
+ .talents,.rune-slots section {gap:.45rem}
+ .talents button {flex-direction:column;gap:.3rem;text-align:center;padding:.66rem .13rem .4rem}
+ .rune-slots b {width:2.4rem}
+ .rune-slots button {gap:.37rem;padding:.55rem .35rem;min-height:4.6rem}
+ .rune-slots .rune {width:1.98rem}
+ .rune-slots button small {font-size:.76rem}
+ .talent-detail {min-height:3.4em;margin-bottom:.65rem}
+ .save-build {margin-top:1rem}
+}
+@media(max-width:380px){
+ .launch .icon {display:none}
+ .prepare {padding:.33rem .27rem}
+ .rune-slots .rune {width:1.6rem}
+}
+@media(max-height:575px) and (orientation:landscape){
+ .preparation .panel-inner {padding:.75rem 1.2rem}
+ .prep-hero {margin:.46rem 0;padding-bottom:.36rem}
+ .talent-detail,.save-build {margin:.55rem auto}
+ .talents button,.rune-slots button {padding:.35rem .6rem}
+ .rune-slots .rune,.talents .talent-art {width:2rem;height:2rem}
+ .prepare .rune-row {display:none}
+}
+
+/* In-game summoner, buffs and crafting */
+body:has(.battle) #status {top:12rem}
+@media(max-height:580px) and (orientation:landscape) {body:has(.battle) #status {top:6.5rem}}
+@media(max-width:680px) and (orientation:portrait) {body:has(.battle) #status {top:13.5rem}}
+.summon {order:-1;position:relative;flex:none;display:grid;place-items:center;width:3.88rem;height:3.88rem;border-radius:50%;
+  border:2px solid #ebce88;background:#082339;box-shadow:0 0 0 3px #061721af,0 3px 12px #00182bba;color:#fff2bf;touch-action:none}
+.summon.aiming {box-shadow:0 0 20px #fae77e}
+.summon b:not(:empty) {position:absolute;display:grid;place-items:center;inset:0;border-radius:50%;background:#021326c9;font:600 1.28rem Arial}
+.summon em {position:absolute;top:calc(100% + .48rem);font-size:.93rem;font-weight:600;font-style:normal;letter-spacing:.1em;white-space:nowrap;text-shadow:0 1px 4px #020f19,0 1px 5px #020f19}
+.summon kbd {position:absolute;right:-.3rem;bottom:0;min-width:1.34rem;border:1px solid #b48e5d;background:#071622;color:#ffdf98;border-radius:3px;font:500 .87rem/1.28rem Arial}
+.team .boon:not(:empty) {background:none;display:flex;flex-wrap:wrap;gap:.3rem;padding:0;pointer-events:none;flex-basis:100%}
+.boon span:not(:empty) {font-size:.83rem;padding:.23rem .47rem;border:1px solid currentColor;border-radius:.28rem;background:#061423da;line-height:1.2}
+.boon .blue {color:#70d4ff}
+.boon .red {color:#ff9882}
+.boon .boss {color:#f1afff}
+.boon span:empty {display:none}
+.battle-build {margin:.8rem auto 0;text-align:center;color:#ffe6b8;font-size:.87rem}
+.team .shop {padding-inline:.42rem;gap:.33rem}
+.shop-head,.shop-tabs,.product,.materials,.materials button {display:flex;align-items:center}
+.shop-head {justify-content:center;gap:.8rem}
+.team .shop-head {justify-content:space-between;margin:.55rem 0 1rem;border-bottom:1px solid #8b9caf54}
+.shop-tabs button {position:relative;font-size:1rem;letter-spacing:.1em;padding:.72rem 1.5rem;color:#aabed4}
+.shop-tabs button[aria-pressed="true"] {color:var(--gold);background:linear-gradient(transparent,#ffd57b1f);box-shadow:inset 0 -2px #ebbb62}
+.shop-tabs i {position:absolute;top:.57rem;right:.63rem;width:.47rem;height:.47rem;background:#ffcc60;border-radius:50%;box-shadow:0 0 .54rem #ffcc75}
+.forge {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.forge section {border:1px solid #3e596d;padding:1rem .85rem;border-radius:.38rem;background:linear-gradient(120deg,#1a3244,#0e2131)}
+.forge section.ready {border-color:#eac487;background:linear-gradient(130deg,#504331aa,#0e2131)}
+.forge section.owned {border-color:#4c9f8b}
+.product {gap:.93rem}
+.product svg {width:3.65rem;height:3.65rem;flex:none;border-radius:.29rem;border:1px solid #e6bf7b}
+.product p {font-size:.88rem;line-height:1.4}
+.materials {margin-top:.95rem;gap:.38rem;color:#9fb6c8}
+.materials button {border:1px solid #52687b;background:#071827;flex:1;gap:.36rem;justify-content:center;min-height:3.45rem;color:#e4eff6;white-space:nowrap;
+  border-radius:.3rem;font-size:.87rem}
+.materials svg:not(.icon) {width:1.82rem;height:1.82rem;border-radius:.19rem}
+.materials small {display:block;margin:0;font-size:.75rem;color:#aabfcf}
+.materials button:not(:disabled) {color:var(--ivory);border-color:#dfbd81}
+.materials button:not(:disabled) small {color:#ffd680}
+.materials button.supplied small,.owned [data-craft] {color:#90e4c9}
+.materials [data-craft] {flex:.72;gap:0;flex-direction:column;color:#95aabd}
+.materials [data-craft]:not(:disabled),.materials [data-craft]:not(:disabled) small {color:#302510}
+.materials [data-craft]:not(:disabled) {background:linear-gradient(#ffe6af,#dba350);font-weight:600}
+.forge-note {margin-top:.82rem;font-size:.86rem;line-height:1.45;text-align:center}
+@media(max-width:960px) {
+ .team .instructions {font-size:.8rem}
+ .materials {gap:.22rem}
+ .materials svg:not(.icon) {width:1.48rem;height:1.48rem}
+ .materials button {gap:.19rem}
+}
+@media(max-height:580px) and (orientation:landscape) {
+ .summon {width:3.3rem;height:3.3rem}
+ .team .shop-head {margin:0 0 .42rem}
+ .shop-tabs button {padding:.45rem 1.15rem}
+ .forge section {padding:.55rem}
+ .product svg {width:2.83rem;height:2.83rem}
+ .materials {margin-top:.53rem}
+ .materials button {min-height:3rem}
+ .forge-note {margin:.55rem 0}
+}
+@media(max-width:780px) {
+ .forge section {padding:.67rem .52rem}
+ .materials .icon {display:none}
+ .team .shop {padding-inline:.25rem}
+}
+@media(max-width:680px) {
+ .forge {grid-template-columns:1fr;gap:.65rem}
+ .shop-tabs button {padding:.59rem .64rem;font-size:.9rem}
+ .shop-tabs i {top:.26rem;right:.12rem}
+ .team .shop-head {gap:.3rem;margin:.25rem 0 .69rem}
+ .balance {white-space:nowrap;font-size:.9rem}
+ .materials {gap:.42rem}
+ .materials .icon {display:block}
+ .forge section {padding:.61rem .77rem}
+ .product svg {width:3rem;height:3rem}
+ .materials {margin-top:.54rem}
+ .materials button {min-height:3rem;gap:.31rem}
+ .summon {width:3.3rem;height:3.3rem}
+ .team .combat {gap:.64rem}
+}
+@media(max-width:480px){
+ .team .combat {gap:1.12rem}
+ .summon {position:absolute;right:10.6rem;bottom:5.77rem}
+}
+@media(max-width:355px){
+ .materials .icon {display:none}
+ .materials {gap:.25rem}
+ .materials svg:not(.icon) {width:1.28rem;height:1.28rem}
+}
+

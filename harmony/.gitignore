@@ -1,0 +1,22 @@
+.hvigor/
+.idea/
+.ohos/
+.preview/
+.build/
+build/
+oh_modules/
+node_modules/
+local.properties
+*.p12
+*.pfx
+*.pem
+*.key
+*.p7b
+*.cer
+*.csr
+*.jks
+*.keystore
+signing/
+# Created by npm run harmony:sync and included in the portable DevEco project.
+entry/src/main/resources/rawfile/game/
+entry/src/main/ets/GameFiles.ets

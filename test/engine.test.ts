@@ -1,0 +1,227 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../src/game/engine.ts'
+import { heroes } from '../src/game/heroes.ts'
+
+function duel(hero: number) {
+  const game = new Game(hero, 3)
+  game.units = game.units.filter(a => a.kind !== 'minion' && a.kind !== 'ranged')
+  game.player.x = 1350
+  game.enemy.x = 1480
+  game.enemy.stunned = 6
+  game.player.cooldown = 6
+  return game
+}
+
+test('all thirty skills can fire and respect their individual cooldowns', () => {
+  assert.equal(heroes.length, 10)
+  for (const [index, hero] of heroes.entries()) {
+    for (const [slot, skill] of hero.skills.entries()) {
+      const g = duel(index)
+      assert.equal(g.cast(slot), true, skill.name)
+      assert.equal(g.cast(slot), false, skill.name)
+      assert.equal(g.player.cds[slot], skill.cd)
+      g.tick(0.9)
+      assert.ok(g.player.cds[slot] < skill.cd)
+      if (slot === 0 || (index !== 5 && (slot !== 1 || ![1, 3, 7].includes(index)))) assert.ok(g.enemy.hp < g.enemy.maxHp, skill.name)
+    }
+  }
+})
+
+test('sword storm follows its caster and stops on death', () => {
+  const g = duel(0)
+  g.cast(1)
+  assert.ok(g.player.shield > 0)
+  g.cast(2)
+  g.tick(0.1)
+  const hp = g.enemy.hp
+  g.player.x = 1150
+  g.tick(0.5)
+  assert.equal(g.enemy.hp, hp)
+  g.player.x = 1350
+  g.tick(0.5)
+  assert.equal(g.enemy.hp, hp - 65)
+  g.enemy.stunned = 0
+  g.player.shield = 0
+  g.player.hp = 1
+  g.tick(0.35)
+  assert.equal(g.player.hp, 0)
+  const afterDeath = g.enemy.hp
+  g.tick(1)
+  assert.equal(g.enemy.hp, afterDeath)
+})
+
+test('fire arrows count a single hit per target and the leap reverses aim', () => {
+  const g = duel(1)
+  g.cast(0)
+  assert.equal(g.enemy.maxHp - g.enemy.hp, Math.round(g.player.damage * 1.55))
+  const before = g.player.x
+  g.cast(1, g.enemy)
+  assert.equal(g.player.x, before - 190)
+  assert.ok(g.player.rapid > 0)
+  g.tick(4)
+  assert.equal(g.player.rapid, 0)
+})
+
+test('frost crowd control, delayed blast and escaping its radius', () => {
+  const g = duel(2)
+  g.enemy.stunned = 0
+  g.cast(0)
+  assert.equal(g.enemy.slowed, 2)
+  g.cast(1)
+  assert.equal(g.enemy.stunned, 1.2)
+  g.cast(2)
+  const hp = g.enemy.hp
+  g.tick(0.79)
+  assert.equal(g.enemy.hp, hp)
+  g.tick(0.01)
+  assert.equal(g.enemy.hp, hp - Math.round(g.player.damage * 3.65))
+  const escaped = duel(2)
+  escaped.cast(2, escaped.enemy)
+  escaped.enemy.x += 300
+  escaped.tick(1)
+  assert.equal(escaped.enemy.hp, escaped.enemy.maxHp)
+})
+
+test('guardian recovers, gains a temporary shield and stuns on landing', () => {
+  const g = duel(3)
+  g.player.hp -= 300
+  g.cast(1)
+  assert.equal(g.player.hp, g.player.maxHp - 145)
+  assert.equal(g.player.shield, 248)
+  g.enemy.stunned = 0
+  g.cast(2)
+  assert.equal(g.enemy.stunned, 1.5)
+  g.enemy.stunned = 5
+  g.tick(4)
+  assert.equal(g.player.shield, 0)
+})
+
+test('assassin lifesteal, execution, rewards and respawn', () => {
+  const g = duel(4)
+  g.player.hp -= 180
+  const hp = g.player.hp
+  g.cast(0)
+  assert.ok(g.player.hp > hp)
+  g.enemy.hp = 410
+  g.cast(2)
+  assert.equal(g.enemy.hp, 0)
+  assert.equal(g.player.kills, 1)
+  assert.equal(g.enemy.deaths, 1)
+  assert.equal(g.player.gold, 100)
+  g.tick(g.enemy.respawn)
+  assert.equal(g.enemy.hp, g.enemy.maxHp)
+  assert.equal(g.enemy.respawn, 0)
+})
+
+test('movement goes around allied towers and stays inside the map', () => {
+  const g = new Game(0, 4)
+  g.direction({ x: 1, y: 0 })
+  g.tick(4)
+  assert.ok(g.player.x > 1100)
+  g.direction({ x: 0, y: 0 })
+  g.move({ x: -1, y: 1200 })
+  g.tick(6)
+  assert.equal(g.player.x, 100)
+  assert.equal(g.player.y, 830)
+  g.attack()
+  g.tick(0.5)
+  assert.ok(g.player.x > 100)
+})
+
+test('gold spending, stat changes, caps and cooldown reduction', () => {
+  const g = new Game(0, 4)
+  const a = g.player
+  assert.equal(g.buy(0), false)
+  g.tick(1)
+  assert.equal(a.gold, 2)
+  a.gold = 1000
+  const oldDamage = a.damage
+  for (let i = 0; i < 5; i++) assert.ok(g.buy(0))
+  assert.equal(g.buy(0), false)
+  assert.equal(a.damage, oldDamage + 70)
+  assert.equal(a.gold, 500)
+  const oldHp = a.hp
+  g.buy(1)
+  assert.equal(a.hp, oldHp + 150)
+  g.buy(2)
+  g.cast(0)
+  assert.equal(a.cds[0], 4 * 0.94)
+  g.tick(a.cds[0])
+  assert.ok(g.cast(0))
+})
+
+test('towers reduce damage without a wave and prioritize creeps on first contact', () => {
+  for (const withWave of [false, true]) {
+    const g = new Game(0, 1)
+    const tower = g.units.find(a => a.team === 1 && a.kind === 'tower')!
+    g.player.x = tower.x - 94
+    const creep = g.units.find(a => a.team === 0 && a.kind === 'minion')!
+    if (withWave) creep.x = tower.x - 180
+    g.attack(tower)
+    g.tick(0.01)
+    assert.equal(tower.focus, withWave ? creep : g.player)
+    assert.equal(tower.maxHp - tower.hp, withWave ? 100 : 35)
+    g.cast(0, tower)
+    assert.equal(tower.maxHp - tower.hp, withWave ? 100 : 35)
+  }
+})
+
+test('a core cannot be attacked until the tower falls, and victory freezes play', () => {
+  const g = duel(0)
+  const core = g.units.find(a => a.team === 1 && a.kind === 'core')!
+  const tower = g.units.find(a => a.team === 1 && a.kind === 'tower')!
+  g.player.cooldown = 0
+  g.player.x = core.x - 92
+  g.attack(core)
+  g.tick(0.1)
+  assert.equal(core.hp, core.maxHp)
+  tower.hp = 0
+  core.hp = 1
+  g.attack(core)
+  g.tick(0.1)
+  assert.equal(g.winner, 0)
+  const end = g.time
+  g.tick(30)
+  assert.equal(g.time, end)
+  assert.equal(g.cast(0), false)
+  assert.equal(g.buy(0), false)
+})
+
+test('each computer opponent can finish a game against an idle defender', () => {
+  for (const i of heroes.keys()) {
+    const g = new Game(0, i)
+    g.tick(180)
+    assert.equal(g.winner, 1)
+    assert.ok(g.enemy.level > 1)
+    assert.ok(g.units.length < 40)
+    assert.ok(g.effects.length < 100)
+  }
+})
+
+test('a full game can be won with ordinary move, attack, skill and shop inputs', () => {
+  const g = new Game(0, 4)
+  const a = g.player
+  const distance = (b: typeof a, c = a) => Math.hypot(b.x - c.x, b.y - c.y)
+  while (g.time < 300 && g.winner === null) {
+    const tower = g.units.find(b => b.team === 1 && b.kind === 'tower')!
+    const core = g.units.find(b => b.team === 1 && b.kind === 'core')!
+    const objective = tower.hp ? tower : core
+    const covered = g.units.some(b => b.team === 0 && (b.kind === 'minion' || b.kind === 'ranged')
+      && distance(b, objective) < objective.range)
+    if (!covered && a.x > objective.x - objective.range - 50)
+      g.move({ x: objective.x - objective.range - 90, y: 500 })
+    else if (g.enemy.hp && distance(g.enemy) < 425) g.attack(g.enemy)
+    else g.attack()
+    if (a.gold >= 100 && !g.buy(0) && !g.buy(1)) g.buy(2)
+    const skills = heroes[a.hero].skills
+    if (g.units.some(b => b.team === 1 && b.hp && b.kind !== 'tower' && b.kind !== 'core'
+      && distance(b) < skills[0].range)) g.cast(0)
+    for (const slot of [1, 2]) if (g.enemy.hp && distance(g.enemy) < skills[slot].range) g.cast(slot)
+    g.tick(0.25)
+  }
+  assert.equal(g.winner, 0)
+  assert.ok(a.cs > 0)
+  assert.ok(a.kills > 0)
+  assert.ok(a.level > 1)
+})

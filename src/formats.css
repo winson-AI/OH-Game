@@ -1,0 +1,111 @@
+/* Team size and spectator selection */
+.match-tools,.participation,.watch-toggle,.participation button {display:flex;align-items:center}
+.match-tools {align-self:stretch;justify-content:center;gap:.47rem;white-space:nowrap}
+.mode,.watch-toggle {font-size:.91rem;gap:.36rem;letter-spacing:.05em;min-height:2.18rem;padding:.2rem .68rem;justify-content:center}
+.mode em {font-style:normal}
+.mode .icon,.watch-toggle .icon {width:1.14rem;height:1.14rem}
+.mode .icon:last-child {width:.92rem}
+.watch-toggle {color:#b8e6fb;background:#082337bf;border:1px solid #89d5fd75;border-radius:.24rem}
+.watch-toggle:hover {border-color:#bdeeff;background:#12354a}
+
+.settings .queue {gap:.62rem;margin:1.24rem 0 1.4rem}
+.settings .queue button {border-radius:.25rem;padding:.67rem .32rem}
+.settings .queue .icon {width:1.22rem;height:1.22rem;margin-right:.3rem}
+.settings .queue strong {font:600 1.12rem/1.4 system-ui,sans-serif;letter-spacing:.05em;vertical-align:middle}
+.settings .queue small {margin-left:.38rem;vertical-align:middle;font-size:.82rem}
+.settings .queue button[aria-pressed=true] {background:linear-gradient(125deg,#fbe09e32,#ffca6808);box-shadow:inset 0 -2px #f9d59272}
+.participation {padding:3px;border:1px solid #7990a159;background:#071626;border-radius:.3rem;margin-bottom:1rem}
+.participation button {flex:1;gap:.4rem;justify-content:center;color:#b6c7d5;padding:.44rem .24rem;border-radius:.17rem;font-size:.94rem}
+.participation button[aria-pressed=true] {color:#ffdfa7;background:linear-gradient(112deg,#6f5840,#413935);box-shadow:inset 0 0 0 1px #ffd9978c}
+.participation button[data-spectator=true][aria-pressed=true] {color:#c9f4ff;background:linear-gradient(112deg,#214963,#1b354c);box-shadow:inset 0 0 0 1px #a2dcff96}
+.settings .roles button {border-radius:.18rem}
+.settings .tower-order {word-spacing:.35rem}
+.settings .lineup {justify-content:space-around}
+.settings .lineup .guide-face {display:block;margin:0 auto .26rem}
+.draft-10 .lineup {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem .22rem}
+.draft-10 .lineup .guide-face {width:2.82rem;height:2.82rem}
+.duel-pair {display:flex;align-items:center;justify-content:space-around;margin-top:.76rem;color:var(--gold)}
+.settings .duel-pair>div {
+  --side:#89ddff;
+  display:grid;align-items:center;grid-template-columns:auto auto;gap:0 .6rem;padding:.46rem .68rem;
+  background:linear-gradient(125deg,#1b649544,#0a1e31);border-radius:.24rem;margin:0
+}
+.settings .duel-pair>.rival {--side:#ffac9c;background:linear-gradient(235deg,#95383052,#0a1e31)}
+.settings .duel-pair .guide-face {display:grid;place-items:center;grid-row:span 2;width:3rem;height:3rem;border-color:var(--side);color:var(--side);margin:0}
+.duel-pair strong {font-weight:500;color:var(--ivory)}
+.duel-pair>div small {margin:0;color:var(--side);font-size:.84rem}
+.settings .draft-intro p {font-size:.9rem;min-height:3.65rem}
+.settings .confirm-mode {margin-top:1.2rem}
+@media(max-width:960px),(max-height:620px) {
+ .mode,.watch-toggle {font-size:.85rem;gap:.31rem;padding-inline:.44rem}
+ .mode span {margin:0}
+}
+@media(orientation:portrait) {
+ .match-tools {align-self:center;gap:.3rem}
+ .mode,.watch-toggle {font-size:.86rem;min-height:2.5rem;padding-inline:.38rem;gap:.28rem;letter-spacing:0}
+ .settings .queue small {display:none}
+}
+@media(orientation:portrait) and (max-width:920px) {
+ .settings .draft {display:block}
+ .settings .draft .overview {width:60%;max-width:14.4rem;margin:.78rem auto}
+}
+@media(max-width:720px) {
+ .settings .queue button {padding:.48rem .2rem}
+ .settings .queue {margin:.9rem 0}
+ .mode .icon:first-child {display:none}
+ .mode,.watch-toggle {padding-inline:.33rem;gap:.24rem}
+ .settings .tower-order {word-spacing:normal}
+}
+@media(orientation:portrait) and (max-width:660px) {.watch-toggle .icon {display:none}}
+@media(max-width:560px) {
+ .mode em,.watch-toggle .icon {display:none}
+ .settings .queue {gap:.42rem}
+ .settings .queue .icon {width:1.1rem;height:1.1rem;margin-right:.22rem}
+ .settings .queue strong {font-size:1rem}
+ .settings .draft .overview {width:62%;max-width:14.4rem}
+ .settings .draft-intro p {min-height:2.97rem}
+ .settings .roles {gap:.42rem;margin:.52rem 0}
+ .settings .roles button {padding:.46rem .1rem}
+ .settings .lineup {margin-top:.5rem}
+ .settings .confirm-mode {margin-top:.94rem}
+ .participation {margin-bottom:.75rem}
+}
+@media(max-width:380px) {
+ .settings .queue .icon {display:none}
+ .duel-pair>div {gap:0 .4rem;padding:.42rem}
+}
+@media(max-height:580px) and (orientation:landscape) {
+ .mode,.watch-toggle {min-height:2.32rem;font-size:.86rem;padding:.14rem .36rem;gap:.22rem}
+ .mode .icon:first-child,.watch-toggle .icon {display:none}
+ .settings .queue {margin:.53rem 0}
+ .settings .queue button {padding:.27rem .25rem}
+ .settings .roles {margin:.42rem 0}
+ .settings .roles button {padding:.28rem .1rem}
+ .settings .draft-intro p {min-height:2.95rem}
+ .settings .lineup {margin-top:.48rem}
+ .settings .lineup .guide-face {width:2.42rem;height:2.42rem;margin-bottom:.1rem}
+ .settings .confirm-mode {margin-top:.66rem}
+ .participation {margin-bottom:.48rem}
+ .participation button {padding:.22rem .2rem}
+}
+@media(max-height:580px) and (orientation:landscape) and (min-width:561px) {
+ .draft-10 .lineup {grid-template-columns:repeat(10,minmax(0,1fr));gap:.1rem}
+ .settings .draft-10 .guide-face {width:2.04rem;height:2.04rem}
+}
+
+.preview-title {display:flex;align-items:center;justify-content:space-between}
+.edit-plan {font:500 .94rem system-ui;color:#aee6ff;display:inline-flex;gap:.17rem;align-items:center;padding:.24rem .42rem;
+  background:#19446a66;border:1px solid #5b9dbe8f;border-radius:.21rem}
+.custom-plan:not([hidden]) {position:absolute;z-index:1;right:var(--margin);top:calc(var(--header) + 1.45rem);
+  padding:.64rem .96rem;background:linear-gradient(125deg,#0a2033f2,#07131bdd);border:1px solid #edcc8bbb;border-radius:.3rem;
+  box-shadow:0 .23rem .62rem #0005;display:grid;gap:.35rem}
+.custom-plan span {display:flex;align-items:center;justify-content:center;gap:.52rem;letter-spacing:.09em;font-size:1.06rem;color:var(--ivory)}
+.custom-plan .icon {color:var(--gold)}
+.custom-plan small {display:flex;gap:.75rem;font-size:.82rem}
+.custom-plan b {color:#89ddff;font-weight:500}
+.custom-plan b+b {color:#ffada1}
+@media (orientation:portrait),(max-height:490px) {
+ .custom-plan:not([hidden]) {top:calc(var(--header) + .86rem);padding:.47rem .65rem}
+ .custom-plan span {font-size:.97rem;gap:.38rem}
+ .custom-plan small {display:none}
+}
