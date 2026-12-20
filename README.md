@@ -1,12 +1,20 @@
 # 云阙战纪
 
-用 TypeScript、Canvas 2D、Web Audio 和 Vite 制作的本地推塔游戏。「云海古道」提供 1V1，「云海三境」提供 3V3、5V5 和 10V10。四种模式都可亲自上场或观看全 AI 对战，默认是 5V5 人机。浏览器本地版可离线游玩。鸿蒙发布版需要华为游戏登录。
+在云海古道与对手单挑，或带队在云海三境争龙、拆塔、攻破水晶。四种规模都能亲自上场，也能给红蓝双方排兵布阵，观看全 AI 对战。
+
+[![《云阙战纪》宣传片预览，点击下载两分钟完整版](video/preview.webp)](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4)
+
+**[下载完整宣传片（MP4，02:00，1080p）](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4)**　[片段索引与配乐](video/README.md)　[操作指南](#操作)
+
+游戏使用 TypeScript、Canvas 2D、Web Audio 和 Vite 开发。浏览器本地版可离线游玩，默认进入 5V5 人机选人页。鸿蒙发布版需要华为游戏登录。
 
 ## 启动
 
-需要 Node.js 22.18 或更新版本和 npm。在项目目录执行以下命令。
+需要 Node.js 22.18 或更新版本和 npm。已有源码时，在项目目录执行最后两行即可。
 
 ```sh
+git clone https://github.com/winson-AI/OH-Game.git
+cd OH-Game
 npm ci
 npm run dev
 ```
