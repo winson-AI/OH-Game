@@ -1,18 +1,22 @@
 # 云阙战纪 · OH-Game
 
-**简体中文** · [English](README.en.md)　｜　[下载与安装](#下载与安装) · [操作指南](#操作) · [从源码启动](#启动)
+[English](README.en.md) · **[下载 v1.2.2（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.2.2)** · [安装说明](#下载与安装) · [▶ 播放宣传片](#宣传片) · [操作指南](#操作)
 
-在云海古道与对手单挑，或带队在云海三境争龙、拆塔、攻破水晶。四种规模都能亲自上场，也能给红蓝双方排兵布阵，观看全 AI 对战。
+选一位英雄，带兵推塔、争夺河道首领、攻破敌方水晶。也可以为红蓝双方安排英雄和分路，让两支 AI 队伍交锋，跟随镜头看战局如何变化。支持 1V1、3V3、5V5 和 10V10，通用版可离线游玩。
 
-[![《云阙战纪》宣传片预览，点击下载两分钟完整版](video/preview.webp)](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4)
+## 宣传片
 
-**[下载完整宣传片（MP4，02:00，1080p）](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4)**　[片段索引与配乐](video/README.md)　[操作指南](#操作)
+**点击下方播放器观看完整两分钟。** 拖到 00:52 看阵容编排，01:16 看双指施法，01:36 看 10V10 中路团战。
+
+https://github.com/user-attachments/assets/aec48ddc-bae4-4f8e-93d0-548f47217f51
+
+[下载 1080p 原片](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4) · [章节与配乐](video/README.md) · [中文字幕](video/YunQue-Battle.zh-CN.srt) · [English subtitles](video/YunQue-Battle.en.srt)
 
 ## 下载与安装
 
-**[v1.2.2 通用版](https://github.com/winson-AI/OH-Game/releases/tag/v1.2.2)** 支持 1V1、3V3、5V5、10V10 人机对战和全 AI 观战。游戏在本机运行，界面为简体中文。下载后无需启动服务器或登录游戏账号。想直接试玩，选第一行的离线文件即可。
+通用版使用简体中文界面，无需游戏账号或本地服务器。想直接试玩，下载第一行的离线 HTML 即可。开发者可[从源码启动](#启动)。
 
-| 平台 | 下载 | 安装与启动 |
+| 平台 | 下载 v1.2.2 | 安装与启动 |
 | --- | --- | --- |
 | 通用浏览器版 | [单文件 HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-offline.html) | 保存到本地，用支持打开本地 HTML 的现代浏览器打开。字体、立绘和游戏逻辑已内嵌。 |
 | Windows | [安装程序 EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-windows-setup.exe) | 运行安装程序，从开始菜单或桌面的 **OH-Game** 打开。使用默认浏览器离线运行，可从系统应用列表卸载。 |

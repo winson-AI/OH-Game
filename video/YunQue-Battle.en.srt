@@ -1,0 +1,116 @@
+1
+00:00:00,100 --> 00:00:01,900
+Zhaoye vs. Jinyu
+Swordsman vs. archer
+
+2
+00:00:02,100 --> 00:00:05,700
+YunQue Battle
+
+3
+00:00:06,000 --> 00:00:07,900
+Ten heroes to choose from
+
+4
+00:00:08,000 --> 00:00:09,900
+Youlan · Assassin
+
+5
+00:00:10,000 --> 00:00:11,900
+Ningshuang · Mage
+
+6
+00:00:12,000 --> 00:00:13,900
+Muge · Support
+
+7
+00:00:14,000 --> 00:00:15,900
+Leishuo · Fighter
+
+8
+00:00:16,100 --> 00:00:19,800
+Pick a hero and preview their skills.
+
+9
+00:00:20,100 --> 00:00:23,800
+Choose one summoner spell
+and one rune of each color.
+
+10
+00:00:24,100 --> 00:00:28,400
+1v1 · A duel on a single lane
+Break through with a sword strike.
+
+11
+00:00:32,100 --> 00:00:36,400
+3v3 · Three lanes
+Hold the inner tower.
+
+12
+00:00:40,100 --> 00:00:44,400
+5v5 · Jungle battle
+Take down the Dragon King.
+
+13
+00:00:48,100 --> 00:00:51,800
+Choose a match size.
+Play or watch two AI teams compete.
+
+14
+00:00:52,100 --> 00:00:56,700
+Pick heroes and assign lanes.
+Set difficulty and tactics for each team.
+
+15
+00:00:57,200 --> 00:01:01,600
+Tap a portrait to follow a hero.
+Switch cameras at any time.
+
+16
+00:01:04,100 --> 00:01:08,400
+5v5 · River fight
+Focus fire on the Golden Dragon.
+
+17
+00:01:16,100 --> 00:01:19,800
+Move with the stick on the left.
+Drag a skill on the right to aim.
+
+18
+00:01:20,100 --> 00:01:23,500
+Release to cast.
+
+19
+00:01:24,200 --> 00:01:26,900
+Live stats · Gold earned and gold left
+
+20
+00:01:27,000 --> 00:01:28,900
+Equipment on both teams
+
+21
+00:01:29,000 --> 00:01:31,700
+Damage dealt to enemy heroes
+
+22
+00:01:32,100 --> 00:01:35,700
+10v10 · All twenty heroes
+are controlled by AI.
+
+23
+00:01:36,100 --> 00:01:40,400
+10v10 · Mid lane
+Push forward together.
+
+24
+00:01:44,100 --> 00:01:48,400
+10v10 · High ground
+Destroy the enemy core.
+
+25
+00:01:52,100 --> 00:01:54,800
+YunQue Battle
+
+26
+00:01:55,000 --> 00:01:59,500
+Play a hero or watch the AI teams.

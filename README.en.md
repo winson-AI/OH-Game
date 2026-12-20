@@ -1,18 +1,22 @@
 # OH-Game · YunQue Battle (云阙战纪)
 
-[简体中文](README.md) · **English**　|　[Downloads](#download-and-install) · [Controls](#controls) · [AI matches](#watch-an-ai-match) · [Build from source](#build-from-source)
+[简体中文](README.md) · **[Download v1.2.2 (Release)](https://github.com/winson-AI/OH-Game/releases/tag/v1.2.2)** · [Installation](#download-and-install) · [▶ Watch the trailer](#trailer) · [Controls](#controls)
 
-Take a hero into battle or draft both teams and watch the AI play. Fight a duel, push three lanes with allies, or follow twenty heroes in a 10v10 match. The general edition runs locally with no game account or multiplayer server. The interface is in Simplified Chinese. This guide pairs important controls with their in-game labels.
+Pick a hero, push a lane and break through to the enemy core. Or draft both teams, choose their tactics and follow the action as the AI plays. The offline edition supports 1v1, 3v3, 5v5 and 10v10 matches.
 
-[![Watch the two-minute OH-Game trailer](video/preview.webp)](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4)
+## Trailer
 
-[Download the trailer · MP4 · 2 minutes · 1080p](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4) · [Team selection](docs/playtest/draft-5.jpg) · [10v10 live stats](docs/playtest/damage-10.jpg) · [Phone view](docs/playtest/live-mobile-10.jpg)
+**Press play below to watch the full two minutes.** Skip to 00:52 for team selection, 01:16 for two-thumb controls or 01:36 for a 10v10 fight in mid lane.
+
+https://github.com/user-attachments/assets/aec48ddc-bae4-4f8e-93d0-548f47217f51
+
+[Download the 1080p original](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4) · [Chapters and music](video/README.en.md) · [English subtitles](video/YunQue-Battle.en.srt) · [Chinese subtitles](video/YunQue-Battle.zh-CN.srt)
 
 ## Download and install
 
-**[Version 1.2.2](https://github.com/winson-AI/OH-Game/releases/tag/v1.2.2)** includes the game, all ten heroes, the font and the artwork. For the quickest start, save the **offline HTML** and open it in your browser. None of the downloads below requires Node.js.
+Save the **offline HTML** and open it in your browser to play immediately. No game account, local server or Node.js installation is required. The interface is in Simplified Chinese. This guide pairs controls with their in-game labels. Developers can [build from source](#build-from-source).
 
-| Platform | Download | How to start |
+| Platform | Download v1.2.2 | How to start |
 | --- | --- | --- |
 | Portable browser edition | [Offline HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-offline.html) | Save the single file and open it with a modern browser that supports local HTML files. |
 | Windows | [Setup EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-windows-setup.exe) | Run the installer. Open **OH-Game** from Start or the desktop. The game runs offline in your default browser. Uninstall it from the system's installed apps list. |
@@ -102,6 +106,8 @@ Press **C** to toggle the automatic camera. Select a portrait or hero to follow 
 Press **I** or tap **实时数据** for live economy, equipment and damage without pausing. Income is cumulative. Gold on hand is shown separately. Damage reflects health lost, excluding shields and overkill. **Tab** opens the scoreboard and kill log. Play and spectator histories each retain the last 30 finished matches. Spectating does not affect your win rate.
 
 For a repeatable 10v10 comparison, set both teams to Hard and Group, watch at 1× for a minute, then switch to 4×. In the pause menu compare **自适应** (Adaptive) with **省电 · 30 帧** (30 FPS target). The setting changes rendering frequency without changing the AI rules. The frame statistics describe game drawing callbacks. Check device power and heat separately.
+
+[Team selection](docs/playtest/draft-5.jpg) · [10v10 live stats](docs/playtest/damage-10.jpg) · [Phone view](docs/playtest/live-mobile-10.jpg)
 
 ## Team strategy
 
