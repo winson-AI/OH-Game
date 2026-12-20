@@ -33,6 +33,10 @@ test('small mouse-only windows keep combat shortcuts accessible without a touch 
   await page.locator('.start').click()
   for(const [width,height] of [[760,560],[400,400],[480,720],[960,610]]) {
     await page.setViewportSize({width,height})
+    // A resize cancels held casts. Wait for the game to draw the new viewport
+    // before checking hit targets or sending the next key.
+    await expect(page.locator('.scene')).toHaveJSProperty('width',width)
+    await expect(page.locator('.scene')).toHaveJSProperty('height',height)
     await expect(page.locator('.joystick')).toBeHidden()
     await expect(page.locator('.combat kbd:visible')).toHaveCount(6)
     const hitTargets=await page.locator('.combat button').evaluateAll(buttons=>buttons.map(button=>{
