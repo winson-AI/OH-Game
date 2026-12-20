@@ -1,7 +1,7 @@
 {
   "name": "yun-que",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.2.2",
   "type": "module",
   "engines": {
     "node": ">=22.18"
@@ -10,6 +10,11 @@
     "dev": "vite --host 127.0.0.1",
     "start": "npm run dev",
     "build": "tsc --noEmit && vite build",
+    "build:portable": "tsc --noEmit && node desktop/portable.mjs",
+    "build:desktop": "npm run build:portable && node desktop/installers.mjs",
+    "build:mac": "bash desktop/macos/build.sh",
+    "android:build": "tsc --noEmit && node android/build.mjs",
+    "harmony:public": "tsc --noEmit && node scripts/harmony-public.mjs",
     "harmony:sync": "tsc --noEmit && node scripts/harmony.mjs",
     "harmony:build": "npm run harmony:sync && node scripts/hap.mjs",
     "harmony:device": "npm run harmony:sync && node scripts/hap.mjs --device",

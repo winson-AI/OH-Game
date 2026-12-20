@@ -25,3 +25,8 @@ agconnect-services*.json
 *.csr
 *.cer
 *.jks
+*.apk
+*.apk.idsig
+*.dmg
+*.deb
+*.pass

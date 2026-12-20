@@ -1,0 +1,43 @@
+# Android · 云阙战纪
+
+[English](#install-on-android) · [中文](#安装安卓版)
+
+## Install on Android
+
+Download the `-android.apk` file from [GitHub Releases](https://github.com/winson-AI/OH-Game/releases/latest) on an Android 9 or newer device with an up-to-date Android System WebView. Open the file in Downloads, follow the Android installer prompts, then launch **云阙战纪**. If your device restricts APK installation, follow your device administrator’s policy.
+
+The APK includes the game, artwork and font. It requests no Android permissions and needs no account or network connection. The game interface is in Chinese. On phones, use the rotation icon beside the sound control or the pause menu to change orientation. Android Back pauses a match, closes a menu or sends the lobby to the background. Finished matches and saved lineups stay in local app storage.
+
+To update, install a newer APK from the same publisher over the existing app. A build signed with a different key cannot update the installed app. Uninstalling deletes local data.
+
+### Build a signed APK
+
+On macOS or Linux, install Node.js 22.18+, npm, JDK 17, Android SDK Platform 36 and Android SDK Build Tools 36.0.0. Set `ANDROID_HOME` to your SDK directory. Ensure `javac`, `jar` and `keytool` are on your PATH. Run from the repository root.
+
+```sh
+npm ci
+npm run android:build -- --init-key
+```
+
+Use `--init-key` **only once for your own distribution**. It creates a new signing identity under `~/.config/oh-game/android-release/` and refuses to replace an existing directory. Keep a private backup of the keystore and its password file outside the repository. Never publish either file. For subsequent builds, run `npm run android:build`. For a new release, increment `versionCode` and match `versionName` to the root package version in [AndroidManifest.xml](AndroidManifest.xml).
+
+The [build script](build.mjs) compiles the web client into a temporary directory, reuses the native Back and rotation events, packages the game in a WebView host, signs the APK, then checks its signature and alignment. The universal APK is written to `release/github/`. To test with Android SDK Platform Tools, replace `SERIAL` with a target from `adb devices` and use the filename of your build.
+
+```sh
+adb -s SERIAL install -r release/github/OH-Game-1.2.2-android.apk
+adb -s SERIAL shell am start -n com.yunque.battle/.MainActivity
+```
+
+For an offline smoke test, start a 5v5 match in airplane mode, steer and cast a skill. Press Back, rotate the display and resume. Then try a 10v10 spectator match at 4× speed and open the live stats panel.
+
+## 安装安卓版
+
+在装有近期 Android System WebView 的 Android 9 或更高版本设备上，打开 [GitHub Releases](https://github.com/winson-AI/OH-Game/releases/latest)，下载以 `-android.apk` 结尾的文件。点开下载文件，按系统提示安装后启动「云阙战纪」。受管理的设备请遵循管理员的安装策略。
+
+安装包内含游戏、立绘和字体，不申请 Android 权限，可离线免登录游玩。手机可点击音量旁的旋转按钮或使用暂停菜单切换方向。系统返回键可暂停对局、关闭菜单或将选人页切到后台。战绩和阵容保存在本机。升级时请使用同一签名的新版 APK 覆盖安装，卸载会删除本机数据。
+
+### 本地构建
+
+在 macOS 或 Linux 上准备 Node.js 22.18 以上版本、npm、JDK 17、Android SDK Platform 36 和 Build Tools 36.0.0，设置 `ANDROID_HOME`，确保命令行能运行 `javac`、`jar`、`keytool`。在仓库根目录执行 `npm ci`。首次独立发行执行 `npm run android:build -- --init-key`，后续执行 `npm run android:build`。签名并验签后的通用 APK 位于 `release/github/`。
+
+首次构建生成的签名文件和口令保存在 `~/.config/oh-game/android-release/`。请在仓库外妥善备份并保密。重新生成的签名无法覆盖已安装的原版。更新版本时同步修改根目录包版本和 [AndroidManifest.xml](AndroidManifest.xml) 的 `versionName`，并递增 `versionCode`。上方英文构建说明附有指定调试设备安装及启动命令。

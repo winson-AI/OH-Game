@@ -1,0 +1,180 @@
+# OH-Game · YunQue Battle (云阙战纪)
+
+[简体中文](README.md) · **English**　|　[Downloads](#download-and-install) · [Controls](#controls) · [AI matches](#watch-an-ai-match) · [Build from source](#build-from-source)
+
+Take a hero into battle or draft both teams and watch the AI play. Fight a duel, push three lanes with allies, or follow twenty heroes in a 10v10 match. The general edition runs locally with no game account or multiplayer server. The interface is in Simplified Chinese. This guide pairs important controls with their in-game labels.
+
+[![Watch the two-minute OH-Game trailer](video/preview.webp)](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4)
+
+[Download the trailer · MP4 · 2 minutes · 1080p](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4) · [Team selection](docs/playtest/draft-5.jpg) · [10v10 live stats](docs/playtest/damage-10.jpg) · [Phone view](docs/playtest/live-mobile-10.jpg)
+
+## Download and install
+
+**[Version 1.2.2](https://github.com/winson-AI/OH-Game/releases/tag/v1.2.2)** includes the game, all ten heroes, the font and the artwork. For the quickest start, save the **offline HTML** and open it in your browser. None of the downloads below requires Node.js.
+
+| Platform | Download | How to start |
+| --- | --- | --- |
+| Portable browser edition | [Offline HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-offline.html) | Save the single file and open it with a modern browser that supports local HTML files. |
+| Windows | [Setup EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-windows-setup.exe) | Run the installer. Open **OH-Game** from Start or the desktop. The game runs offline in your default browser. Uninstall it from the system's installed apps list. |
+| macOS 13 or later | [Universal DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-macOS-universal.dmg) | Open the disk image, drag **OH-Game.app** into **Applications**, then launch it. Includes Apple Silicon and Intel binaries. |
+| Debian / Ubuntu desktop | [DEB for all architectures](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-linux-all.deb) | In the download directory, run `sudo apt install ./OH-Game-1.2.2-linux-all.deb`. Start **OH-Game** from the applications menu. It uses `xdg-open` to open the offline game in your default browser. |
+| Android 9 or later | [Signed APK](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-android.apk) | Open the APK on your phone or tablet and follow the system installer. Launch **云阙战纪**. Use an up-to-date Android System WebView. |
+| HarmonyOS emulator | [Unsigned HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-HarmonyOS-emulator.hap) | Install on a DevEco emulator with the commands below. This package is for emulators only. |
+| Physical HarmonyOS device | [DevEco project ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-HarmonyOS-DevEco.zip) | Extract the prebuilt project, sign for your own device in DevEco Studio and run the entry module. |
+
+The Windows installer has no publisher signature. The macOS app is ad hoc signed and has no Apple notarization. If the OS blocks launch, use the portable HTML. Browser saves can depend on the browser profile and the file location, so keep the HTML in a consistent place. Saves are local to each installation.
+
+To check a download, compare its SHA-256 digest with the matching entry in [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/SHA256SUMS). Use `Get-FileHash -Algorithm SHA256 FILE` in PowerShell, `shasum -a 256 FILE` on macOS or `sha256sum FILE` on Linux. Replace `FILE` with the downloaded filename.
+
+### HarmonyOS community edition
+
+**Emulator.** Start a phone or PC emulator. When `hdc list targets` shows only the intended emulator, run the following in the download directory. If several devices are connected, put `-t TARGET` after `hdc` in both commands.
+
+```sh
+hdc install -r OH-Game-1.2.2-HarmonyOS-emulator.hap
+hdc shell aa start -a EntryAbility -b com.yunque.battle.community
+```
+
+**Phone, tablet or PC.** Huawei restricts [debug installation to registered devices](https://developer.huawei.com/consumer/cn/doc/App/agc-help-releasefaq-0000001110342644/). This release includes a complete project for local signing.
+
+1. Extract the ZIP and open its `harmony/` folder in DevEco Studio with the HarmonyOS 6.0.1 SDK (API 21).
+2. Connect the device, allow debugging and select **File → Project Structure → Project → Signing Configs**. Enable automatic signing for **default** and sign in with your Huawei developer account.
+3. If the bundle name is unavailable, choose a unique name you can sign in `AppScope/app.json5`. Leave `app_id` and `client_id` empty for offline debug play.
+4. Choose **debug**, **entry** and the target device. Select **Run**, then tap **开始游戏** (Start game). Keep the signing files private.
+
+The community edition has its own bundle ID and saves. The separate AppGallery build in the main project uses Huawei game login and player verification.
+
+## Play your first match
+
+1. Select a hero with a portrait or the left and right arrow keys. Click **游戏攻略** (Guide) for abilities and tactics. The default is **5V5 人机** (play against bots).
+2. Select the mode button to change team size and role. Choose **亲自上场** (Play), then **确认选择** (Confirm). In team matches, **备战** (Loadout) lets you pick a summoner spell and one rune per color.
+3. Select **开始对战** (Start match) or press **Enter**. You start on the blue side. Move to a lane and let your minions enter tower range first. Without allied minions nearby, structures reduce incoming damage by 65%.
+4. Destroy the outer, inner and high-ground towers in one lane, in that order. Each tower you take strengthens allied minions in that lane. Break through any high-ground tower to expose the enemy core. Destroy it to win.
+5. Retreat to safety and press **F** to recall. Moving, attacking, casting or taking a hit interrupts the four-second channel. Heal near your core, buy upgrades and return to the lane.
+
+| Size | If you play | Formation |
+| --- | --- | --- |
+| 1v1 | You against one bot | One lane, one tower per side and full vision. All ten heroes are available. |
+| 3v3 | Two AI allies | One hero per lane. Mid can roam after clearing a wave. |
+| 5v5 | Four AI allies | Top, mid, bottom, jungle and support. |
+| 10v10 | Nine AI allies | Two heroes per role. The junglers start in opposite halves of their jungle. |
+
+Team matches have nine towers per side, fog of war, jungle objectives, rune sets, summoner spells and item crafting. Duels use the first three basic items and leave out those team systems.
+
+## Controls
+
+| Action | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Move | WASD, arrows, click the ground, or hold and drag the right mouse button | Drag the left stick or tap the ground |
+| Basic attack | Attack automatically in range. **Space** pursues a target or advances along your lane. | Tap an enemy or the attack button **普攻** |
+| Aim and cast | Aim with the mouse. Hold **Q**, **E** or **R** to preview, release to cast. Right-click or **Esc** cancels. | Tap for automatic aim or drag a skill. Release in the cancel zone to abort. |
+| Summoner spell | Hold **T** to aim, release to cast | Tap or drag the spell icon |
+| Minimap | Left-click to move or attack. Right-click to rally. | Tap a location or target |
+| Rally allies | Point and press **G** | Tap **集合**, then a location |
+| Shop and crafting | **B** for the shop, **1–6** to buy upgrades | Tap your gold, then choose basic items or **装备合成** |
+| Recall | **F** | Tap **回城** |
+| Scoreboard | **Tab** | Tap the score |
+| Pause | **Esc** | Tap the pause button |
+
+**Two-thumb play.** While the stick is held, touches on the battlefield and minimap cannot set a destination, select a target or place a rally marker. This includes the center dead zone and dragging past the rim. Your other thumb can still attack or aim a skill. Release the stick to resume tap-to-move immediately.
+
+On supported phones, use the rotation button in hero selection or the pause menu. Resizing or rotating clears held directions and skill previews. Losing focus pauses a match. Reloading or closing the window ends an unfinished game.
+
+## Watch an AI match
+
+Choose **观战** (Watch) in the lobby. For a quick match use the suggested roster and select **开始观战** (Start watching). To compare two strategies, open **自定义阵容** (Custom lineups).
+
+1. Pick heroes and roles for blue and red. Picking a teammate's hero swaps the two slots. Opponents can use the same hero. In 10v10 each side uses all ten heroes.
+2. Set each side to **简单** (Easy), **标准** (Normal) or **困难** (Hard). Difficulty affects decision timing, targeting, combos and retreats. Both teams use the same stats, income and vision rules.
+3. Pick a tactic, then **保存阵容** (Save) and **开始观战**. One custom lineup is saved locally per match size. To try the defaults again, choose **恢复推荐** and save.
+
+| Tactic | What to watch for |
+| --- | --- |
+| **均衡** Balanced | Clears waves, defends towers and helps allies. |
+| **推塔** Siege | Advances behind a strong wave and prioritizes exposed structures. |
+| **控野** Jungle control | Contests buffs and river bosses in team matches. |
+| **抱团** Group | Starts in lanes, then brings teammates together for fights and pushes. |
+| **追击** Pursue | In duels, closes the distance and looks for fights. |
+| **跟兵** Follow minions | In duels, stays with the wave to avoid overextending. |
+
+Press **C** to toggle the automatic camera. Select a portrait or hero to follow it. Drag the battlefield, tap the minimap or use movement keys to move freely. Switch between **1×**, **2×** and **4×**. Spectators see both teams, but each AI team still plays with its own vision.
+
+Press **I** or tap **实时数据** for live economy, equipment and damage without pausing. Income is cumulative. Gold on hand is shown separately. Damage reflects health lost, excluding shields and overkill. **Tab** opens the scoreboard and kill log. Play and spectator histories each retain the last 30 finished matches. Spectating does not affect your win rate.
+
+For a repeatable 10v10 comparison, set both teams to Hard and Group, watch at 1× for a minute, then switch to 4×. In the pause menu compare **自适应** (Adaptive) with **省电 · 30 帧** (30 FPS target). The setting changes rendering frequency without changing the AI rules. The frame statistics describe game drawing callbacks. Check device power and heat separately.
+
+## Team strategy
+
+### Vision and objectives
+
+Ground and minimap orders plot a path around rocks. Steer manually to cancel a route. Projectiles can cross rocks. Allies share vision from heroes, minions, towers and the core. Brush hides you unless an enemy shares the patch or you enter an enemy structure's range. Attacking or casting reveals you for 1.8 seconds to enemies with vision.
+
+A hollow camp icon means the camp has not been scouted. Select it to investigate. A rally lasts 12 seconds and calls up to two nearby healthy allies. Tap the countdown to cancel it.
+
+| Camp | Marker | Reward | Respawn |
+| --- | --- | --- | --- |
+| 霜麒麟 | Upper blue dot | 15% shorter skill cooldowns | 25 s |
+| 炎麒麟 | Lower red dot | 15% more basic attack damage against units and a one-second slow | 25 s |
+| 赤金龙 | Gold diamond in the upper river | 100 gold, 25 XP and 20% more personal damage | 45 s |
+| 玄渊龙王 | Purple diamond in the lower river | 120 gold, 35 XP and 12% more damage for the team for 40 seconds, retained through death | 60 s |
+
+Blue and red camps also grant 55 gold, 14 XP and a 12% max-health heal. Their buffs last 35 seconds and end on death. Try taking [red buff](docs/playtest/red-buff.jpg), then rally allies at the [lower river boss](docs/playtest/boss.jpg). Save your monster spell for the last hit.
+
+### Spells, runes and equipment
+
+Loadouts are saved by hero and role. Active skills improve together at levels 4 and 7 in team matches. Their base cooldowns drop by 8% and 16% respectively.
+
+| Summoner spell | Cooldown | Effect |
+| --- | --- | --- |
+| 闪跃 · Blink | 32 s | Move up to 210 units, stopping at rocks. |
+| 回春 · Heal | 38 s | Restore 20% of max health to yourself and allies within 270 units. |
+| 伏魔 · Smite | 18 s | Deal 500 + 50 per level in true damage to a visible monster within 330 units. If there is no valid target, the spell stays ready. |
+| 净心 · Cleanse | 34 s | Clear stuns and slows, then shield 15% of max health for three seconds. |
+
+Choose one red rune for attack or skill damage, one green rune for health or life steal, and one blue rune for speed or cooldown reduction. Open [Loadout](docs/playtest/preparation.jpg) before the match to change them.
+
+Each basic upgrade costs 100 gold. In team matches, open **B → 装备合成** to combine two different components for 50 more gold. The component stats stay active. Each component can be used once and each finished item can be made once.
+
+| Key | Component | Per rank | Max ranks |
+| --- | --- | --- | --- |
+| 1 | 锻星刃 | +14 attack | 5 |
+| 2 | 青玉甲 | +150 max health | 5 |
+| 3 | 流光符 | +12% attack speed, −6% skill cooldown | 5 |
+| 4 | 逐云履 | +6% movement speed | 3 |
+| 5 | 玄鳞盾 | −7% basic attack damage taken from non-structures | 4 |
+| 6 | 饮霞佩 | Heal for 6% of basic attack damage dealt to non-structures | 4 |
+
+[Crafting](docs/playtest/forge.jpg) adds a bonus. **血曜镰** (1 + 6) adds 12% basic attack damage against non-structures. **浮光冠** (1 + 3) adds 10% skill damage. **磐龙铠** (2 + 5) reduces incoming skill damage by 14%. **踏风铃** (3 + 4) adds 5% movement speed and reduces cooldowns by 5%.
+
+## Build from source
+
+Use **Node.js 22.18 or later**, npm and Git. The browser game uses TypeScript, Canvas 2D, Web Audio and Vite. The browser workflow needs no mobile SDK.
+
+```sh
+git clone https://github.com/winson-AI/OH-Game.git
+cd OH-Game
+npm ci
+npm run dev
+```
+
+Open the URL Vite prints, usually [http://127.0.0.1:5173](http://127.0.0.1:5173). Use `npm start` for later sessions and Ctrl+C to stop the server. To serve the production build, run `npm run build` and `npm run preview`. Host `dist/` at the root of an HTTP origin so artwork paths resolve. For a file you can double-click, run `npm run build:portable`.
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Test simulation rules, targeting, AI, movement, items and match results. |
+| `npm run test:browser` | Build and run Playwright on port 4173 with keyboard, pointer, touch, match and spectator tests. |
+| `npm run bench:10v10` | Measure simulation cost and canvas draw calls in Node.js. |
+| `npm run build:desktop` | Generate the offline file, Windows setup and Linux DEB. See [desktop prerequisites](desktop/README.md). |
+| `npm run build:mac -- --test` | Test WebKit and package the universal macOS DMG using Xcode. |
+| `npm run android:build` | Build and verify the signed APK after [Android SDK and signing setup](android/README.md). |
+| `npm run harmony:public` | Stage a clean community project, package the DevEco ZIP, rebuild it and check the emulator HAP. Requires Git, DevEco Studio, zip and unzip. |
+| `npm run test:harmony` | Exercise the packaged web client in Chromium. Native device testing is separate. |
+
+Run `npx playwright install chromium --only-shell` once for browser tests, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an installed Chromium executable. Release artifacts go to `release/github/`. Keep local credentials, signing profiles and keystores outside version control.
+
+### Source map
+
+- **Simulation** — [engine](src/game/engine.ts), [map](src/game/map.ts), [navigation](src/game/navigation.ts), [vision](src/game/vision.ts) and [team strategy](src/game/strategy.ts).
+- **Heroes** — [abilities](src/game/heroes.ts), [progression](src/game/progression.ts), [runes and crafting](src/game/loadout.ts) and [summoner spells](src/game/summoners.ts).
+- **Interface** — [lobby](src/main.ts), [battle input](src/battle.ts), [camera](src/spectator.ts), [live data](src/liveStats.ts) and [renderer](src/game/arena.ts).
+- **Assets** — [hero portraits](public/art/), [skill icons](src/skillIcons.ts) and [Ma Shan Zheng font license](public/ma-shan-zheng-license.txt).

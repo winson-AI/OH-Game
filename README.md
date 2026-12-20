@@ -1,4 +1,6 @@
-# 云阙战纪
+# 云阙战纪 · OH-Game
+
+**简体中文** · [English](README.en.md)　｜　[下载与安装](#下载与安装) · [操作指南](#操作) · [从源码启动](#启动)
 
 在云海古道与对手单挑，或带队在云海三境争龙、拆塔、攻破水晶。四种规模都能亲自上场，也能给红蓝双方排兵布阵，观看全 AI 对战。
 
@@ -6,11 +8,40 @@
 
 **[下载完整宣传片（MP4，02:00，1080p）](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4)**　[片段索引与配乐](video/README.md)　[操作指南](#操作)
 
-游戏使用 TypeScript、Canvas 2D、Web Audio 和 Vite 开发。浏览器本地版可离线游玩，默认进入 5V5 人机选人页。鸿蒙发布版需要华为游戏登录。
+## 下载与安装
+
+**[v1.2.2 通用版](https://github.com/winson-AI/OH-Game/releases/tag/v1.2.2)** 支持 1V1、3V3、5V5、10V10 人机对战和全 AI 观战。游戏在本机运行，界面为简体中文。下载后无需启动服务器或登录游戏账号。想直接试玩，选第一行的离线文件即可。
+
+| 平台 | 下载 | 安装与启动 |
+| --- | --- | --- |
+| 通用浏览器版 | [单文件 HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-offline.html) | 保存到本地，用支持打开本地 HTML 的现代浏览器打开。字体、立绘和游戏逻辑已内嵌。 |
+| Windows | [安装程序 EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-windows-setup.exe) | 运行安装程序，从开始菜单或桌面的 **OH-Game** 打开。使用默认浏览器离线运行，可从系统应用列表卸载。 |
+| macOS 13 及以上 | [通用 DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-macOS-universal.dmg) | 支持 Apple Silicon 和 Intel。打开磁盘映像，将 **OH-Game.app** 拖到「应用程序」后启动。 |
+| Debian / Ubuntu 桌面 | [通用 DEB](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-linux-all.deb) | 在下载目录运行 `sudo apt install ./OH-Game-1.2.2-linux-all.deb`，从应用菜单启动。通过 `xdg-open` 在默认浏览器离线运行。 |
+| Android 9 及以上 | [签名 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-android.apk) | 在手机或平板上打开 APK，按系统提示安装「云阙战纪」。请使用较新的 Android System WebView。 |
+| 鸿蒙模拟器 | [未签名 HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-HarmonyOS-emulator.hap) | 启动 DevEco 模拟器后，按下方步骤安装。此包仅供模拟器使用。 |
+| 鸿蒙真机 | [DevEco 自签工程 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-HarmonyOS-DevEco.zip) | 工程已预置游戏资源。解压后在 DevEco Studio 中为自己的设备签名并运行，无需 npm。 |
+
+Windows 安装程序未使用发布者证书签名。macOS 应用采用本地临时签名，未经 Apple 公证。系统可能提示或阻止打开，此时可用单文件 HTML。浏览器版的存档随浏览器配置和文件位置而异，建议固定存放位置。各版本的本地战绩不会自动同步。
+
+可用 [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/SHA256SUMS) 核对下载文件。在下载目录用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名`、macOS 的 `shasum -a 256 文件名` 或 Linux 的 `sha256sum 文件名`，将结果与同名文件的记录比对。
+
+### 鸿蒙社区版
+
+**模拟器**　确认 `hdc list targets` 只列出目标模拟器后，在 HAP 下载目录执行以下命令。连接多个设备时，在两条命令的 `hdc` 后加入 `-t 目标标识`。
+
+```sh
+hdc install -r OH-Game-1.2.2-HarmonyOS-emulator.hap
+hdc shell aa start -a EntryAbility -b com.yunque.battle.community
+```
+
+**真机**　用 DevEco Studio 打开 ZIP 中的 `harmony/`，安装 HarmonyOS 6.0.1 SDK（API 21）。连接设备并允许调试，在 **File → Project Structure → Project → Signing Configs** 为 `default` 启用自动签名，登录自己的华为开发者账号。选择 `debug`、`entry` 和目标设备后点 Run。若包名冲突，在 `AppScope/app.json5` 改用自己可签名的唯一包名。保留空的 `app_id` 和 `client_id`，点「开始游戏」离线进入。
+
+社区版与应用市场版使用不同包名和存档。[华为调试签名说明](https://developer.huawei.com/consumer/cn/doc/App/agc-help-releasefaq-0000001110342644/)列出了真机签名和设备范围限制。本次 Release 未提供任意鸿蒙真机通用的直装 HAP。
 
 ## 启动
 
-需要 Node.js 22.18 或更新版本和 npm。已有源码时，在项目目录执行最后两行即可。
+从源码开发需要 Node.js 22.18 或更新版本和 npm。游戏使用 TypeScript、Canvas 2D、Web Audio 和 Vite。已有源码时，在项目目录执行最后两行即可。
 
 ```sh
 git clone https://github.com/winson-AI/OH-Game.git
@@ -21,7 +52,9 @@ npm run dev
 
 打开终端显示的地址，默认是 [http://127.0.0.1:5173](http://127.0.0.1:5173)。已安装依赖时可直接执行 `npm start`。按 Ctrl+C 停止服务。
 
-## 鸿蒙手机和电脑
+## 从源码构建鸿蒙手机和电脑版本
+
+运行 `npm run harmony:public` 可在 `release/github/` 生成上述社区版 HAP 和独立 ZIP。下文是主工程的构建流程，使用 `com.yunque.battle`，应用市场正式版需要华为游戏登录。
 
 在仓库根目录执行 `npm run harmony:build`，或运行 `npm run harmony:sync` 后用 DevEco Studio 打开 `harmony/`。用 `npm run harmony:check` 检查调试签名和 HDC 连接。配置目标设备的调试签名后，执行 `npm run harmony:device` 构建并验签，或直接用 `npm run harmony:install` 构建、验签、覆盖安装并启动。未签名 HAP 仅供模拟器使用。详见[安装、签名与操作说明](harmony/README.md)。
 
@@ -182,6 +215,8 @@ npm run harmony:pc -- --install
 浏览器离开焦点时自动暂停。刷新或退出会结束未完成的对局。最近 30 场完成的战绩和音效偏好保存在当前浏览器的本地存储，切换域名或端口会使用独立存储。
 
 ## 构建和验证
+
+桌面端和 Android 的产物同样写入 `release/github/`。运行 `npm run build:portable` 生成单文件 HTML，`npm run build:desktop` 生成 Windows 和 Linux 安装包，`npm run build:mac -- --test` 构建并测试 macOS 版。详见[桌面打包说明](desktop/README.md)和 [Android 构建与签名](android/README.md)。
 
 - `npm run build` 进行 TypeScript 严格检查，并生成 `dist/`。
 - `npm run preview` 在本地预览构建产物。
