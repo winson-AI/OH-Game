@@ -387,6 +387,13 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     if(target) game.attack(target)
     else game.move(point)
   }
+  function beginPointOrder(e:PointerEvent) {
+    if(paused() || (e.button!==0 && e.button!==2)) return false
+    e.preventDefault()
+    // Pointer capture only covers the steering finger. Ignore other map
+    // contacts for the entire hold, including the stick's dead zone.
+    return stickId===undefined
+  }
   function attack() {
     pendingCamp=-1
     game.attack()
@@ -408,8 +415,7 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     }
     map.canvas.oncontextmenu=e=>e.preventDefault()
     map.canvas.onpointerdown=e=>{
-      if(paused() || (e.button!==0 && e.button!==2)) return
-      e.preventDefault()
+      if(!beginPointOrder(e)) return
       const r=map.canvas.getBoundingClientRect()
       const point={x:(e.clientX-r.left)/r.width*width,y:(e.clientY-r.top)/r.height*height}
       if (e.button===2 || marking) return rally(point)
@@ -443,8 +449,7 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     order(arena.world(e.clientX,e.clientY),arena.pick(game,e.clientX,e.clientY))
   }
   scene.onpointerdown=e=>{
-    if(paused() || (e.button!==0 && e.button!==2)) return
-    e.preventDefault()
+    if(!beginPointOrder(e)) return
     if(e.pointerType==='mouse') cursor={x:e.clientX,y:e.clientY}
     if(e.button===2 && slot!==undefined) return clearAim()
     if(e.button===2 && !marking && e.pointerType==='mouse') {
@@ -454,6 +459,7 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     pointOrder(e)
   }
   scene.onpointermove=e=>{
+    if(stickId!==undefined) return
     if(e.pointerType==='mouse') cursor={x:e.clientX,y:e.clientY}
     if(!drag || drag.id!==e.pointerId) return
     if(!(e.buttons & 2)) return endDrag()
@@ -522,6 +528,8 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     e.preventDefault()
     stick.setPointerCapture(e.pointerId)
     stickId=e.pointerId
+    endDrag()
+    cursor=undefined
     stick.classList.add('active')
     steer(e)
   }

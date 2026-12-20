@@ -1,4 +1,4 @@
-import { test, expect, type Locator } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 
 test.beforeEach(async ({page})=>{
   page.on('pageerror',error=>{ throw error })
@@ -78,15 +78,86 @@ async function center(element:Locator,id:number) {
   return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),id}
 }
 
+async function touchInput(page:Page) {
+  const cdp=await page.context().newCDPSession(page)
+  return (type:'touchStart'|'touchMove'|'touchEnd'|'touchCancel',...touchPoints:{id:number,x:number,y:number}[])=>
+    cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+}
+
 test.describe('two-thumb controls',()=>{
   test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844}})
+  test('holding the stick in its dead zone ignores ground taps until release',async ({page})=>{
+    await page.locator('.start').tap()
+    const touch=await touchInput(page)
+    const origin=await center(page.locator('.joystick'),1)
+    const ground=await center(page.locator('.scene'),2)
+    const channel=page.locator('.channel')
+    await page.locator('.recall').tap()
+    await expect(channel).toBeVisible()
+    await touch('touchStart',origin)
+    await touch('touchStart',origin,ground)
+    await touch('touchEnd')
+    // Wait for a fresh HUD update so an interrupted recall cannot pass on stale text.
+    await expect(channel).not.toHaveText(await channel.innerText())
+    await expect(channel).toBeVisible()
+    await page.touchscreen.tap(ground.x,ground.y)
+    await expect(channel).toBeHidden()
+  })
+
+  test('dragging beyond the stick ignores scene and minimap points until cancellation',async ({page})=>{
+    await page.locator('.start').tap()
+    const touch=await touchInput(page)
+    const stick=page.locator('.joystick'), rally=page.locator('.rally')
+    const origin=await center(stick,1), outside={...origin,y:origin.y-140}
+    const ground=await center(page.locator('.scene'),2)
+    const map=await center(page.locator('.mini'),3)
+    await rally.tap()
+    await expect(rally).toHaveAttribute('aria-pressed','true')
+    await touch('touchStart',origin)
+    await touch('touchMove',outside)
+    await expect(stick).toHaveClass(/active/)
+    await touch('touchStart',outside,ground)
+    await expect(rally).toHaveAttribute('aria-pressed','true')
+    await touch('touchStart',outside,ground,map)
+    await expect(rally).toHaveAttribute('aria-pressed','true')
+    await touch('touchCancel')
+    await page.touchscreen.tap(map.x,map.y)
+    await expect(rally.locator('span')).toHaveText(/\d+s/)
+  })
+
+  test('taking over with the stick ends an existing right drag',async ({page})=>{
+    await page.locator('.start').tap()
+    const touch=await touchInput(page)
+    const origin=await center(page.locator('.joystick'),1)
+    await page.mouse.move(210,350)
+    await page.mouse.down({button:'right'})
+    await touch('touchStart',origin)
+    await page.mouse.move(270,400)
+    await page.keyboard.press('g')
+    await page.mouse.up({button:'right'})
+    await touch('touchEnd')
+    await expect(page.locator('.rally')).toHaveAttribute('aria-pressed','true')
+  })
+
+  test('the other thumb can still attack while holding the stick in landscape',async ({page})=>{
+    await page.setViewportSize({width:844,height:390})
+    await page.locator('.start').tap()
+    const touch=await touchInput(page)
+    const stick=page.locator('.joystick'), origin=await center(stick,1)
+    await page.locator('.recall').tap()
+    await expect(page.locator('.channel')).toBeVisible()
+    await touch('touchStart',origin)
+    await touch('touchStart',origin,await center(page.locator('.attack'),2))
+    await expect(page.locator('.channel')).toBeHidden({timeout:1500})
+    await expect(stick).toHaveClass(/active/)
+    await touch('touchEnd')
+  })
+
   test('move, aim and cast together, then drag to cancel and handle system cancellation',async ({page})=>{
     await page.locator('.start').tap()
     const stick=page.locator('.joystick'), knob=stick.locator('div')
     const q=page.locator('.spell').first(), e=page.locator('.spell').nth(1)
-    const cdp=await page.context().newCDPSession(page)
-    const touch=(type:'touchStart'|'touchMove'|'touchEnd'|'touchCancel',...touchPoints:{id:number,x:number,y:number}[])=>
-      cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+    const touch=await touchInput(page)
     const origin=await center(stick,1)
     const moving={...origin,x:origin.x+30}
     const first=await center(q,2), second=await center(e,2)
