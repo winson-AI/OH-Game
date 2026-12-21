@@ -1,4 +1,4 @@
-# 云阙战纪 · HarmonyOS 1.2.2
+# 云阙战纪 · HarmonyOS 1.3.0
 
 启动时根据窗口显示照夜和烬羽的横版或竖版封面。点击「开始游戏」或按回车后初始化游戏服务。正式包需要通过华为登录与玩家资格验证。
 
@@ -61,6 +61,18 @@ hdc -t TARGET shell aa start -a EntryAbility -b com.yunque.battle
 
 切换到后台后会暂停正在进行的对局。回到前台后，点「继续」恢复。返回手势在对局中暂停、在弹窗内关闭面板、在结算时回到选人页。战绩、观战记录、备战与阵容存在应用内的本机存储里，与网页端和其他设备分开。卸载或清除应用数据会移除记录。对局进行中没有跨进程存档。
 
+## 真机体验 3D 战场
+
+鸿蒙和 Web、Android 共用 Three.js 与 WebGL 2 战场，默认以 3D 显示地形、河道、角色、建筑和飞行技能。3V3、5V5、10V10 采用[斜向三路地图](../docs/playtest/1.3.0/lanes.png)，1V1 保留单路桥面。打开暂停菜单可切换「3D 标准」「3D 近景」「2D 经典」，近景为 1.55 倍放大。四种人数、参战和观战均支持切换。切换后 10V10 性能统计重新采样。WebGL 2 不可用或渲染中断时自动切回 2D，暂停菜单里可以重试。
+
+已有调试签名和在线设备时，可从完整源码执行以下命令。只生成包时省略 `-- --install`。
+
+```sh
+npm run harmony:experiment -- --install
+```
+
+实验脚本在临时目录中构建调试工程，用空游戏标识的模块模板进入离线模式。它通过符号链接引用本机签名配置，需有创建符号链接的权限。不会改变本机华为游戏登录配置。产物保存在 `release/3d/YunQue-3D-offline-debug.hap`，仅用于调试 Profile 授权的设备。指定安装时会覆盖更新同包名的 `com.yunque.battle`，不会卸载或清除存档。要恢复本机配置的登录版本，执行 `npm run harmony:install`。
+
 ## 10V10 团战性能
 
 在 10V10 参战或观战时，按 Esc 或点暂停按钮选择画面设置。继续对局后生效，选择保存在本机，下局依然沿用。其他人数的对局不受影响。
@@ -68,7 +80,7 @@ hdc -t TARGET shell aa start -a EntryAbility -b com.yunque.battle
 - **自适应**　默认使用设备的动画回调频率。战场画布像素比最高 1.5，像素上限约 450 万。两秒的统计窗口内至少有四帧且至少 12% 的帧间隔超过 24 ms 时，切到轻量绘制。连续五个窗口都不超过 3% 后恢复。
 - **省电 · 30 帧**　适合长时间观战。按每秒 30 帧的目标绘制，并持续使用轻量绘制。跳过绘制的回调仍会处理输入和对战，观战模拟保持每游戏秒 60 步，倍速和 AI 规则不变。与自适应相比，降低绘制频率后更容易感到镜头和技能动画不连贯。需要精确操作或更流畅的团战时，建议使用自适应。
 
-轻量绘制将战场像素比限制在 1.15，像素上限约 260 万，省去水波、环境光点和全屏暗角。保留技能特效、血条、战争迷雾和小地图。文字操作面板独立于战场分辨率。
+轻量绘制将战场像素比限制在 1.15，像素上限约 260 万，省去水波、环境光点和全屏暗角。保留技能特效、血条、战争迷雾和小地图。3D 层单独限制在约 210 万像素，轻量时降至约 92 万像素，并简化模型细节和投影。文字操作面板独立于战场分辨率。
 
 选择 10V10 全 AI 观战，把红蓝双方都设为「困难」「抱团」，保持自动导播。先按 1 倍速观察至少一分钟，再切到 4 倍速。可以在暂停菜单展开「10V10 性能统计」，或在结算页查看完整结果。参战模式下也可以使用此面板。
 
@@ -76,7 +88,7 @@ hdc -t TARGET shell aa start -a EntryAbility -b com.yunque.battle
 
 ## 开发和验证
 
-这个版本使用 ArkTS Stage 应用承载 ArkWeb，游戏规则、AI、Canvas 2D 和 Web Audio 复用现有 TypeScript 客户端。参照华为[本地资源加载与跨域方案](https://developer.huawei.com/consumer/cn/doc/HarmonyOS-Guides/web-cross-origin/)，应用将 `https://yunq.invalid/` 映射到离线资源。已验证的玩家使用各自的本地来源以区分偏好和战绩。仅回应打包清单列出的路径，拒绝其他页面跳转。模块已声明 `ohos.permission.INTERNET` 供原生华为游戏服务使用。
+这个版本使用 ArkTS Stage 应用承载 ArkWeb，游戏规则、AI、Three.js、Canvas 2D 和 Web Audio 复用现有 TypeScript 客户端。参照华为[本地资源加载与跨域方案](https://developer.huawei.com/consumer/cn/doc/HarmonyOS-Guides/web-cross-origin/)，应用将 `https://yunq.invalid/` 映射到离线资源。已验证的玩家使用各自的本地来源以区分偏好和战绩。仅回应打包清单列出的路径，拒绝其他页面跳转。模块已声明 `ohos.permission.INTERNET` 供原生华为游戏服务使用。
 
 独立压缩包可直接在 DevEco Studio 构建。要修改游戏逻辑，请使用完整 OH-Game 源码，在仓库根目录执行以下命令。构建产物是 `harmony/entry/build/default/outputs/default/entry-default-unsigned.hap`，签名配置生效时另会生成签名包。
 

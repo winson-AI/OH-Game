@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../src/game/engine.ts'
+import { obstacles } from '../src/game/map.ts'
 import { heroes } from '../src/game/heroes.ts'
 import { clearPath, walkable } from '../src/game/navigation.ts'
 import { strategy } from '../src/game/strategy.ts'
@@ -18,8 +19,9 @@ function training(hero = 0, summoner = 2) {
 test('terrain blocks straight travel, while click movement follows a valid route around a cliff', () => {
   const g = training()
   const a = g.player
-  Object.assign(a, { x: 1200, y: 560 })
-  const goal = { x: 1200, y: 855 }
+  const wall = obstacles[0]
+  Object.assign(a, { x: wall.x + 15, y: wall.y - 94 })
+  const goal = { x: a.x, y: wall.y + wall.h + 78 }
   g.move(goal)
   const route = g.route
   assert.ok(route.length >= 4)
@@ -35,25 +37,27 @@ test('terrain blocks straight travel, while click movement follows a valid route
   assert.equal(g.destination, undefined)
   assert.equal(g.route.length, 0)
   assert.ok(Math.hypot(goal.x - a.x, goal.y - a.y) < 1)
-  g.move({ x: 1200, y: 680 })
+  g.move({ x: wall.x + 15, y: wall.y + 40 })
   assert.ok(walkable(g.destination!))
 })
 
 test('manual movement slides along walls, dash hitboxes and summoner blinks stop before rock', () => {
   const g = training(0, 0)
   const a = g.player
-  Object.assign(a, { x: 1200, y: 560 })
-  Object.assign(g.enemy, { x: 1200, y: 790 })
+  const wall = obstacles[0]
+  Object.assign(a, { x: wall.x + 15, y: wall.y - 94 })
+  const limit = wall.y - a.radius
+  Object.assign(g.enemy, { x: a.x, y: wall.y + wall.h + 53 })
   g.cast(1, g.enemy)
-  assert.ok(a.y <= 599 && a.y > 598)
+  assert.ok(a.y <= limit && a.y > limit - 1)
   assert.equal(g.enemy.hp, g.enemy.maxHp)
   g.direction({ x: 1, y: 1 })
   g.tick(0.25)
-  assert.ok(a.x > 1230 && a.y <= 599 && walkable(a))
+  assert.ok(a.x > wall.x + 45 && a.y <= limit && walkable(a))
   g.direction({ x: 0, y: 0 })
-  a.y = 560
-  assert.ok(g.summon({ x: a.x, y: 810 }))
-  assert.ok(a.y <= 599 && walkable(a))
+  a.y = wall.y - 94
+  assert.ok(g.summon({ x: a.x, y: g.enemy.y }))
+  assert.ok(a.y <= limit && walkable(a))
   assert.equal(a.summonerCd, 32)
   assert.equal(g.summon({ x: a.x, y: 350 }), false)
 })

@@ -1,7 +1,7 @@
 import type { Effect, Point, Shot, Unit } from './types.ts'
-import { type Ctx, TAU, palette, factions, light, oval, poly, line, project } from './art.ts'
+import { type Ctx, TAU, palette, factions, light, oval, poly, line, board } from './art.ts'
 import { heroes, skillWidths } from './heroes.ts'
-import { type Mode, teamBounds } from './map.ts'
+import { type Mode, boardPoint } from './map.ts'
 import { summoners } from './summoners.ts'
 import { clipMove } from './navigation.ts'
 
@@ -77,11 +77,11 @@ export function reticle(ctx: Ctx,u:Unit,aim:Point|undefined,slot:number,mode:Mod
   const tint=u.cds[slot]>0?'#ff875b':'#76fbff'
   oval(ctx,0,0,r,r,tint+'16',tint,2)
   const length=aim?Math.min(r,Math.hypot(dx,dy)):r
-  const b=mode==='team'?teamBounds:{left:100,right:2900,top:170,bottom:830}
-  const end = (d:number) => ({
-    x:Math.max(b.left,Math.min(b.right,u.x+Math.cos(dir)*d))-u.x,
-    y:Math.max(b.top,Math.min(b.bottom,u.y+Math.sin(dir)*d))-u.y,
-  })
+  const end=(d:number)=>{
+    const x=u.x+Math.cos(dir)*d,y=u.y+Math.sin(dir)*d
+    const p=mode==='team'?boardPoint({x,y}):{x:Math.max(100,Math.min(2900,x)),y:Math.max(170,Math.min(830,y))}
+    return {x:p.x-u.x,y:p.y-u.y}
+  }
   if(skill.kind==='target') {
     const p=end(length)
     ctx.rotate(-dir)
@@ -167,7 +167,8 @@ function slash(ctx:Ctx,dir:number,r:number,color:string) {
   ctx.restore()
 }
 
-export function particles(ctx:Ctx,e:Effect) {
+export function particles(ctx:Ctx,e:Effect,mode:Mode) {
+  const {project,yaw}=board[mode]
   const p=e.age/e.duration,a=1-p,r=e.radius||24
   const col=e.hero<0?factions[e.team]:palette[e.hero]
   const origin=project(e.x,e.y)
@@ -264,7 +265,7 @@ export function particles(ctx:Ctx,e:Effect) {
     case 'slash': {
       ctx.translate(0,-26)
       ctx.scale(1,.74)
-      const angle=(e.angle??0)-.24+p*.92-.65
+      const angle=(e.angle??0)-yaw+p*.92-.65
       slash(ctx,angle,r,col.main)
       slash(ctx,angle+.09,r*.95,col.lit)
       break
@@ -389,7 +390,8 @@ export function particles(ctx:Ctx,e:Effect) {
 
 // Coalesce simultaneous combat ticks on the same target. Reserve space above
 // the health bars, then stack labels if two players are standing close together.
-export function combatText(ctx:Ctx,effects:Effect[],units:Unit[],taken:{x:number,y:number,w:number}[]) {
+export function combatText(ctx:Ctx,effects:Effect[],units:Unit[],taken:{x:number,y:number,w:number}[],mode:Mode) {
+  const {project}=board[mode]
   const groups=new Map<string,{event:Effect,label:string}>()
   for(const e of effects) {
     if(e.kind!=='text'||!e.text) continue
@@ -435,7 +437,8 @@ export function combatText(ctx:Ctx,effects:Effect[],units:Unit[],taken:{x:number
   ctx.restore()
 }
 
-export function projectile(ctx: Ctx,shot:Shot) {
+export function projectile(ctx: Ctx,shot:Shot,mode:Mode) {
+  const {project}=board[mode]
   const {x,y}=project(shot.x,shot.y)
   const dest=project(shot.target.x,shot.target.y)
   const col=shot.hero<0?factions[shot.team]:palette[shot.hero]

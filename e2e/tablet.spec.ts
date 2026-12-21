@@ -57,6 +57,10 @@ for (const size of [1, 3, 5, 10]) {
         await page.setViewportSize(viewport)
         await expect(scene).toHaveCSS('width', viewport.width + 'px')
         await expect(scene).toHaveCSS('height', viewport.height + 'px')
+        await expect(scene).toHaveAttribute('data-engine', '3d')
+        const field = page.locator('canvas.arena-3d')
+        await expect(field).toHaveCSS('width', viewport.width + 'px')
+        await expect(field).toHaveCSS('height', viewport.height + 'px')
         await checkTouchTargets(page, '.mini,.pause,' + (watch
           ? '.watch-face,.live-toggle,.director,.rates button'
           : '.joystick,.spell,.attack,.recall,.shop,.summon,.rally'))

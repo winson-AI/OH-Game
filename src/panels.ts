@@ -39,7 +39,7 @@ export function panel(title:string, html:string, variant:string, back?:()=>void)
 }
 
 const rules = `<div class="rule-grid">
-  <section>${icon('castle',30)}<div><h3>先拆塔，再破水晶</h3><p>蓝方从左向右推进。3V3、5V5 和 10V10 须在同一路依次拆掉外塔、二塔和高地塔，才能攻击水晶。1V1 只需拆一塔。摧毁敌方水晶获胜。</p></div></section>
+  <section>${icon('castle',30)}<div><h3>先拆塔，再破水晶</h3><p>3V3、5V5 和 10V10 从左下向右上推进。沿同一路依次拆掉外塔、二塔和高地塔，才能攻击水晶。1V1 向右推，只需拆一塔。摧毁敌方水晶获胜。</p></div></section>
   <section>${icon('shield',30)}<div><h3>让小兵先进入塔下</h3><p>每 13 秒出一波兵。没有己方小兵在敌方建筑射程内时，建筑减伤 65%。用技能清兵，用普攻击破建筑。</p></div></section>
   <section>${icon('gold',30)}<div><h3>补刀发育，购买装备</h3><p>靠近兵线可获得收益，最后一击有额外奖励。点金币栏查看推荐出装。同一装备可叠加，每层 100 金。团队战在 4 级、7 级自动提升技能，冷却分别缩短 8%、16%。</p></div></section>
   <section>${icon('crystal',30)}<div><h3>安全回城</h3><p>按 F 或点回城，原地引导 4 秒后返回出生点，在水晶附近恢复生命。移动、普攻、施法或受到攻击都会打断回城。先退到安全处再引导。</p></div></section>

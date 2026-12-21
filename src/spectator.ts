@@ -33,7 +33,7 @@ export function observerHud(game:Battle) {
   return `<div class="battle team spectator" data-size="${game.size}">
     <canvas class="scene" aria-label="${mapName[game.mode]}观战视角"></canvas>
     <div class="map-area">
-      <canvas width="${team?440:420}" height="${team?320:160}" class="mini" aria-label="战场小地图" title="点击或拖动切换自由镜头"></canvas>
+      <canvas width="${team?440:420}" height="${team?440:160}" class="mini" aria-label="战场小地图" title="点击或拖动切换自由镜头"></canvas>
       <div class="cast-label">${icon('eye',16)} ${game.size}V${game.size} 全 AI 观战</div>
     </div>
     <button class="scoreboard broadcast" aria-label="对战数据" title="双方战况 Tab">

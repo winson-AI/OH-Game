@@ -6,7 +6,7 @@ import { type Mode } from './map.ts'
 // Terrain is painted once in projected space. Units and moving effects stay independent.
 export const terrainBounds = {
   duel: {x:-260,y:-960,width:3700,height:2110,scale:1},
-  team: {x:-340,y:-1320,width:5760,height:4320,scale:.625},
+  team: {x:-180,y:-2440,width:5760,height:4230,scale:.625},
 }
 let terrain: {mode:Mode,canvas:HTMLCanvasElement}|undefined
 
@@ -114,11 +114,14 @@ function land(ctx: Ctx,rng:Rng) {
 }
 
 export function scenery(target:Ctx,mode:Mode) {
+  const {x,y,width,height}=terrainBounds[mode]
+  target.drawImage(terrainAtlas(mode),x,y,width,height)
+}
+
+// Shared map artwork. The WebGL renderer uploads this texture once per match.
+export function terrainAtlas(mode:Mode):HTMLCanvasElement {
+  if(terrain?.mode===mode) return terrain.canvas
   const { x:left, y:top, width, height, scale } = terrainBounds[mode]
-  if(terrain?.mode===mode) {
-    target.drawImage(terrain.canvas,left,top,width,height)
-    return
-  }
   // Only one cached map, with at most ten megapixels even in the larger mode.
   const canvas = terrain?.canvas ?? document.createElement('canvas')
   canvas.width = width*scale
@@ -142,7 +145,7 @@ export function scenery(target:Ctx,mode:Mode) {
   if(mode==='duel') paintIsland(ctx,rng)
   else paintValley(ctx,rng)
   terrain = {mode,canvas}
-  target.drawImage(canvas,left,top,width,height)
+  return canvas
 }
 
 function paintIsland(ctx:Ctx,rng:Rng) {

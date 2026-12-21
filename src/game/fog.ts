@@ -1,7 +1,9 @@
 import type { Battle, Point, Unit } from './types.ts'
-import { type Ctx, TAU, fade, light, line, oval, poly, project } from './art.ts'
+import { type Ctx, TAU, fade, light, line, oval, poly, board } from './art.ts'
 import { type Brush, recallDuration } from './map.ts'
 import { sightRadius } from './vision.ts'
+
+const {project}=board.team
 
 // Draw the union of allied vision on a small transparent mask. A soft margin
 // is purely visual; the engine decides which units and effects may be seen.

@@ -1,16 +1,25 @@
-import { type Ctx, TAU, campColors, fade, ground, light, line, oval, poly, project } from './art.ts'
+import { type Ctx, TAU, campColors, fade, board, light, line, oval, poly } from './art.ts'
 import { type Rng, crown, tree, stone, lantern, paving, sigil, leafColors, grass } from './landscape.ts'
-import { paths, camps, bases, brushes, obstacles, towerSpots, width, height } from './map.ts'
+import { paths, camps, bases, brushes, obstacles, towerSpots, width, height, coastInset, laneY, type Lane } from './map.ts'
 import { inBrush } from './vision.ts'
 import type { Point } from './types.ts'
 
+const {project,ground}=board.team
+
 // The river runs under three bridges. Shallow water can be crossed anywhere.
 function riverbed(ctx:Ctx,rng:Rng) {
+  // Follow the clipped playable coast, with a small lip outside the
+  // movement limit. Keep terrain paint and trees out of the open sea.
   const shore:number[]=[]
-  for(let x=-50;x<=width+50;x+=60) shore.push(x,68+rng()*42)
-  for(let x=width+50;x>=-50;x-=60) shore.push(x,height-68-rng()*42)
+  for(const sign of [-1,1]) for(let i=0;i<=60;i++) {
+    const z=sign===-1?100+i*50:3100-i*50
+    const dx=width/2-coastInset(z)+75+rng()*13
+    shore.push(width/2+sign*dx,z)
+  }
   poly(ctx,shore,'#274d55','#94efe879',74)
   poly(ctx,shore,'#28614f','#63847d',26)
+  ctx.save()
+  ctx.clip()
   poly(ctx,shore,fade(ctx,0,height,'#647842','#256552'),'#3c695b',12)
   for(let i=0;i<5200;i++) {
     const x=rng()*width, y=108+rng()*(height-216)
@@ -43,6 +52,7 @@ function riverbed(ctx:Ctx,rng:Rng) {
       }
     }
   }
+  ctx.restore()
 }
 
 function stoneRoad(ctx:Ctx,rng:Rng,path:Point[],lane:number) {
@@ -161,6 +171,7 @@ function forest(ctx:Ctx,rng:Rng) {
   })
   const items:{y:number,draw:()=>void}[]=[]
   function cluster(x:number,y:number,size:number,border=false) {
+    if(!border&&(x<coastInset(y)-10||x>width-coastInset(y)+10))return
     if(inBrush({x,y})||inBrush({x,y:y-size}))return
     if(obstacles.some(b=>x>b.x-55&&x<b.x+b.w+55&&y>b.y-55&&y<b.y+b.h+60))return
     const shade=y<height/2?(rng()<.42?3:4):1
@@ -183,11 +194,11 @@ function forest(ctx:Ctx,rng:Rng) {
     }
   }
   for(const sign of [0,1]) {
-    for(let x=0;x<=width;x+=62) {
+    for(let x=coastInset(120);x<=width-coastInset(120);x+=62) {
       if(Math.abs(x-width/2)<180)continue
       cluster(x,sign===0?133:3172,58+rng()*26,true)
     }
-    for(let y=100;y<height;y+=53) cluster(sign*width,y,54+rng()*24,true)
+    for(let y=100;y<height;y+=53) cluster(sign?width-coastInset(y)+49:coastInset(y)-49,y,54+rng()*24,true)
   }
   // Leave unobstructed routes through the large groves between lanes.
   for(const y of [980,2220]) {
@@ -211,9 +222,9 @@ function forest(ctx:Ctx,rng:Rng) {
     }
   }
   const lamps:Point[]=[]
-  for(const path of paths) {
+  for(const lane of [0,1,2] as Lane[]) {
     for(const x of [840,1360,1980,2420,3040,3560]) {
-      for(const side of [-1,1]) lamps.push({x,y:path[3].y+side*163})
+      for(const side of [-1,1]) lamps.push({x,y:laneY(lane,x)+side*163})
     }
   }
   for(const b of bases) for(const side of [-1,1]) lamps.push({x:b.x,y:b.y+side*305})
@@ -224,7 +235,7 @@ function forest(ctx:Ctx,rng:Rng) {
     }
   }
   for(const p of lamps) {
-    if(inBrush(p))continue
+    if(inBrush(p)||p.x<coastInset(p.y)||p.x>width-coastInset(p.y))continue
     const t=project(p.x,p.y)
     items.push({y:t.y,draw:()=>lantern(ctx,t.x,t.y,p.x>width/2)})
   }

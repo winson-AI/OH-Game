@@ -43,6 +43,20 @@ struct Smoke {
             if (!writing && localStorage.getItem('yunq.sound') !== 'off') throw Error('Persistent settings')
             if (writing && localStorage.getItem('yunq.sound') !== 'off') $('.sound').click()
             if (localStorage.getItem('yunq.sound') !== 'off') throw Error('Sound toggle')
+            // The 3D arena renders underneath a transparent controls canvas.
+            // Observe a nonempty GPU draw in the test window before starting.
+            const proto = WebGL2RenderingContext.prototype
+            for (const name of ['drawElementsInstanced', 'drawArraysInstanced']) {
+                const draw = proto[name]
+                proto[name] = function(...args) {
+                    const result = draw.apply(this, args)
+                    if (args.at(-1) > 0 && this.canvas.matches('canvas.arena-3d')) {
+                        this.canvas.dataset.drawn = 'true'
+                        proto[name] = draw
+                    }
+                    return result
+                }
+            }
             if (!writing) {
                 $('.sound').click()
                 $('.mode').click()
@@ -62,8 +76,9 @@ struct Smoke {
             const $ = s => document.querySelector(s)
             if (!$('.scene') || (writing ? !$('.combat') : !$('.spectator'))) throw Error('Keyboard launch')
             await new Promise(resolve => setTimeout(resolve, 600))
-            const canvas = $('.scene')
-            if (innerWidth !== 980 || !canvas.getContext('2d').getImageData(20, 20, 1, 1).data[3]) throw Error('Rendering')
+            const field = $('canvas.arena-3d')
+            if ($('.scene').dataset.engine !== '3d' || field?.dataset.drawn !== 'true') throw Error('3D rendering')
+            if (innerWidth !== 980 || field.clientWidth !== 980 || field.clientHeight !== 630) throw Error('Arena size')
             window.dispatchEvent(new KeyboardEvent('keydown', {code:'Escape'}))
             if (!$('dialog[open] .continue')) throw Error('Pause')
             $('.continue').click()

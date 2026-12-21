@@ -2,7 +2,8 @@
 .battle:after {content:"";inset:0;position:absolute;pointer-events:none;background:linear-gradient(#03132257,transparent 15%,transparent 79%,#03122470);z-index:-1}
 .scene {display:block;width:100%;height:100%;position:absolute;inset:0;z-index:-2;cursor:crosshair;transition:filter .3s}
 .scene:focus {outline:none}
-.scene.dead {filter:saturate(.35) brightness(.8)}
+.arena-3d {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-3;transition:filter .3s}
+.scene.dead,.scene.dead~.arena-3d {filter:saturate(.35) brightness(.8)}
 .scoreboard,.badge,.score,.battle-tools,.shop,.combat {display:flex;align-items:center}
 .scoreboard,.battle-tools,.map-area,.instructions,.objective,.combat,.joystick,.down {position:absolute}
 .scoreboard {top:.87rem;left:50%;transform:translateX(-50%);padding:.28rem .4rem;border:1px solid #dab97993;background:var(--hud);border-radius:4rem;box-shadow:0 4px 15px #05101c44;pointer-events:none}

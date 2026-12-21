@@ -43,12 +43,14 @@ for (const font of output.filter(f => f.fileName.endsWith('.woff2'))) {
   css = css.replaceAll('/'+font.fileName, 'data:font/woff2;base64,'+Buffer.from(font.source).toString('base64'))
 }
 const license = readFileSync('public/ma-shan-zheng-license.txt','utf8')
+const threeLicense = readFileSync('public/three-license.txt','utf8')
 const html = output.find(f => f.fileName === 'index.html').source
   .replace('/crest.svg',crest)
   .replace(/<link rel="preload"[^>]*>/g,'')
   .replace(/<link rel="stylesheet"[^>]*>/,()=>'<style>'+css+'</style>')
   .replace(/<script [^>]*src="[^"]*"[^>]*><\/script>/,'')
   .replace('</body>',()=>`<script type="text/plain" id="font-license">${license}</script>
+    <script type="text/plain" id="three-license">${threeLicense}</script>
     <script type="module">${js.replace(/<\/script/gi,'<\\/script')}</script>
   </body>`)
 assert.ok(html.includes('data:font/woff2') && html.includes('image/webp'))

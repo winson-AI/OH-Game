@@ -541,12 +541,12 @@ function helmet(ctx:Ctx,side:number,archer:boolean) {
   }
 }
 
-export function drawUnit(ctx: Ctx,u:Unit,t:number,sprites?:UnitSprites) {
+export function drawUnit(ctx: Ctx,u:Unit,t:number,sprites?:UnitSprites,yaw=.24) {
   ctx.save()
   if(u.kind==='tower') tower(ctx,u,t,sprites)
   else if(u.kind==='core') core(ctx,u,t)
   else {
-    ctx.scale(Math.cos(u.facing-.24) < 0?-1:1,1)
+    ctx.scale(Math.cos(u.facing-yaw) < 0?-1:1,1)
     const strike = Math.sin(Math.PI*Math.min(1,u.attackAnim/.26))
     const step = u.moving?Math.sin(t*15+u.id):0
     if(u.kind==='hero') hero(ctx,u,t,step,strike,sprites)

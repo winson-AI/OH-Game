@@ -1,4 +1,5 @@
-import { bases, brushes, camps, height, obstacles, paths, roleNames, towerSpots, width, type Mode, type Role, type TeamSize } from './game/map.ts'
+import { bases, camps, roleNames, towerSpots, width, type Mode, type Role, type TeamSize } from './game/map.ts'
+import { coastline, drawOverview } from './game/overview.ts'
 import { canSeePoint, sightRadius } from './game/vision.ts'
 import { heroes } from './game/heroes.ts'
 import { lineup, teamRole } from './game/strategy.ts'
@@ -12,11 +13,11 @@ import { editPlan } from './planEditor.ts'
 export const recommended:Role[] = ['top','bot','mid','top','jungle','support','jungle','bot','top','mid']
 export const mapName = {team:'云海三境',duel:'云海古道'}
 const roleHints:Record<Role,string> = {
-  top:'沿上路推进，守好防御塔，牵制对手。',
-  mid:'清理中路兵线，观察野区，支援上下路。',
-  bot:'与辅助走下路，借助小兵的掩护远程拆塔。',
-  jungle:'上半区拿蓝，下半区拿红。用伏魔收尾，召集队友争夺河道龙王。',
-  support:'保护下路队友，团战时靠近同伴提供支援。',
+  top:'对抗路沿左侧向上推进。守住外塔，清完兵线再从河道支援中路。',
+  mid:'中路直通敌方水晶。先清线，再沿河道游走，支援两条边路。',
+  bot:'发育路沿下方向右推进。跟紧兵线攒金币，等小兵进塔再拆塔。',
+  jungle:'左侧野区拿蓝，下方拿红。与辅助一起抓人，留好伏魔争夺河道双龙。',
+  support:'先保护发育路队友，再与打野沿河道游走。团战时留在输出英雄身边。',
 }
 
 const jobs = Object.keys(roleNames) as Role[]
@@ -34,7 +35,7 @@ function matchHint(size:TeamSize, role:Role, hero:number, watching:boolean) {
     : '独自迎战一名电脑对手。跟随兵线拆毁防御塔，再击破敌方水晶。'
   if(size===10) return '上、中、下、打野、辅助各两人。'+(watching?'双方 20 名英雄均由 AI 操控。':roleHints[role])
   if(watching) return `双方 ${size*2} 名英雄由 AI 操控。蓝方的${heroes[hero].name}沿用当前分路的备战配置。`
-  return size===3 ? '上中下各一人。清完兵线可进野区拿增益，或支援相邻分路。' : roleHints[role]
+  return (size===3?'上中下各一人。':'')+roleHints[role]
 }
 
 function duelPair(hero:number, preview?:MatchPlan) {
@@ -70,7 +71,7 @@ export function settings(hero:number, initial:MatchSelection, save:(selection:Ma
       <button data-size="10" aria-pressed="${size===10}">${icon('crystal')}<strong>10V10</strong><small>十人团战</small></button>
     </div>
     <div class="draft draft-${size}">
-      <div class="overview"><canvas width="550" height="${team?400:275}" aria-label="分路示意图"></canvas>
+      <div class="overview"><canvas width="550" height="${team?550:275}" ${team?'style="width:min(100%,45vw,max(9rem,90dvh - 14rem));margin:auto"':''} aria-label="分路示意图"></canvas>
         ${team?'<div class="tower-order">外塔 → 二塔 → 高地塔 → 水晶</div><div class="map-legend"><span>● 蓝</span><span>● 红</span><span>◆ 赤金龙</span><span>◆ 龙王</span></div>':'<div class="tower-order">防御塔 → 水晶</div>'}</div>
       <div class="draft-intro">
         <div class="participation" role="group" aria-label="参与方式">
@@ -142,7 +143,7 @@ function route(ctx:Ctx,path:Point[],color:string,weight:number) {
   for (const point of path) ctx.lineTo(point.x,point.y)
   ctx.stroke()
 }
-function pip(ctx:Ctx,p:Point,r:number,fill:string,edge='#09202e',shape:'dot'|'base'|'tower'='dot') {
+function pip(ctx:Ctx,p:Point,r:number,fill:string,edge='#09202e',shape:'dot'|'tilted'|'square'='dot') {
   ctx.save()
   ctx.translate(p.x,p.y)
   ctx.fillStyle=fill
@@ -151,7 +152,7 @@ function pip(ctx:Ctx,p:Point,r:number,fill:string,edge='#09202e',shape:'dot'|'ba
   ctx.beginPath()
   if(shape==='dot') ctx.arc(0,0,r,0,Math.PI*2)
   else {
-    if(shape==='base') ctx.rotate(Math.PI/4)
+    if(shape==='tilted') ctx.rotate(Math.PI/4)
     ctx.rect(-r,-r,r*2,r*2)
   }
   ctx.fill()
@@ -167,35 +168,18 @@ function drawDuelPreview(ctx:Ctx) {
   route(ctx,road,'#061c27',180)
   route(ctx,road,'#ffc36d',124)
   for (const [i,b] of road.entries()){
-    pip(ctx,b,100,teamColors[i],'#fff5ca','base')
-    pip(ctx,{x:i?2050:950,y:0},76,teamColors[i],'#fff5ca','tower')
+    pip(ctx,b,100,teamColors[i],'#fff5ca','tilted')
+    pip(ctx,{x:i?2050:950,y:0},76,teamColors[i],'#fff5ca','square')
   }
 }
 export function drawTeamMap(ctx:Ctx,game?:Battle,role?:Role,ping?:Point,marker?:Point) {
-  ctx.setTransform(ctx.canvas.width/width,0,0,ctx.canvas.height/height,0,0)
-  ctx.clearRect(0,0,width,height)
-  route(ctx,[{x:2150,y:0},{x:2200,y:1100},{x:2200,y:2100},{x:2250,y:height}],'#206783af',350)
-  const highlighted=role==='jungle'?-1:role==='top'?0:role==='mid'?1:2
-  paths.forEach((path,i)=>{
-    route(ctx,path,'#061c27',202)
-    route(ctx,path,!game&&i===highlighted?'#ffc36d':'#658581',138)
-  })
-  for(const b of brushes) {
-    ctx.beginPath()
-    ctx.ellipse(b.x,b.y,b.rx,b.ry,0,0,2*Math.PI)
-    ctx.fillStyle='#429467'
-    ctx.fill()
-  }
-  ctx.fillStyle='#0c1923'
-  ctx.strokeStyle='#91aca6'
-  ctx.lineWidth=12
-  for(const o of obstacles){
-    ctx.fillRect(o.x,o.y,o.w,o.h)
-    ctx.strokeRect(o.x,o.y,o.w,o.h)
-  }
+  drawOverview(ctx,game?undefined:role??'mid')
   if(game && !game.spectator) {
+    ctx.save()
+    coastline(ctx)
+    ctx.clip()
     ctx.fillStyle='#050d21aa'
-    ctx.fillRect(0,0,width,height)
+    ctx.fill()
     ctx.beginPath()
     for(const u of game.units) if(u.team===0 && u.hp>0) {
       const r=sightRadius(u)
@@ -204,16 +188,17 @@ export function drawTeamMap(ctx:Ctx,game?:Battle,role?:Role,ping?:Point,marker?:
     }
     ctx.fillStyle='#58c5c245'
     ctx.fill()
+    ctx.restore()
   }
   for(const [team,b] of bases.entries()){
     const core=game?.units.find(u=>u.kind==='core'&&u.team===team)
-    pip(ctx,b,118,teamColors[team],game&&core&&!game.unlocked(core)?'#889cad':'#fff6cc','base')
+    pip(ctx,b,118,teamColors[team],game&&core&&!game.unlocked(core)?'#889cad':'#fff6cc','square')
     for(const p of towerSpots[team]){
       const tower=game?.units.find(u=>u.kind==='tower'&&u.team===team&&u.lane===p.lane&&u.tier===p.tier)
       const destroyed=tower && tower.hp<=0
       const locked=game&&tower&&!game.unlocked(tower)
       pip(ctx,p,destroyed?48:67+p.tier*6,destroyed?'#38414b':locked?'#142937':teamColors[team],
-          destroyed?'#131c23':locked?teamColors[team]:'#dff7ff','tower')
+          destroyed?'#131c23':locked?teamColors[team]:'#dff7ff','tilted')
     }
   }
   const monsters=game?.units.filter(u=>u.kind==='monster')
@@ -223,17 +208,21 @@ export function drawTeamMap(ctx:Ctx,game?:Battle,role?:Role,ping?:Point,marker?:
     const active = !game && role==='jungle' && camp.x<width/2
     const known=!game || game.spectator || (monster && monster.hp>0 ? game.visible(monster) : canSeePoint(game.units,camp,0))
     const color={red:'#ff5542',blue:'#43acff',dragon:'#ffb049',boss:'#eb8aff'}[camp.camp]
-    pip(ctx,known&&monster?monster:camp,active?130:camp.camp==='boss'?117:camp.elite?96:85,!known?'#102936':cleared?'#344647':color,
-        active?'#fff9ce':known?'#132630':color,camp.elite?'base':'dot')
+    pip(ctx,known&&monster&&!cleared?monster:camp,active?110:camp.elite?91:79,!known?'#102936':cleared?'#344647':color,
+        active?'#fff9ce':known?'#132630':color,camp.elite?'square':'dot')
   }
   if (!game) return
   const seen=(u:Unit)=>game.spectator || game.visible(u)
   for(const core of game.units.filter(u=>u.kind==='core'&&seen(u))) {
-    const x=core.x-175, y=core.y+248
+    ctx.save()
+    ctx.translate(core.x,core.y)
+    ctx.rotate(Math.PI/4)
+    const x=-175, y=202
     ctx.fillStyle='#05111e'
     ctx.fillRect(x-14,y-14,378,89)
     ctx.fillStyle=core.hp<core.maxHp*.4?'#ffbe47':teamColors[core.team]
     ctx.fillRect(x,y,350*core.hp/core.maxHp,61)
+    ctx.restore()
   }
   for(const u of game.units) if(u.hp>0 && (u.kind==='minion'||u.kind==='ranged') && seen(u)) pip(ctx,u,38,teamColors[u.team])
   for(const u of game.units) if(u.kind==='hero' && u.hp>0 && (game.spectator || u!==game.player) && seen(u)) pip(ctx,u,84,teamColors[u.team],'#f0f9ff')

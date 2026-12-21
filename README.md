@@ -1,41 +1,42 @@
 # 云阙战纪 · OH-Game
 
-[English](README.en.md) · **[下载 v1.2.2（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.2.2)** · [安装说明](#下载与安装) · [▶ 播放宣传片](#宣传片) · [操作指南](#操作)
+[English](README.en.md) · **[下载 v1.3.0（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.0)** · [安装说明](#下载与安装) · [▶ 播放宣传片](#宣传片) · [3D 战场](#3d-战场与分路) · [操作指南](#操作)
 
-选一位英雄，带兵推塔、争夺河道首领、攻破敌方水晶。也可以为红蓝双方安排英雄和分路，让两支 AI 队伍交锋，跟随镜头看战局如何变化。支持 1V1、3V3、5V5 和 10V10，通用版可离线游玩。
+选一位英雄，带兵推塔、争夺河道首领、攻破敌方水晶。也可以为红蓝双方安排英雄和分路，让两支 AI 队伍交锋，跟随镜头看战局如何变化。1V1、3V3、5V5 和 10V10 均可离线游玩。1.3.0 默认开启 3D 战场，可在暂停菜单切换近景和经典 2D。
 
 ## 宣传片
 
-**点击下方播放器观看完整两分钟。** 拖到 00:52 看阵容编排，01:16 看双指施法，01:36 看 10V10 中路团战。
+**点击播放两分钟 3D 实战宣传片。** 00:08 查看新地图，00:58 看鸿蒙手机 5V5 摇杆操作，01:06 看手机 10V10 观战，01:40 看中路推进和水晶决战。
 
-https://github.com/user-attachments/assets/aec48ddc-bae4-4f8e-93d0-548f47217f51
+https://github.com/user-attachments/assets/54ed0dd8-565d-451a-9881-9c2801345de9
 
-[下载 1080p 原片](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4) · [章节与配乐](video/README.md) · [中文字幕](video/YunQue-Battle.zh-CN.srt) · [English subtitles](video/YunQue-Battle.en.srt)
+[下载 1080p 原片](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-3D-Trailer.mp4) · [章节与配乐](video/README.md) · [中文字幕](video/YunQue-Battle.zh-CN.srt) · [English subtitles](video/YunQue-Battle.en.srt)
 
 ## 下载与安装
 
-通用版使用简体中文界面，无需游戏账号或本地服务器。想直接试玩，下载第一行的离线 HTML 即可。开发者可[从源码启动](#启动)。
+通用版使用简体中文界面，无需游戏账号或本地服务器。3D 需要 WebGL 2，设备不支持时自动切换至 2D。想直接试玩，下载第一行的离线 HTML 即可。开发者可[从源码启动](#启动)。
 
-| 平台 | 下载 v1.2.2 | 安装与启动 |
+| 平台 | 下载 v1.3.0 | 安装与启动 |
 | --- | --- | --- |
-| 通用浏览器版 | [单文件 HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-offline.html) | 保存到本地，用支持打开本地 HTML 的现代浏览器打开。字体、立绘和游戏逻辑已内嵌。 |
-| Windows | [安装程序 EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-windows-setup.exe) | 运行安装程序，从开始菜单或桌面的 **OH-Game** 打开。使用默认浏览器离线运行，可从系统应用列表卸载。 |
-| macOS 13 及以上 | [通用 DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-macOS-universal.dmg) | 支持 Apple Silicon 和 Intel。打开磁盘映像，将 **OH-Game.app** 拖到「应用程序」后启动。 |
-| Debian / Ubuntu 桌面 | [通用 DEB](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-linux-all.deb) | 在下载目录运行 `sudo apt install ./OH-Game-1.2.2-linux-all.deb`，从应用菜单启动。通过 `xdg-open` 在默认浏览器离线运行。 |
-| Android 9 及以上 | [签名 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-android.apk) | 在手机或平板上打开 APK，按系统提示安装「云阙战纪」。请使用较新的 Android System WebView。 |
-| 鸿蒙模拟器 | [未签名 HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-HarmonyOS-emulator.hap) | 启动 DevEco 模拟器后，按下方步骤安装。此包仅供模拟器使用。 |
-| 鸿蒙真机 | [DevEco 自签工程 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-HarmonyOS-DevEco.zip) | 工程已预置游戏资源。解压后在 DevEco Studio 中为自己的设备签名并运行，无需 npm。 |
+| 通用浏览器版 | [单文件 HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-offline.html) | 保存到本地，用支持打开本地 HTML 的现代浏览器打开。字体、立绘和游戏逻辑已内嵌。 |
+| Web 静态站点 | [网站 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-web.zip) | 解压后部署到网站根目录。无需服务器的离线玩法请选择上方单文件 HTML。 |
+| Windows | [安装程序 EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-windows-setup.exe) | 运行安装程序，从开始菜单或桌面的 **OH-Game** 打开。使用默认浏览器离线运行，可从系统应用列表卸载。 |
+| macOS 13 及以上 | [通用 DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-macOS-universal.dmg) | 支持 Apple Silicon 和 Intel。打开磁盘映像，将 **OH-Game.app** 拖到「应用程序」后启动。 |
+| Debian / Ubuntu 桌面 | [通用 DEB](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-linux-all.deb) | 在下载目录运行 `sudo apt install ./OH-Game-1.3.0-linux-all.deb`，从应用菜单启动。通过 `xdg-open` 在默认浏览器离线运行。 |
+| Android 9 及以上 | [签名 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-android.apk) | 在手机或平板上打开 APK，按系统提示安装「云阙战纪」。请使用较新的 Android System WebView。 |
+| 鸿蒙模拟器 | [未签名 HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-HarmonyOS-emulator.hap) | 启动 DevEco 模拟器后，按下方步骤安装。此包仅供模拟器使用。 |
+| 鸿蒙真机 | [DevEco 自签工程 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-HarmonyOS-DevEco.zip) | 工程已预置游戏资源。解压后在 DevEco Studio 中为自己的设备签名并运行，无需 npm。 |
 
 Windows 安装程序未使用发布者证书签名。macOS 应用采用本地临时签名，未经 Apple 公证。系统可能提示或阻止打开，此时可用单文件 HTML。浏览器版的存档随浏览器配置和文件位置而异，建议固定存放位置。各版本的本地战绩不会自动同步。
 
-可用 [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/SHA256SUMS) 核对下载文件。在下载目录用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名`、macOS 的 `shasum -a 256 文件名` 或 Linux 的 `sha256sum 文件名`，将结果与同名文件的记录比对。
+可用 [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/SHA256SUMS) 核对下载文件。在下载目录用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名`、macOS 的 `shasum -a 256 文件名` 或 Linux 的 `sha256sum 文件名`，将结果与同名文件的记录比对。
 
 ### 鸿蒙社区版
 
 **模拟器**　确认 `hdc list targets` 只列出目标模拟器后，在 HAP 下载目录执行以下命令。连接多个设备时，在两条命令的 `hdc` 后加入 `-t 目标标识`。
 
 ```sh
-hdc install -r OH-Game-1.2.2-HarmonyOS-emulator.hap
+hdc install -r OH-Game-1.3.0-HarmonyOS-emulator.hap
 hdc shell aa start -a EntryAbility -b com.yunque.battle.community
 ```
 
@@ -43,9 +44,29 @@ hdc shell aa start -a EntryAbility -b com.yunque.battle.community
 
 社区版与应用市场版使用不同包名和存档。[华为调试签名说明](https://developer.huawei.com/consumer/cn/doc/App/agc-help-releasefaq-0000001110342644/)列出了真机签名和设备范围限制。本次 Release 未提供任意鸿蒙真机通用的直装 HAP。
 
+## 3D 战场与分路
+
+Web、Android 和鸿蒙版共用一张「云海三境」地图。3V3、5V5、10V10 从左下蓝方和右上红方出发。选分路时，金色路线会标出要走的兵线。1V1 保留「云海古道」单路桥面。
+
+| 分路 | 蓝方开局路线 |
+| --- | --- |
+| 上路 · 对抗路 | 沿左侧推进，清兵后从河道支援中路。 |
+| 中路 | 沿对角线过桥，留意两边的草丛。 |
+| 下路 · 发育路 | 沿下方向右推进，跟紧兵线拆塔。 |
+| 打野 | 左侧野区拿蓝，下方拿红，再去河道争夺双龙。 |
+| 辅助 | 保护下路队友，配合打野游走。 |
+
+![5V5 分路选择和上路推进路线](docs/playtest/1.3.0/lanes.png)
+
+点击小地图可以自动寻路，也可以用「集合」标记目标。观战时，拖动小地图可移动镜头。[查看鸿蒙手机 10V10 河道团战实机画面](docs/playtest/1.3.0/river-fight.jpeg)。
+
+进入任意人数的对战或观战。点击右上角暂停（键盘按 Esc），可在 **3D 标准、3D 近景、2D 经典** 之间切换，当前对局继续保留。标准视角便于观察战线，近景将画面放大到 1.55 倍。选择会保存在当前设备的本地存档中。
+
+3D 模式用 Three.js 和 WebGL 2 绘制地形、河道、树木、英雄、兵线、野怪、塔、水晶和飞行技能。血条、视野遮罩与技能指示保留在独立的界面层。设备无法创建或维持 WebGL 2 上下文时，本局会切回 2D，也可以在暂停菜单重试。
+
 ## 启动
 
-从源码开发需要 Node.js 22.18 或更新版本和 npm。游戏使用 TypeScript、Canvas 2D、Web Audio 和 Vite。已有源码时，在项目目录执行最后两行即可。
+从源码开发需要 Node.js 22.18 或更新版本和 npm。游戏使用 TypeScript、Three.js、Canvas 2D、Web Audio 和 Vite。已有源码时，在项目目录执行最后两行即可。
 
 ```sh
 git clone https://github.com/winson-AI/OH-Game.git
@@ -132,7 +153,7 @@ npm run harmony:pc -- --install
 
 1. 从十位英雄中选一位，包括近身突进、持续吸血的焰钧和远程控场、自带护盾的澜灯。点击技能图标查看效果和冷却时间。团队战中第四个图标是被动技能。打开「英雄攻略」可查看定位、推荐连招和对线技巧。
 2. 点击模式选择器更改分路。选人时会自动推荐位置，选好分路后电脑补齐阵容。同队英雄互不重复，两队可以有同名英雄。
-3. 点击「开始对战」，从左侧蓝方出发。每 13 秒三路同时出兵。点击左上方小地图前往兵线。等小兵先进塔再用普攻推塔，没有己方小兵在射程内时建筑减伤 65%。
+3. 点击「开始对战」，从左下角的蓝方基地出发。每 13 秒三路同时出兵。点击左上方小地图前往兵线。等小兵先进塔再用普攻推塔，没有己方小兵在射程内时建筑减伤 65%。
 4. 双方各有 9 座塔。沿同一路依次拆掉外塔、二塔和高地塔，每拆一塔，该路后续兵线增强。突破任意一路高地后即可攻击水晶，摧毁水晶获胜。1V1 仍是单路单塔。
 5. 残血时找安全位置按 F 引导回城，4 秒后回到出生点，在水晶附近逐渐恢复生命。移动、普攻、施法或受击会中断引导，护盾吸收全部伤害也会中断。阵亡后自动复活。
 6. 补刀和击杀会增加收入。打开商店、战况或攻略时，对局暂停。双方电脑会按英雄选择出装，寻找兵线掩护，支援遇袭的防御塔，血量过低时撤退或回城。

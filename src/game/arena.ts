@@ -1,12 +1,14 @@
 import type { Battle, Point, Unit } from './types.ts'
-import { type Ctx, TAU, campColors, ground, line, oval, project, unproject, poly, light } from './art.ts'
+import { type Ctx, TAU, campColors, board, line, oval, project, poly, light } from './art.ts'
 import { heroes } from './heroes.ts'
 import { scenery, terrainBounds } from './terrain.ts'
-import { width, height, paths, campNames, towerNames, brushes, type Brush } from './map.ts'
+import { width, height, paths, boardPoint, campNames, towerNames, brushes, type Brush } from './map.ts'
 import { brushAt, canSeePoint, inBrush } from './vision.ts'
 import { Fog, recallLight, recallRunes, reeds } from './fog.ts'
 import { drawUnit, type UnitSprites } from './units.ts'
 import { combatText, groundEffect, particles, projectile, reticle } from './effects.ts'
+import { replacesParticles } from './three/combat.ts'
+import { ThreeField } from './three/field.ts'
 
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v))
 const structure=(u:Unit)=>u.kind==='tower'||u.kind==='core'
@@ -298,7 +300,7 @@ function ripples(ctx:Ctx,t:number,team:boolean,visible:(p:Point,margin:number)=>
   for(let i=0;i<28;i++) {
     const x=(team?width/2:1500)+Math.sin(5.2*i)*(team?135:85)
     const y=(team?paths[i%3][3].y+(i%2?237:-237):i%2===0?258:741)+Math.cos(8.7*i)*52
-    if(!visible(project(x,y),28)) continue
+    if(!visible((team?board.team:board.duel).project(x,y),28)) continue
     const k=(t*.53+i*.713)%1
     ctx.globalAlpha=Math.sin(k*Math.PI)*.63
     oval(ctx,x,y,k*18+6,k*9+3,undefined,'#78efea',1.6)
@@ -308,7 +310,7 @@ function ripples(ctx:Ctx,t:number,team:boolean,visible:(p:Point,margin:number)=>
 }
 
 function rally(ctx:Ctx,p:Point,t:number) {
-  const {x,y}=project(p.x,p.y)
+  const {x,y}=board.team.project(p.x,p.y)
   const pulse=(t*1.2)%1
   ctx.save()
   ctx.translate(x,y)
@@ -325,12 +327,14 @@ function rally(ctx:Ctx,p:Point,t:number) {
 
 const behind=new Set(['ring','line','dash','slash'])
 const isActor=(p:Point):p is Unit=>'kind' in p&&'id' in p
+export type ViewMode='2d'|'3d'|'close'
 
 export class Arena {
   inTeamFight = false
   light = false
   private readonly canvas: HTMLCanvasElement
   private readonly ctx: Ctx
+  private lens=board.duel
   private camera = project(550,500)
   private zoom = 1
   private width = 0
@@ -340,10 +344,42 @@ export class Arena {
   private sprites?:UnitSprites
   private watching?:Unit|Point
   private cut = false
+  private field?:ThreeField
+  private closeUp=false
+  onFallback?:()=>void
 
   constructor(canvas:HTMLCanvasElement) {
     this.canvas=canvas
-    this.ctx=canvas.getContext('2d',{alpha:false})!
+    this.ctx=canvas.getContext('2d')!
+  }
+
+  get viewMode():ViewMode {return this.field ? this.closeUp?'close':'3d' : '2d'}
+
+  setView(mode:ViewMode) {
+    this.cut=true
+    this.closeUp=mode==='close'
+    if(mode==='2d') this.dispose()
+    else if(!this.field) {
+      try {
+        this.field=new ThreeField(this.canvas,()=>this.fallback())
+        this.sprites=undefined
+      } catch {
+        this.fallback()
+        return
+      }
+    }
+    this.canvas.dataset.engine=this.field?'3d':'2d'
+  }
+
+  dispose() {
+    this.field?.dispose()
+    this.field=undefined
+    this.sprites=undefined
+  }
+
+  private fallback() {
+    this.setView('2d')
+    this.onFallback?.()
   }
 
   // Follow live actors by reference. Freeze ordinary map clicks at the given
@@ -359,11 +395,11 @@ export class Arena {
   }
 
   world(x:number,y:number):Point {
-    return unproject((x-this.width/2)/this.zoom+this.camera.x,(y-this.height/2)/this.zoom+this.camera.y)
+    return this.lens.unproject((x-this.width/2)/this.zoom+this.camera.x,(y-this.height/2)/this.zoom+this.camera.y)
   }
 
   screen(p:Point):Point {
-    const q=project(p.x,p.y)
+    const q=this.lens.project(p.x,p.y)
     return {
       x:(q.x-this.camera.x)*this.zoom+this.width/2,
       y:(q.y-this.camera.y)*this.zoom+this.height/2,
@@ -394,6 +430,8 @@ export class Arena {
   }
 
   private frame(game:Battle,view:Unit|Point) {
+    this.lens=board[game.mode]
+    const {project}=this.lens
     const {canvas}=this
     const w=canvas.clientWidth||1
     const h=canvas.clientHeight||1
@@ -409,9 +447,11 @@ export class Arena {
     this.lastTime=game.time
     const team=game.mode==='team'
     this.zoom=Math.max(w/1530,h/1010,Math.min(w/1220,h/730),.58)*(game.spectator ? .79 : team ? .88 : 1)
+    if(this.closeUp) this.zoom*=1.55
     let target:Point
     if(game.spectator) {
-      target=project(clamp(view.x,0,team?width:3000),clamp(view.y,0,team?height:1000))
+      const point=team?boardPoint(view):view
+      target=project(clamp(point.x,0,team?width:3000),clamp(point.y,0,team?height:1000))
       // Center the sprite rather than its feet. Keep the full viewport inside
       // the rotated terrain texture when the observer pans to a map corner.
       if(isActor(view)) target.y-=38
@@ -420,7 +460,7 @@ export class Arena {
       target.y=clamp(target.y,bounds.y+dy,bounds.y+bounds.height-dy)
     } else {
       // Look slightly down the lane. Near either base the camera eases to a stop.
-      const edge=Math.min(595,w/this.zoom*.41)
+      const edge=team?250:Math.min(595,w/this.zoom*.41)
       const lead=Math.min(112,w/this.zoom*.13)
       target=project(clamp(game.player.x+lead,edge,(team?width:3000)-edge),team?game.player.y:500+(game.player.y-500)*.84)
     }
@@ -435,13 +475,20 @@ export class Arena {
     this.ctx.lineJoin='round'
   }
 
-  draw(game:Battle,aim?:Point,skillSlot?:number,rallyPoint?:Point) {
+  draw(game:Battle,aim?:Point,skillSlot?:number,rallyPoint?:Point):void {
     const view=game.spectator ? this.watching??game.player : game.player
     const focus=isActor(view) ? view : undefined
     this.frame(game,view)
-    const {ctx,camera}=this
+    const {camera}=this
+    const ctx=this.ctx
+    const {project,ground,yaw}=this.lens
     const w=this.width/this.zoom,h=this.height/this.zoom
-    scenery(ctx,game.mode)
+    if(this.field) {
+      ctx.save()
+      ctx.resetTransform()
+      ctx.clearRect(0,0,this.canvas.width,this.canvas.height)
+      ctx.restore()
+    } else scenery(ctx,game.mode)
     if(!this.light) {
       const falloff=ctx.createRadialGradient(camera.x,camera.y,Math.min(w,h)*.2,camera.x,camera.y,Math.hypot(w,h)*.5)
       falloff.addColorStop(0,'#07233700')
@@ -454,10 +501,11 @@ export class Arena {
     const onScreen=(p:Point,margin:number)=>Math.abs(p.x-camera.x)<w/2+margin&&Math.abs(p.y-camera.y)<h/2+margin
     const seen=(p:Point)=>!limited||canSeePoint(game.units,p,0)
     const known=new Set<number>()
-    const sprites=game.size===10?(this.sprites??=new Map()):undefined
+    const sprites=game.size===10&&!this.field?(this.sprites??=new Map()):undefined
+    const obscured:Unit[]=[]
     let blue=0, red=0, recentDamage=false
     const units:Sprite[]=[]
-    if(!this.light) {
+    if(!this.light&&!this.field) {
       ctx.save()
       ground(ctx)
       ripples(ctx,game.time,team,onScreen)
@@ -471,9 +519,13 @@ export class Arena {
       if(!shown) {
         if(structure(u)) {
           // Position and ruins remain public. No live attacks or health bars.
+          if(this.field) {
+            obscured.push({...u,attackAnim:0})
+            continue
+          }
           ctx.save()
           ctx.translate(p.x,p.y)
-          drawUnit(ctx,{...u,attackAnim:0},0,sprites)
+          drawUnit(ctx,{...u,attackAnim:0},0,sprites,yaw)
           ctx.restore()
         }
         continue
@@ -513,7 +565,7 @@ export class Arena {
     if(!game.spectator&&skillSlot!==undefined) reticle(ctx,game.player,aim,skillSlot,game.mode,units)
     const cursor=aim&&this.screen(aim)
     const target=cursor&&this.pick(game,cursor.x,cursor.y)
-    for(const {u} of units) {
+    if(!this.field) for(const {u} of units) {
       if(u.hp<=0) continue
       const hover=target===u
       if(u===focus||hover) {
@@ -542,6 +594,7 @@ export class Arena {
         ctx.restore()
         continue
       }
+      if(this.field) continue
       const r=u.radius
       if(u.hp>0) {
         const size=structure(u)?1.55:1
@@ -550,7 +603,23 @@ export class Arena {
       oval(ctx,x+3,y+1,r*1.3,r*.52,'#10263856')
       oval(ctx,x,y,r*.97,r*.36,'#0b1f3082')
     }
-    for(const e of effects) if(behind.has(e.kind)) particles(ctx,e)
+    const shots=game.shots.filter(shot=>onScreen(project(shot.x,shot.y),175)&&observed(shot.sourceId)
+      &&observed(shot.targetId)&&seen(shot)&&seen(shot.target))
+    // Submit only known actors, shots and effects to the GPU. The input canvas
+    // is now a transparent overlay for HUD, range cues, mist and combat text.
+    if(this.field) {
+      try {
+        this.field.paint(this.canvas,{
+          mode:game.mode,t:game.time,light:this.light,center:camera,w,h,
+          units,obscured,shots,effects,focus,hover:target,watching:game.spectator,
+        })
+      } catch {
+        this.fallback()
+        return this.draw(game,aim,skillSlot,rallyPoint)
+      }
+    }
+    const spritesFX=this.field?effects.filter(e=>!replacesParticles(e)):effects
+    for(const e of spritesFX) if(behind.has(e.kind)) particles(ctx,e,game.mode)
     // Give the followed hero priority in a crowded fight.
     if((team||game.spectator)&&focus) units.sort((a,b)=>Number(a.u===focus)-Number(b.u===focus))
     for(const {x,y,u} of units) {
@@ -559,24 +628,21 @@ export class Arena {
       ctx.translate(x,y)
       if(structure(u)&&units.some(b=>b.u.kind==='hero'&&Math.abs(b.x-x)<76&&b.y<y&&b.y>y-165)) ctx.globalAlpha=.52
       if(team&&(game.spectator||u.team===0)&&u.kind==='hero'&&inBrush(u)&&u.revealed<=0)ctx.globalAlpha=.75
-      drawUnit(ctx,u,game.time,sprites)
+      if(!this.field) drawUnit(ctx,u,game.time,sprites,yaw)
       if(team&&structure(u)&&u.hp>0&&!game.unlocked(u))barrier(ctx,u,game.time)
       aura(ctx,u,game.time)
       ctx.restore()
     }
     if(frontBrush.size)reeds(ctx,frontBrush,game.time)
     if(!this.light) motes(ctx,game.time,camera,w,h)
-    for(const e of effects) if(e.kind!=='text'&&!behind.has(e.kind)) particles(ctx,e)
-    for(const shot of game.shots) {
-      if(onScreen(project(shot.x,shot.y),175)&&observed(shot.sourceId)&&observed(shot.targetId)&&seen(shot)&&seen(shot.target))
-        projectile(ctx,shot)
-    }
+    for(const e of spritesFX) if(e.kind!=='text'&&!behind.has(e.kind)) particles(ctx,e,game.mode)
+    if(!this.field) for(const shot of shots) projectile(ctx,shot,game.mode)
     if((team||game.spectator)&&focus&&focus.hp>0) {
       const p=project(focus.x,focus.y)
       light(ctx,p.x,p.y-89,23,'#ffe69197')
       poly(ctx,[p.x-11,p.y-95,p.x,p.y-82,p.x+11,p.y-95,p.x,p.y-93],'#ffdf75','#684425',2)
     }
     const plates=drawLabels(ctx,units,this.zoom,game,camera.x-w/2,camera.x+w/2,focus)
-    combatText(ctx,effects,units.map(p=>p.u),plates)
+    combatText(ctx,effects,units.map(p=>p.u),plates,game.mode)
   }
 }

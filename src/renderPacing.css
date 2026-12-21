@@ -7,6 +7,8 @@
   border:1px solid #7eaaca66;
   border-radius:.36rem
 }
+.engine-choice {grid-template-columns:repeat(3,1fr)}
+.engine-choice + .render-choice {margin-top:.4rem}
 .render-choice button {
   color:#c2d4e2;
   min-height:2.6rem;

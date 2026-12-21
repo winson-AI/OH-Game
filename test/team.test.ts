@@ -346,7 +346,8 @@ test('a player can win a complete 5v5 match through public combat and shop comma
   const g = setup()
   while (g.time < 450 && g.winner === null) {
     g.attack()
-    if (g.time > 4) for (const slot of [0, 1, 2]) g.cast(slot)
+    const inRange = g.units.some(u => u.team === 1 && u.kind === 'hero' && u.hp > 0 && g.visible(u) && distance(u, g.player) < 300)
+    if (inRange) for (const slot of [0, 1, 2]) g.cast(slot)
     if (g.player.gold >= 100) for (const slot of [0, 1, 2]) g.buy(slot)
     g.tick(0.5)
   }

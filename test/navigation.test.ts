@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { obstacles, paths, bases, brushes, camps, teamBounds, towerSpots, width, height } from '../src/game/map.ts'
+import { board } from '../src/game/art.ts'
+import { boardPoint, coastRadius, obstacles, paths, bases, brushes, camps, teamBounds, towerSpots, width, height } from '../src/game/map.ts'
 import { clearPath, clipMove, nearestWalkable, nextWaypoint, pathTo, walkable } from '../src/game/navigation.ts'
 import type { Point } from '../src/game/types.ts'
 
@@ -16,9 +17,54 @@ test('the four jungle quarters mirror each other and leave all lanes, objectives
   assert.deepEqual(camps.map(c=>c.camp),['blue','dragon','blue','red','boss','red'])
 })
 
-test('movement respects map edges, wall clearance, tangents and nearest free tap positions',()=>{
-  assert.equal(walkable({x:0,y:0}),false)
-  assert.deepEqual(nearestWalkable({x:-1,y:1e5}),{x:teamBounds.left,y:teamBounds.bottom})
+test('diagonal lanes connect the lower-left and upper-right bases, with camps between lanes',()=>{
+  const [blue,red]=bases.map(p=>board.team.project(p.x,p.y))
+  assert.ok(blue.x<red.x && blue.y>red.y)
+  const laneY=(lane:Point[],x:number)=>{
+    const i=lane.findIndex(p=>p.x>=x)
+    assert.ok(i>0)
+    const a=lane[i-1],b=lane[i]
+    return a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x)
+  }
+  for(const lane of paths) {
+    assert.deepEqual(lane[0],bases[0])
+    assert.deepEqual(lane.at(-1),bases[1])
+    for(let i=1;i<lane.length;i++) assert.ok(lane[i].x>lane[i-1].x)
+  }
+  for(const tower of towerSpots.flat()) {
+    assert.ok(Math.abs(tower.y-laneY(paths[tower.lane],tower.x))<1e-6)
+  }
+  for(const camp of camps) {
+    const side=camp.camp==='blue'||camp.camp==='dragon'?0:1
+    assert.ok(laneY(paths[side],camp.x)<camp.y && camp.y<laneY(paths[side+1],camp.x))
+    assert.equal(camp.elite,camp.x===width/2)
+  }
+})
+
+test('taps, paths and dashes respect all four clipped coasts and the straight map edges',()=>{
+  const {left,right,top,bottom}=teamBounds
+  const center={x:width/2,y:height/2}
+  for(const x of [left,right])for(const y of [top,bottom]) {
+    const corner={x,y}
+    const outside={x:x===left?-1:width+1,y:y===top?-1:height+1}
+    assert.equal(walkable(corner),false)
+    const edge=boardPoint(corner)
+    assert.equal(Math.abs(edge.x-center.x)+Math.abs(edge.y-center.y),coastRadius)
+    assert.equal(Math.abs(x-edge.x),Math.abs(y-edge.y))
+    assert.ok(walkable(edge))
+    assert.deepEqual(boardPoint(edge),edge)
+    assert.deepEqual(nearestWalkable(outside),edge)
+    assert.equal(clearPath(edge,corner),false)
+    assert.deepEqual(clipMove(edge,outside),edge)
+    const path=pathTo(center,outside)
+    assert.deepEqual(path.at(-1),edge)
+    for(const [i,next] of path.entries()) assert.ok(clearPath(i?path[i-1]:center,next))
+  }
+  for(const x of [left,right])assert.deepEqual(boardPoint({x:x===left?0:width,y:center.y}),{x,y:center.y})
+  for(const y of [top,bottom])assert.deepEqual(boardPoint({x:center.x,y:y===top?0:height}),{x:center.x,y})
+})
+
+test('movement respects wall clearance, tangents and nearest free tap positions',()=>{
   for(const {x,y,w,h} of obstacles) {
     const tap={x:x+w/2,y:y+h/2}
     assert.equal(walkable(tap),false)

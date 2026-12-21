@@ -3,16 +3,18 @@ import type { Point } from './types.ts'
 export type Ctx = CanvasRenderingContext2D
 type Paint = string | CanvasGradient
 export const TAU = Math.PI * 2
-const c = Math.cos(.24), s = Math.sin(.24)
-export function project(x: number, y: number): Point {
-  return { x: c*x + s*y, y: .8*(c*y - s*x) }
+function projection(yaw:number) {
+  const c=Math.cos(yaw),s=Math.sin(yaw)
+  return {
+    yaw,
+    project(x:number,y:number):Point {return {x:c*x+s*y,y:.8*(c*y-s*x)}},
+    unproject(x:number,y:number):Point {return {x:c*x-s*y/.8,y:s*x+c*y/.8}},
+    ground(ctx:Ctx) {ctx.transform(c,-.8*s,s,.8*c,0,0)},
+  }
 }
-export function unproject(x: number, y: number): Point {
-  return { x: c*x - s*y/.8, y: s*x + c*y/.8 }
-}
-export function ground(ctx: Ctx) {
-  ctx.transform(c, -.8*s, s, .8*c, 0, 0)
-}
+
+export const board = {duel:projection(.24),team:projection(Math.PI/4)}
+export const {project,unproject,ground}=board.duel
 
 function paint(ctx: Ctx, fill?: Paint, stroke?: Paint, width = 1) {
   if (fill) {

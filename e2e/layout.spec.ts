@@ -81,8 +81,14 @@ test.describe('phone rotation',()=>{
     await page.locator('.live-toggle').tap()
     for(const [width,height] of [[360,800],[800,360],[844,390],[390,844]]) {
       await page.setViewportSize({width,height})
-      await expect(page.locator('.scene')).toHaveAttribute('width',String(Math.round(width*1.5)))
-      await expect(page.locator('.scene')).toHaveAttribute('height',String(Math.round(height*1.5)))
+      // A slow GPU may switch to the light preset between rotations. Check
+      // both dimensions in one frame so that a mixed or stale size fails.
+      const scene=page.locator('.scene')
+      await expect(scene).toHaveCSS('width',width+'px')
+      await expect(scene).toHaveCSS('height',height+'px')
+      await expect.poll(()=>scene.evaluate((canvas:HTMLCanvasElement)=>
+        [1.5,1.15].some(scale=>canvas.width===Math.round(innerWidth*scale) &&
+          canvas.height===Math.round(innerHeight*scale)))).toBe(true)
       await expect(target).toHaveAttribute('aria-pressed','true')
       await expect(page.locator('.live-stats')).toBeVisible()
       await checkLayout(page,observer)

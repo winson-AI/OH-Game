@@ -1,0 +1,129 @@
+import {
+  DirectionalLight, HemisphereLight, EqualStencilFunc, IncrementStencilOp, OrthographicCamera, ShaderMaterial, WebGLRenderer,
+} from 'three'
+import { board } from '../art.ts'
+import type { Mode } from '../map.ts'
+import type { Effect, Point, Shot, Unit } from '../types.ts'
+import { Surface } from './surface.ts'
+import { drawCombat } from './combat.ts'
+import { drawGrove } from './grove.ts'
+import { Batch } from './batch.ts'
+import { drawActor } from './actors.ts'
+import { drawLandscape, drawStructure } from './structures.ts'
+
+// The board and the picking code share the same orthographic projection.
+// Three's XZ plane is the board, positive Y is height. Derive the viewing
+// direction from the actual projected axes instead of maintaining two angles.
+export function aimCamera(camera:OrthographicCamera,center:Point,w:number,h:number,mode:Mode='duel') {
+  const {project,unproject}=board[mode]
+  const right=project(1,0).x, forward=project(0,1).x
+  const elevation=Math.hypot(project(1,0).y,project(0,1).y)
+  const horizontal=Math.sqrt(1-elevation*elevation)
+  const p=unproject(center.x,center.y)
+  camera.left=-w/2
+  camera.right=w/2
+  camera.top=h/2
+  camera.bottom=-h/2
+  camera.updateProjectionMatrix()
+  camera.position.set(p.x-3000*horizontal*forward,3000*elevation,p.y+3000*horizontal*right)
+  camera.lookAt(p.x,0,p.y)
+}
+
+type Sprite=Point & {u:Unit}
+type FieldFrame={
+  mode:Mode, t:number, light:boolean, center:Point, w:number, h:number
+  units:Sprite[], obscured:Unit[], shots:Shot[], effects:Effect[]
+  focus?:Unit, hover?:Unit, watching:boolean
+}
+
+// Project each silhouette along the key light. Stencil a single
+// shade, so overlapping parts never darken the same patch multiple times.
+function planarShadow() {
+  return new ShaderMaterial({
+    transparent:true,depthWrite:false,depthTest:false,
+    stencilWrite:true,stencilRef:0,stencilFunc:EqualStencilFunc,stencilZPass:IncrementStencilOp,
+    vertexShader:`
+      void main() {
+        vec4 world = instanceMatrix * vec4(position,1.);
+        world.xz += world.y * vec2(.48,.38);
+        world.y = 0.;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }`,
+    fragmentShader:'void main(){gl_FragColor=vec4(.032,.094,.15,.31);}',
+  })
+}
+
+export class ThreeField {
+  private renderer:WebGLRenderer
+  private camera=new OrthographicCamera(-1,1,1,-1,1,6200)
+  private batch=new Batch()
+  private shadow=planarShadow()
+  private lost:()=>void
+  private surface?:Surface
+
+  constructor(ground:HTMLCanvasElement,lost:()=>void) {
+    const layer=document.createElement('canvas')
+    layer.className='arena-3d'
+    layer.setAttribute('aria-hidden','true')
+    const gl=layer.getContext('webgl2',{alpha:false,antialias:true,depth:true,stencil:true})
+    if(!gl||gl.isContextLost()) throw new Error('WebGL 2 unavailable')
+    this.renderer=new WebGLRenderer({canvas:layer,context:gl,alpha:false,stencil:true})
+    this.renderer.setClearColor(0x12445a)
+    this.renderer.autoClear=false
+    this.renderer.debug.onShaderError=()=>{throw new Error('3D shader compilation failed')}
+    const sun=new DirectionalLight(0xffedcd,2.18)
+    sun.position.set(-.48,1,-.38)
+    const fill=new DirectionalLight(0xd6f6ff,1.18)
+    fill.position.set(.65,.55,.92)
+    this.batch.scene.add(new HemisphereLight(0xe5f6ff,0x967cb3,1.64),sun,fill)
+    this.lost=lost
+    layer.addEventListener('webglcontextlost',lost)
+    ground.after(layer)
+  }
+
+  paint(canvas:HTMLCanvasElement,frame:FieldFrame) {
+    const {mode,t,light,center,w,h,units,obscured,shots,effects,focus,hover,watching}=frame
+    const {renderer,camera,batch}=this
+    const {width,height}=canvas
+    const factor=Math.min(1,Math.sqrt((light?920000:2100000)/(width*height)))
+    const rw=Math.max(1,Math.round(width*factor)),rh=Math.max(1,Math.round(height*factor))
+    if(renderer.domElement.width!==rw||renderer.domElement.height!==rh) renderer.setSize(rw,rh,false)
+    aimCamera(camera,center,w,h,mode)
+    batch.begin()
+    const visible=(x:number,z:number,margin:number)=>{
+      const p=board[mode].project(x,z)
+      return Math.abs(p.x-center.x)<w/2+margin && Math.abs(p.y-center.y)<h/2+margin
+    }
+    drawLandscape(batch,mode,visible,t,light)
+    drawGrove(batch,mode,visible,t,light)
+    for(const u of obscured) drawStructure(batch,u,0,light,false)
+    for(const {x,y,u} of units) {
+      if(u.kind==='tower'||u.kind==='core') {
+        const behind=units.some(b=>b.u.kind==='hero'&&Math.abs(b.x-x)<78&&b.y<y&&b.y>y-165)
+        drawStructure(batch,u,t,light,behind)
+      } else if(u.hp>0) drawActor(batch,u,t,light)
+    }
+    drawCombat(batch,shots,effects,t,light)
+    batch.upload()
+    renderer.clear()
+    this.surface??=new Surface(mode)
+    this.surface.paint(renderer,camera,t,light,units,focus,hover,watching)
+    if(!light) {
+      batch.scene.overrideMaterial=this.shadow
+      renderer.render(batch.scene,camera)
+      batch.scene.overrideMaterial=null
+    }
+    renderer.render(batch.scene,camera)
+  }
+
+  dispose() {
+    const canvas=this.renderer.domElement
+    canvas.removeEventListener('webglcontextlost',this.lost)
+    canvas.remove()
+    this.surface?.dispose()
+    this.batch.dispose()
+    this.shadow.dispose()
+    this.renderer.dispose()
+    if(!this.renderer.getContext().isContextLost()) this.renderer.forceContextLoss()
+  }
+}

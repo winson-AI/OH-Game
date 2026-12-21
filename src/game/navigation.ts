@@ -1,11 +1,12 @@
-import { obstacles, teamBounds } from './map.ts'
+import { boardPoint, coastRadius, height, width, obstacles, teamBounds } from './map.ts'
 import type { Point } from './types.ts'
 
 // Team map only. Inflate the rock bounds by the moving actor's clearance.
 // Contact along an edge is legal; entering the open interior is not.
 const epsilon = 1e-6
 const { left, right, top, bottom } = teamBounds
-const withinBounds = (p:Point) => p.x>=left && p.x<=right && p.y>=top && p.y<=bottom
+const withinBounds = (p:Point) => p.x>=left && p.x<=right && p.y>=top && p.y<=bottom &&
+  Math.abs(p.x-width/2)+Math.abs(p.y-height/2)<=coastRadius+epsilon
 
 export function walkable(p:Point, radius=28):boolean {
   if (!withinBounds(p)) return false
@@ -16,7 +17,7 @@ export function walkable(p:Point, radius=28):boolean {
 }
 
 export function nearestWalkable(p:Point, radius=28):Point {
-  let x=Math.min(right,Math.max(left,p.x)), y=Math.min(bottom,Math.max(top,p.y))
+  let {x,y}=boardPoint(p)
   for (const b of obstacles) {
     const l=b.x-radius, r=b.x+b.w+radius, t=b.y-radius, d=b.y+b.h+radius
     if (x<=l || x>=r || y<=t || y>=d) continue
@@ -59,7 +60,7 @@ export function clearPath(a:Point,b:Point,radius=28):boolean {
 
 export function clipMove(from:Point,dest:Point,radius=28,slide=false):Point {
   const a=walkable(from,radius)?from:nearestWalkable(from,radius)
-  const b={x:Math.max(left,Math.min(right,dest.x)),y:Math.max(top,Math.min(bottom,dest.y))}
+  const b=boardPoint(dest)
   const hit={vertical:false}
   const fraction=travel(a,b,radius,hit)
   if (fraction===1) return b

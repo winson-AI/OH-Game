@@ -1,7 +1,7 @@
 import { logKill, recordDamage, type KillEvent } from './telemetry.ts'
 import type { Battle, Effect, Point, Shot, Team, Unit } from './types.ts'
 import { heroes, skillWidths } from './heroes.ts'
-import { bases, camps, paths, towerSpots, teamBounds, recallDuration, type Lane, type Mode, type Role, type TeamSize, type MatchOptions } from './map.ts'
+import { bases, camps, paths, towerSpots, boardPoint, recallDuration, type Lane, type Mode, type Role, type TeamSize, type MatchOptions } from './map.ts'
 import { canSeePoint, inBrush, visibleTo } from './vision.ts'
 import { afterDamage, combatPower, itemsFor, movementFactor, recommendedItem, skillCooldown } from './progression.ts'
 import { recommendedSummoner, summoners } from './summoners.ts'
@@ -171,7 +171,8 @@ export class Game implements Battle {
   }
 
   private onMap(p: Point) {
-    const bounds = this.mode === 'duel' ? duelBounds : teamBounds
+    if (this.mode === 'team') return boardPoint(p)
+    const bounds = duelBounds
     return { x: clamp(p.x, bounds.left, bounds.right), y: clamp(p.y, bounds.top, bounds.bottom) }
   }
 

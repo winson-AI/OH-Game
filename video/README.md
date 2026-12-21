@@ -1,28 +1,36 @@
-# 《云阙战纪》宣传片 · 02:00
+# 云阙战纪 · 3D 实机对战宣传片 · 02:00
 
-[English](README.en.md) · [返回项目首页](../README.md) · **[下载游戏（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.2.2)**
+[English](README.en.md) · [项目首页](../README.md) · **[下载 v1.3.0](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.0)**
 
-https://github.com/user-attachments/assets/aec48ddc-bae4-4f8e-93d0-548f47217f51
+https://github.com/user-attachments/assets/54ed0dd8-565d-451a-9881-9c2801345de9
 
-[下载 1080p 原片（MP4，46 MiB）](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4) · [中文字幕（SRT）](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.zh-CN.srt) · [English subtitles (SRT)](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.en.srt)
+[1080p 原片](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-3D-Trailer.mp4) · [中文字幕](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-3D-Trailer.zh-CN.srt) · [English subtitles](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-3D-Trailer.en.srt)
 
-想看手机操作可拖到 **01:16**，看 10V10 团战可拖到 **01:36**。下载版原片内含八个章节。将中英文字幕与原片放在同一目录，在播放器的字幕菜单中选择需要的语言。
+原片包含 16 个章节。将 MP4 与所需语言的 SRT 文件下载到同一文件夹，在播放器字幕菜单选择对应文件。
 
 ## 章节
 
-| 起点 | 画面 |
+| 起点 | 镜头 |
 | --- | --- |
-| 00:00 | 照夜与烬羽交锋，十位英雄登场 |
-| 00:08 | 幽兰、凝霜、沐歌、雷朔的技能，00:20 选择召唤师技能与铭文 |
-| 00:24 | 1V1 单挑，00:32 进入 3V3 二塔攻防，00:40 切到 5V5 争夺玄渊龙王 |
-| 00:48 | 选择参战或观战，00:52 自定义双方阵容、难度与战术，00:57 跟随英雄观战 |
-| 01:04 | 集火赤金龙，01:16 演示摇杆移动和拖动施法 |
-| 01:24 | 实时查看经济、装备和伤害 |
-| 01:36 | 10V10 中路团战，01:44 进入高地水晶攻防 |
-| 01:52 | 片名与项目地址 |
+| 00:00 | 10V10 河道交锋，云阙战纪 1.3.0 登场。 |
+| 00:08 | 从左下方出发，选择对抗路、中路、发育路或打野。 |
+| 00:14 | 5V5 队友分头出发，穿过高地，进入野区。 |
+| 00:20 | 1V1 迎着兵线过桥，躲开对手的箭雨。 |
+| 00:28 | 3V3 跟随小兵进塔，随后转向河道。 |
+| 00:36 | 双方在河道交锋，赤金龙近在咫尺。 |
+| 00:44 | 5V5 挑战玄渊龙王，在草丛边拉开距离。 |
+| 00:52 | 安排两队英雄，分别设置 AI 难度和战术。 |
+| 00:58 | 鸿蒙手机实录。摇杆沿中路前进，瞄准后接连施法。 |
+| 01:06 | 鸿蒙手机实录。全 AI 观战，自动导播跟随战斗。 |
+| 01:16 | 5V5 在桥头集结，冲向对方外塔。 |
+| 01:24 | 对比双方经济、出装和英雄伤害。 |
+| 01:32 | 10V10 团战爆发，留意脚下的技能范围。 |
+| 01:40 | 从中路突破，跟随兵线向高地推进。 |
+| 01:46 | 攻破高地塔，击碎红方水晶。 |
+| 01:54 | 云阙战纪。桌面、Android、鸿蒙和 Web 离线版。 |
 
 ## 画面与声音
 
-原片采用 1920 × 1080、每秒 30 帧的 H.264 视频和 AAC 立体声音频。选人、备战、布阵、触控布局和实时战报录自本项目的浏览器构建。战场特写使用[游戏模拟](../src/game/engine.ts)和[战场渲染器](../src/game/arena.ts)，为宣传片单独编排了观战镜头，部分片段加速播放。
+**00:58 至 01:16** 来自运行离线调试版的鸿蒙手机。前段是 5V5 摇杆操作，后段是 10V10 自动观战。取景时裁去了系统栏，对战片段之间有剪辑。
 
-原创器乐《风过云阙》以每分钟 120 拍编排，使用程序合成的拨弦、笛声、弦乐与战鼓。宣传片另配了剑鸣、施法与水晶破碎音效。
+其他对战画面在 Mac 上用 1.3.0 的[游戏模拟](../src/game/engine.ts)与 [Three.js 渲染器](../src/game/three/field.ts)录制。特写采用专门编排的观战镜头，隐藏外围操作面板。原片为 1920 × 1080、每秒 30 帧的 H.264 视频和 AAC 立体声音频，配乐沿用本项目原创器乐《风过云阙》。

@@ -97,6 +97,10 @@ dialog {
 }
 
 /* Anchor the objective below the portraits, clear of the action buttons. */
+@media (orientation:portrait) and (max-width:680px) {
+  /* In portrait the square map and its command row share the top of the HUD. */
+  .team .objective {top:12rem;width:max-content;max-width:95vw;white-space:normal;text-wrap:balance}
+}
 @media (orientation:landscape) and (max-height:550px) {
   .team .objective {top:6.65rem}
   .battle .channel {bottom:max(26%,7.7rem)}

@@ -1,6 +1,6 @@
 import { Game } from './game/engine.ts'
-import { Arena } from './game/arena.ts'
-import { unproject } from './game/art.ts'
+import { Arena, type ViewMode } from './game/arena.ts'
+import { board as projections } from './game/art.ts'
 import { heroes } from './game/heroes.ts'
 import { itemsFor, skillRank, skillCooldown } from './game/progression.ts'
 import { recipes, recommendedCraft, runeSlots } from './game/loadout.ts'
@@ -13,7 +13,7 @@ import { icon } from './icons.ts'
 import { keyCode, ignoreKey } from './keyboard.ts'
 import { app, clock, keys, matches, observations, notify, overlay, orientationButton, portrait, recall, remember, sound, utilities } from './common.ts'
 import { closePanel, guide, panel, shopContent } from './panels.ts'
-import { camps, campNames, height, width, roleNames, towerNames, recallDuration, type Role, type Mode, type MatchOptions } from './game/map.ts'
+import { camps, campNames, boardPoint, roleNames, towerNames, recallDuration, type Role, type Mode, type MatchOptions } from './game/map.ts'
 import { drawDuelMap } from './duelMap.ts'
 import { drawTeamMap, mapName, stats } from './tactics.ts'
 import { observerHud, watch } from './spectator.ts'
@@ -44,7 +44,7 @@ function hud(hero:number, enemy:number,game:Game) {
       ${team?`<div class="line-status" data-size="${game.size}"><div>${row(0)}</div><strong>战况</strong><div>${row(1)}</div></div>`:''}
     </div>
     <div class="map-area">
-      <canvas width="${team?440:420}" height="${team?320:160}" class="mini" aria-label="战场小地图" title="${team?'点击移动或攻击，右键召集队友':'云海古道'}"></canvas>
+      <canvas width="${team?440:420}" height="${team?440:160}" class="mini" aria-label="战场小地图" title="${team?'点击移动或攻击，右键召集队友':'云海古道'}"></canvas>
       ${team?`<button class="rally" aria-pressed="false" title="标记集合点 G">${icon('target',16)}<span>集合</span></button>
         <div class="boon"><span class="blue"></span><span class="red"></span><span class="dragon"></span><span class="boss"></span></div>`:''}
       <span class="next-wave"></span>
@@ -75,8 +75,8 @@ function hud(hero:number, enemy:number,game:Game) {
 const sides=['蓝方','红方']
 const select = (s:string) => app.querySelector<HTMLElement>(s)!
 
-function screenVector(dx:number,dy:number,length=1):Point {
-  const raw=unproject(dx,dy)
+function screenVector(mode:Mode,dx:number,dy:number,length=1):Point {
+  const raw=projections[mode].unproject(dx,dy)
   const scale=length/(Math.hypot(raw.x,raw.y)||1)
   return {x:raw.x*scale,y:raw.y*scale}
 }
@@ -99,7 +99,20 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
   const creatures = game.units.filter(u=>u.kind==='monster')
   const controller = new AbortController()
   const signal = controller.signal
-  const timings=game.size===10 ? new FrameStats() : undefined
+  let timings=game.size===10 ? new FrameStats() : undefined
+  const views:Record<ViewMode,string>={'3d':'3D 标准',close:'3D 近景','2d':'2D 经典'}
+  const saved=recall('battleView')
+  function updateChoices() {
+    for(const el of overlay.querySelectorAll<HTMLButtonElement>('[data-engine-choice]')) {
+      el.setAttribute('aria-pressed',String(el.dataset.engineChoice===arena.viewMode))
+    }
+  }
+  arena.onFallback=()=>{
+    if(timings) timings=new FrameStats()
+    updateChoices()
+    notify('3D 渲染不可用，已切到 2D 经典，可在暂停菜单重试')
+  }
+  arena.setView(saved==='2d'||saved==='close'?saved:'3d')
   const pacing=timings ? new RenderPacing() : undefined
   if(pacing) {
     pacing.reset(recall('render10')==='eco')
@@ -133,6 +146,7 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
   function finish(next:()=>void) {
     freeze()
     controller.abort()
+    arena.dispose()
     closePanel()
     next()
   }
@@ -145,11 +159,26 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
         ${orientationButton(true)}
         <button class="plain-btn quit">${quit}</button>
       </div>
+      <div class="render-choice engine-choice" role="group" aria-label="战场视角">
+        ${Object.entries(views).map(([key,name])=>`<button data-engine-choice="${key}" aria-pressed="${key===arena.viewMode}">${name}</button>`).join('')}
+      </div>
       ${pacing?`<div class="render-choice" role="group" aria-label="10V10 画面设置">
         <button data-render="auto" aria-pressed="${!pacing.saving}">自适应</button>
         <button data-render="eco" aria-pressed="${pacing.saving}">省电 · 30 帧</button>
       </div><p class="render-note">自适应在持续掉帧时降低画面负载。省电模式减少特效，目标为每秒 30 帧。</p>`:''}
       ${timings?.panel()??''}`, 'compact', resume)
+    for(const el of overlay.querySelectorAll<HTMLButtonElement>('[data-engine-choice]')) el.onclick=()=>{
+      const mode=el.dataset.engineChoice as ViewMode
+      if(arena.viewMode!==mode) {
+        arena.setView(mode)
+        if(timings) timings=new FrameStats()
+        view.frame(0)
+        updateChoices()
+        const stats=overlay.querySelector('.frame-stats')
+        if(stats&&timings) stats.outerHTML=timings.panel()
+      }
+      if(arena.viewMode===mode) remember('battleView',mode)
+    }
     if(pacing) {
       const choices=overlay.querySelectorAll<HTMLButtonElement>('[data-render]')
       for(const choice of choices) choice.onclick=()=>{
@@ -417,7 +446,10 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     map.canvas.onpointerdown=e=>{
       if(!beginPointOrder(e)) return
       const r=map.canvas.getBoundingClientRect()
-      const point={x:(e.clientX-r.left)/r.width*width,y:(e.clientY-r.top)/r.height*height}
+      const canvas=map.canvas
+      const x=(e.clientX-r.left-canvas.clientLeft)*canvas.width/canvas.clientWidth
+      const y=(e.clientY-r.top-canvas.clientTop)*canvas.height/canvas.clientHeight
+      const point=boardPoint(map.getTransform().inverse().transformPoint({x,y}))
       if (e.button===2 || marking) return rally(point)
       if(p.hp<=0) return
       const dist=(u:Point)=>Math.hypot(u.x-point.x,u.y-point.y)
@@ -497,7 +529,7 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
       const length=Math.hypot(dx,dy)
       const range=i===3?summoners[p.summoner].range:heroes[hero].skills[i].range
       aimOffset=overCancel || length<r.width*.54 ? undefined :
-        screenVector(dx,dy,range*Math.min(1,length/(r.width*1.5)))
+        screenVector(game.mode,dx,dy,range*Math.min(1,length/(r.width*1.5)))
       return overCancel
     }
     b.onpointermove=e=>{ if(e.pointerId===spellId && slot===i) updateAim(e) }
@@ -521,7 +553,7 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     const ratio=moving ? Math.min(1,radius*.57/length) : 0
     stick.firstElementChild!.setAttribute('style',`transform:translate(${dx*ratio}px,${dy*ratio}px)`)
     if(moving) pendingCamp=-1
-    game.direction(moving ? screenVector(dx,dy) : {x:0,y:0})
+    game.direction(moving ? screenVector(game.mode,dx,dy) : {x:0,y:0})
   }
   stick.onpointerdown=e=>{
     if(paused() || e.button!==0 || stickId!==undefined) return
@@ -541,7 +573,7 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
   function direction() {
     if(stickId!==undefined) return
     const axis=(k:string,arrow:string)=>Number(held.has('Key'+k)||held.has('Arrow'+arrow))
-    game.direction(screenVector(axis('D','Right')-axis('A','Left'),axis('S','Down')-axis('W','Up')))
+    game.direction(screenVector(game.mode,axis('D','Right')-axis('A','Left'),axis('S','Down')-axis('W','Up')))
   }
   const movement=/^(Key[WASD]|Arrow(Up|Down|Left|Right))$/
   window.addEventListener('keydown',e=>{

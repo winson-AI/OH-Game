@@ -1,0 +1,114 @@
+import {
+  BoxGeometry, Color, ConeGeometry, CylinderGeometry, DynamicDrawUsage, Euler, IcosahedronGeometry,
+  InstancedMesh, Matrix4, MeshLambertMaterial, OctahedronGeometry, Quaternion, Scene, TorusGeometry, Vector3,
+  type BufferGeometry,
+} from 'three'
+
+export type Shape = 'box'|'ball'|'gem'|'cone'|'cylinder'|'taper'|'ring'
+
+function geometry(shape:Shape):BufferGeometry {
+  switch(shape) {
+    case 'box': return new BoxGeometry()
+    case 'ball': return new IcosahedronGeometry(.5,1)
+    case 'gem': return new OctahedronGeometry(.5)
+    case 'cone': return new ConeGeometry(.5,1,8)
+    case 'cylinder': return new CylinderGeometry(.5,.5,1,8)
+    case 'taper': return new CylinderGeometry(.31,.5,1,8)
+    case 'ring': return new TorusGeometry(.46,.04,5,24).rotateX(-Math.PI/2).scale(1,12.5,1)
+  }
+}
+
+const up = new Vector3(0,1,0)
+
+// One dynamic instance buffer per primitive for the entire visible battlefield.
+// All transforms are in world units. Nothing here owns or changes game state.
+export class Batch {
+  readonly scene = new Scene()
+  private meshes = new Map<Shape,InstancedMesh>()
+  private material = new MeshLambertMaterial({flatShading:true})
+  private colors = new Map<string,Color>()
+  private root = new Matrix4()
+  private local = new Matrix4()
+  private position = new Vector3()
+  private size = new Vector3()
+  private direction = new Vector3()
+  private rotation = new Quaternion()
+  private angles = new Euler()
+
+  begin() {
+    for(const mesh of this.meshes.values()) mesh.count=0
+  }
+
+  pose(x:number,y:number,z:number,yaw:number,scale=1) {
+    this.root.compose(this.position.set(x,y,z),this.rotation.setFromAxisAngle(up,-yaw),this.size.setScalar(scale))
+  }
+
+  part(shape:Shape,color:string,x:number,y:number,z:number,w:number,h:number,d:number,rx=0,ry=0,rz=0) {
+    this.rotation.setFromEuler(this.angles.set(rx,ry,rz))
+    this.add(shape,color,x,y,z,w,h,d)
+  }
+
+  beam(shape:Shape,color:string,x1:number,y1:number,z1:number,x2:number,y2:number,z2:number,diameter:number,depth=diameter) {
+    const direction=this.direction.set(x2-x1,y2-y1,z2-z1)
+    const length=direction.length()
+    if(length<.001) return
+    this.rotation.setFromUnitVectors(up,direction.multiplyScalar(1/length))
+    this.add(shape,color,(x1+x2)/2,(y1+y2)/2,(z1+z2)/2,diameter,length,depth)
+  }
+
+  private add(shape:Shape,tint:string,x:number,y:number,z:number,w:number,h:number,d:number) {
+    if(w<=0||h<=0||d<=0) return
+    let mesh=this.meshes.get(shape)
+    if(!mesh||mesh.count===mesh.instanceMatrix.count) mesh=this.grow(shape,mesh)
+    let color=this.colors.get(tint)
+    if(!color) {
+      color=new Color(tint)
+      this.colors.set(tint,color)
+    }
+    this.local.compose(this.position.set(x,y,z),this.rotation,this.size.set(w,h,d)).premultiply(this.root)
+    mesh.setMatrixAt(mesh.count,this.local)
+    mesh.setColorAt(mesh.count,color)
+    mesh.count++
+  }
+
+  private grow(shape:Shape,previous?:InstancedMesh) {
+    const capacity=previous ? previous.count*2 : 128
+    const mesh=new InstancedMesh(previous?.geometry??geometry(shape),this.material,capacity)
+    mesh.frustumCulled=false // visibility is already evaluated per unit, before batching
+    mesh.count=previous?.count??0
+    mesh.setColorAt(0,new Color())
+    mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+    mesh.instanceColor!.setUsage(DynamicDrawUsage)
+    if(previous) {
+      mesh.instanceMatrix.array.set(previous.instanceMatrix.array)
+      mesh.instanceColor!.array.set(previous.instanceColor!.array)
+      this.scene.remove(previous)
+      previous.dispose()
+    }
+    this.scene.add(mesh)
+    this.meshes.set(shape,mesh)
+    return mesh
+  }
+
+  upload() {
+    for(const mesh of this.meshes.values()) {
+      mesh.visible=mesh.count>0
+      if(!mesh.visible) continue
+      for(const attr of [mesh.instanceMatrix,mesh.instanceColor!]) {
+        attr.clearUpdateRanges()
+        attr.addUpdateRange(0,mesh.count*attr.itemSize)
+        attr.needsUpdate=true
+      }
+    }
+  }
+
+  dispose() {
+    for(const mesh of this.meshes.values()) {
+      mesh.geometry.dispose()
+      mesh.dispose()
+    }
+    this.meshes.clear()
+    this.scene.clear()
+    this.material.dispose()
+  }
+}

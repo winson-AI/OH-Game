@@ -1,41 +1,42 @@
 # OH-Game · YunQue Battle (云阙战纪)
 
-[简体中文](README.md) · **[Download v1.2.2 (Release)](https://github.com/winson-AI/OH-Game/releases/tag/v1.2.2)** · [Installation](#download-and-install) · [▶ Watch the trailer](#trailer) · [Controls](#controls)
+[简体中文](README.md) · **[Download v1.3.0 (Release)](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.0)** · [Installation](#download-and-install) · [▶ Watch the trailer](#trailer) · [3D map](#3d-battlefield-and-lanes) · [Controls](#controls)
 
-Pick a hero, push a lane and break through to the enemy core. Or draft both teams, choose their tactics and follow the action as the AI plays. The offline edition supports 1v1, 3v3, 5v5 and 10v10 matches.
+Pick a hero, push a lane and break through to the enemy core. Or draft both teams, choose their tactics and follow the action as the AI plays. Play 1v1, 3v3, 5v5 or 10v10 offline. Version 1.3.0 opens in 3D by default. Pause to zoom in or switch to classic 2D.
 
 ## Trailer
 
-**Press play below to watch the full two minutes.** Skip to 00:52 for team selection, 01:16 for two-thumb controls or 01:36 for a 10v10 fight in mid lane.
+**Watch two minutes of 3D gameplay.** Jump to 00:08 for the new map, 00:58 for 5v5 on a HarmonyOS phone, 01:06 for 10v10 spectating on the same device and 01:40 for the final push.
 
-https://github.com/user-attachments/assets/aec48ddc-bae4-4f8e-93d0-548f47217f51
+https://github.com/user-attachments/assets/54ed0dd8-565d-451a-9881-9c2801345de9
 
-[Download the 1080p original](https://github.com/winson-AI/OH-Game/raw/refs/heads/main/video/YunQue-Battle.mp4) · [Chapters and music](video/README.en.md) · [English subtitles](video/YunQue-Battle.en.srt) · [Chinese subtitles](video/YunQue-Battle.zh-CN.srt)
+[Download the 1080p MP4](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-3D-Trailer.mp4) · [Chapters and music](video/README.en.md) · [English subtitles](video/YunQue-Battle.en.srt) · [中文字幕](video/YunQue-Battle.zh-CN.srt)
 
 ## Download and install
 
-Save the **offline HTML** and open it in your browser to play immediately. No game account, local server or Node.js installation is required. The interface is in Simplified Chinese. This guide pairs controls with their in-game labels. Developers can [build from source](#build-from-source).
+Save the **offline HTML** and open it in your browser to play immediately. No game account, local server or Node.js installation is required. 3D uses WebGL 2 and falls back to 2D if unavailable. The interface is in Simplified Chinese. This guide pairs controls with their in-game labels. Developers can [build from source](#build-from-source).
 
-| Platform | Download v1.2.2 | How to start |
+| Platform | Download v1.3.0 | How to start |
 | --- | --- | --- |
-| Portable browser edition | [Offline HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-offline.html) | Save the single file and open it with a modern browser that supports local HTML files. |
-| Windows | [Setup EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-windows-setup.exe) | Run the installer. Open **OH-Game** from Start or the desktop. The game runs offline in your default browser. Uninstall it from the system's installed apps list. |
-| macOS 13 or later | [Universal DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-macOS-universal.dmg) | Open the disk image, drag **OH-Game.app** into **Applications**, then launch it. Includes Apple Silicon and Intel binaries. |
-| Debian / Ubuntu desktop | [DEB for all architectures](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-linux-all.deb) | In the download directory, run `sudo apt install ./OH-Game-1.2.2-linux-all.deb`. Start **OH-Game** from the applications menu. It uses `xdg-open` to open the offline game in your default browser. |
-| Android 9 or later | [Signed APK](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-android.apk) | Open the APK on your phone or tablet and follow the system installer. Launch **云阙战纪**. Use an up-to-date Android System WebView. |
-| HarmonyOS emulator | [Unsigned HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-HarmonyOS-emulator.hap) | Install on a DevEco emulator with the commands below. This package is for emulators only. |
-| Physical HarmonyOS device | [DevEco project ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/OH-Game-1.2.2-HarmonyOS-DevEco.zip) | Extract the prebuilt project, sign for your own device in DevEco Studio and run the entry module. |
+| Portable browser edition | [Offline HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-offline.html) | Save the single file and open it with a modern browser that supports local HTML files. |
+| Web server | [Static site ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-web.zip) | Extract the files and serve the directory at your site root. For offline play without a server, choose the HTML above. |
+| Windows | [Setup EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-windows-setup.exe) | Run the installer. Open **OH-Game** from Start or the desktop. The game runs offline in your default browser. Uninstall it from the system's installed apps list. |
+| macOS 13 or later | [Universal DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-macOS-universal.dmg) | Open the disk image, drag **OH-Game.app** into **Applications**, then launch it. Includes Apple Silicon and Intel binaries. |
+| Debian / Ubuntu desktop | [DEB for all architectures](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-linux-all.deb) | In the download directory, run `sudo apt install ./OH-Game-1.3.0-linux-all.deb`. Start **OH-Game** from the applications menu. It uses `xdg-open` to open the offline game in your default browser. |
+| Android 9 or later | [Signed APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-android.apk) | Open the APK on your phone or tablet and follow the system installer. Launch **云阙战纪**. Use an up-to-date Android System WebView. |
+| HarmonyOS emulator | [Unsigned HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-HarmonyOS-emulator.hap) | Install on a DevEco emulator with the commands below. This package is for emulators only. |
+| Physical HarmonyOS device | [DevEco project ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-HarmonyOS-DevEco.zip) | Extract the prebuilt project, sign for your own device in DevEco Studio and run the entry module. |
 
 The Windows installer has no publisher signature. The macOS app is ad hoc signed and has no Apple notarization. If the OS blocks launch, use the portable HTML. Browser saves can depend on the browser profile and the file location, so keep the HTML in a consistent place. Saves are local to each installation.
 
-To check a download, compare its SHA-256 digest with the matching entry in [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.2.2/SHA256SUMS). Use `Get-FileHash -Algorithm SHA256 FILE` in PowerShell, `shasum -a 256 FILE` on macOS or `sha256sum FILE` on Linux. Replace `FILE` with the downloaded filename.
+To check a download, compare its SHA-256 digest with the matching entry in [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/SHA256SUMS). Use `Get-FileHash -Algorithm SHA256 FILE` in PowerShell, `shasum -a 256 FILE` on macOS or `sha256sum FILE` on Linux. Replace `FILE` with the downloaded filename.
 
 ### HarmonyOS community edition
 
 **Emulator.** Start a phone or PC emulator. When `hdc list targets` shows only the intended emulator, run the following in the download directory. If several devices are connected, put `-t TARGET` after `hdc` in both commands.
 
 ```sh
-hdc install -r OH-Game-1.2.2-HarmonyOS-emulator.hap
+hdc install -r OH-Game-1.3.0-HarmonyOS-emulator.hap
 hdc shell aa start -a EntryAbility -b com.yunque.battle.community
 ```
 
@@ -152,9 +153,29 @@ Each basic upgrade costs 100 gold. In team matches, open **B → 装备合成** 
 
 [Crafting](docs/playtest/forge.jpg) adds a bonus. **血曜镰** (1 + 6) adds 12% basic attack damage against non-structures. **浮光冠** (1 + 3) adds 10% skill damage. **磐龙铠** (2 + 5) reduces incoming skill damage by 14%. **踏风铃** (3 + 4) adds 5% movement speed and reduces cooldowns by 5%.
 
+## 3D battlefield and lanes
+
+Web, Android and HarmonyOS share the same arena. In 3v3, 5v5 and 10v10, blue starts at the bottom left and red at the top right. Select a lane to highlight its route in gold. Duels keep their single bridge.
+
+| Role | Opening route from the blue base |
+| --- | --- |
+| 上路 · Top | Advance up the left edge. Clear the wave before rotating to mid. |
+| 中路 · Mid | Cross the diagonal bridge and watch the brush on both sides. |
+| 下路 · Bottom | Follow the bottom edge to the right. Let minions enter tower range first. |
+| 打野 · Jungle | Find the blue buff on the left and the red buff below mid. Contest the river bosses. |
+| 辅助 · Support | Protect the bottom laner and roam with the jungler. |
+
+![Top lane highlighted in the 5v5 draft](docs/playtest/1.3.0/lanes.png)
+
+Tap the minimap to path to a location, or choose 集合 to rally allies there. In spectator mode, drag on the minimap to pan. [See a 10v10 river fight on a HarmonyOS phone](docs/playtest/1.3.0/river-fight.jpeg).
+
+Start any match as a player or spectator. Pause using the top-right button or Esc to switch between **3D 标准** (standard), **3D 近景** (1.55× close-up) and **2D 经典** (classic). The match continues from the same point. The game saves your selection locally.
+
+Three.js and WebGL 2 render terrain, water, trees, heroes, troops, jungle monsters, towers, cores and projectiles. A separate overlay displays health bars, fog of war and targeting cues. If WebGL 2 is unavailable or the graphics context is lost, the match falls back to 2D. You can retry from the pause menu.
+
 ## Build from source
 
-Use **Node.js 22.18 or later**, npm and Git. The browser game uses TypeScript, Canvas 2D, Web Audio and Vite. The browser workflow needs no mobile SDK.
+Use **Node.js 22.18 or later**, npm and Git. The browser game uses TypeScript, Three.js, Canvas 2D, Web Audio and Vite. The browser workflow needs no mobile SDK.
 
 ```sh
 git clone https://github.com/winson-AI/OH-Game.git
