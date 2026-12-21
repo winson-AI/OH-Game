@@ -5,7 +5,7 @@ import type { Mode, Role, TeamSize } from './game/map.ts'
 export const app = document.querySelector<HTMLElement>('#app')!
 export const overlay = document.querySelector<HTMLDialogElement>('#overlay')!
 export const keys = ['Q', 'E', 'R']
-export const art = ['zhaoye', 'jinyu', 'ningshuang', 'panyue', 'youlan','muge','leishuo','xianyue','yanjun','landeng'].map(name => `/art/${name}.webp`)
+export const art = ['zhaoye', 'jinyu', 'ningshuang', 'panyue', 'youlan','muge','leishuo','xianyue','yanjun','landeng'].map(name => `${import.meta.env.BASE_URL}art/${name}.webp`)
 const faces = [
   [72, 28], [68, 21], [68, 20], [71, 11], [71, 26],
   [69, 18], [68, 24], [70, 21], [73, 24], [74, 21],

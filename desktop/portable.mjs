@@ -25,11 +25,11 @@ const {output} = await build({
     name:'offline-portraits', enforce:'pre',
     transform(source, id) {
       if (id.endsWith('/src/common.ts')) {
-        const path = '`/art/${name}.webp`'
+        const path = '`${import.meta.env.BASE_URL}art/${name}.webp`'
         assert.ok(source.includes(path),'Check the portrait loader before packaging')
         return artSource + source.replace(path, 'offlineArt.get(name)')
       }
-      if (id.endsWith('/src/main.ts')) return source.replaceAll('/crest.svg',crest)
+      if (id.endsWith('/src/main.ts')) return source.replaceAll('${import.meta.env.BASE_URL}crest.svg',crest)
     },
   }],
 })

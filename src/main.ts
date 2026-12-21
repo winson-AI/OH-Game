@@ -88,7 +88,7 @@ function selectScreen() {
     <div class="sparks" aria-hidden="true">${Array.from({length:28},(_,i) =>
       `<i style="left:${(i*37)%100}%;top:${98-(i*59)%76}%;animation-delay:-${i*.93}s;animation-duration:${6+i%7}s"></i>`).join('')}</div>
     <header>
-      <div class="logo"><img src="/crest.svg" alt=""/>云阙战纪</div>
+      <div class="logo"><img src="${import.meta.env.BASE_URL}crest.svg" alt=""/>云阙战纪</div>
       <nav aria-label="主菜单">
         <span aria-current="page">${icon('hero')}英雄选择</span>
         <button class="guide-btn">${icon('book')}游戏攻略</button>
