@@ -1,8 +1,24 @@
 # OH-Game · YunQue Battle (云阙战纪)
 
-[简体中文](README.md) · **[Download v1.3.0 (Release)](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.0)** · [Installation](#download-and-install) · [▶ Watch the trailer](#trailer) · [3D map](#3d-battlefield-and-lanes) · [Controls](#controls)
+[简体中文](README.md) · **[▶ Play online](https://winson-ai.github.io/OH-Game/)** · **[Download v1.3.0 (Release)](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.0)** · [Installation](#download-and-install) · [▶ Watch the trailer](#trailer) · [3D map](#3d-battlefield-and-lanes) · [Controls](#controls)
 
 Pick a hero, push a lane and break through to the enemy core. Or draft both teams, choose their tactics and follow the action as the AI plays. Play 1v1, 3v3, 5v5 or 10v10 offline. Version 1.3.0 opens in 3D by default. Pause to zoom in or switch to classic 2D.
+
+## [Play YunQue Battle in your browser](https://winson-ai.github.io/OH-Game/)
+
+Open the game on your phone or computer. No installation or login is required. Select **5V5 人机** on the hero screen to change the team size, play against bots (**亲自上场**) or watch an AI match (**全 AI 观战**).
+
+- **Phone** — Landscape gives you more room. Drag the left stick to move and tap or drag skills on the right. Portrait works too.
+- **Desktop** — Press Enter to start, move with WASD, aim with the mouse, cast with Q, E and R, and pause with Esc.
+
+Matches run locally. Reloading or closing the page ends the match. The current browser keeps your settings and match history.
+
+<details>
+<summary>Scan to play on your phone</summary>
+
+<a href="https://winson-ai.github.io/OH-Game/"><img src="docs/play-online.png" width="185" height="185" alt="QR code to open YunQue Battle in your browser"></a>
+
+</details>
 
 ## Trailer
 
@@ -184,11 +200,13 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints, usually [http://127.0.0.1:5173](http://127.0.0.1:5173). Use `npm start` for later sessions and Ctrl+C to stop the server. To serve the production build, run `npm run build` and `npm run preview`. Host `dist/` at the root of an HTTP origin so artwork paths resolve. For a file you can double-click, run `npm run build:portable`.
+Open the URL Vite prints, usually [http://127.0.0.1:5173](http://127.0.0.1:5173). Use `npm start` for later sessions and Ctrl+C to stop the server. To serve the production build, run `npm run build` and `npm run preview`. For hosting under a path such as `/OH-Game/`, use `npm run build:pages` to generate relative asset URLs. For a file you can double-click, run `npm run build:portable`.
 
 | Command | Purpose |
 | --- | --- |
 | `npm test` | Test simulation rules, targeting, AI, movement, items and match results. |
+| `npm run build:pages` | Build `dist/` for GitHub Pages. The [Pages workflow](.github/workflows/pages.yml) tests and deploys game, asset and build changes on `main`. You can also run it manually in Actions. |
+| `node scripts/check-pages.mjs` | Test all four match sizes as player and spectator with desktop and touch controls in Chromium. The script opens the live site by default. Append a different URL to test another deployment. |
 | `npm run test:browser` | Build and run Playwright on port 4173 with keyboard, pointer, touch, match and spectator tests. |
 | `npm run bench:10v10` | Measure simulation cost and canvas draw calls in Node.js. |
 | `npm run build:desktop` | Generate the offline file, Windows setup and Linux DEB. See [desktop prerequisites](desktop/README.md). |

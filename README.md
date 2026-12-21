@@ -1,8 +1,24 @@
 # 云阙战纪 · OH-Game
 
-[English](README.en.md) · **[下载 v1.3.0（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.0)** · [安装说明](#下载与安装) · [▶ 播放宣传片](#宣传片) · [3D 战场](#3d-战场与分路) · [操作指南](#操作)
+[English](README.en.md) · **[▶ 在线试玩](https://winson-ai.github.io/OH-Game/)** · **[下载 v1.3.0（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.0)** · [安装说明](#下载与安装) · [▶ 播放宣传片](#宣传片) · [3D 战场](#3d-战场与分路) · [操作指南](#操作)
 
 选一位英雄，带兵推塔、争夺河道首领、攻破敌方水晶。也可以为红蓝双方安排英雄和分路，让两支 AI 队伍交锋，跟随镜头看战局如何变化。1V1、3V3、5V5 和 10V10 均可离线游玩。1.3.0 默认开启 3D 战场，可在暂停菜单切换近景和经典 2D。
+
+## [在线试玩《云阙战纪》](https://winson-ai.github.io/OH-Game/)
+
+手机和电脑用浏览器打开即可，无需安装或登录。点击选人页的「5V5 人机」，可切换人数、亲自上场或全 AI 观战。
+
+- **手机**　推荐横屏，左手拖动摇杆，右手点按或拖动技能。也支持竖屏。
+- **电脑**　按 Enter 开局，WASD 移动，鼠标瞄准，Q、E、R 施法，Esc 暂停。
+
+对局在本机运行。刷新或关闭页面会结束当前对局。战绩和设置保存在当前浏览器中。
+
+<details>
+<summary>用手机扫码试玩</summary>
+
+<a href="https://winson-ai.github.io/OH-Game/"><img src="docs/play-online.png" width="185" height="185" alt="扫码打开云阙战纪网页版"></a>
+
+</details>
 
 ## 宣传片
 
@@ -244,6 +260,8 @@ npm run harmony:pc -- --install
 桌面端和 Android 的产物同样写入 `release/github/`。运行 `npm run build:portable` 生成单文件 HTML，`npm run build:desktop` 生成 Windows 和 Linux 安装包，`npm run build:mac -- --test` 构建并测试 macOS 版。详见[桌面打包说明](desktop/README.md)和 [Android 构建与签名](android/README.md)。
 
 - `npm run build` 进行 TypeScript 严格检查，并生成 `dist/`。
+- `npm run build:pages` 生成使用相对路径的 `dist/`，可部署到站点子目录。[Pages 工作流](.github/workflows/pages.yml) 在 `main` 的游戏代码、静态资源或构建配置更新后自动测试并部署，也可在 GitHub Actions 手动运行。
+- `node scripts/check-pages.mjs` 用 Chromium 打开线上游戏，验证四种人数的键鼠和模拟触屏参战、观战。可在命令末尾传入其他部署地址，如 `http://127.0.0.1:4189/OH-Game/`。浏览器安装方法见下方的 `test:browser`。
 - `npm run preview` 在本地预览构建产物。
 - `npm test` 运行战斗模拟测试，覆盖塔序、草丛、视野、回城、技能、装备、兵线、经济、复活与胜负。
 - `npm run bench:10v10` 在 Node.js 中复测三场困难抱团的模拟耗时和固定场景下的画布调用次数。真机帧率需要在目标设备另测。
