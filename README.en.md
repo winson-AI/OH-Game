@@ -84,20 +84,22 @@ Team matches have nine towers per side, fog of war, jungle objectives, rune sets
 
 ## Controls
 
+These touch controls apply to the [live game](https://winson-ai.github.io/OH-Game/) and builds from the current source. The 1.3.0 installers and offline edition still support tap-to-move.
+
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
-| Move | WASD, arrows, click the ground, or hold and drag the right mouse button | Drag the left stick or tap the ground |
-| Basic attack | Attack automatically in range. **Space** pursues a target or advances along your lane. | Tap an enemy or the attack button **普攻** |
+| Move | WASD, arrows, click the ground, or hold and drag the right mouse button | Use only the left stick to move. Release to stop. |
+| Basic attack | Attack automatically in range. **Space** pursues a target or advances along your lane. | Tap **普攻** to attack within range without chasing. |
 | Aim and cast | Aim with the mouse. Hold **Q**, **E** or **R** to preview, release to cast. Right-click or **Esc** cancels. | Tap for automatic aim or drag a skill. Release in the cancel zone to abort. |
 | Summoner spell | Hold **T** to aim, release to cast | Tap or drag the spell icon |
-| Minimap | Left-click to move or attack. Right-click to rally. | Tap a location or target |
-| Rally allies | Point and press **G** | Tap **集合**, then a location |
+| Minimap | Left-click to move or attack. Right-click to rally. | Check positions or place a rally marker. |
+| Rally allies | Point and press **G** | Release the stick, tap **集合**, then choose a location. |
 | Shop and crafting | **B** for the shop, **1–6** to buy upgrades | Tap your gold, then choose basic items or **装备合成** |
 | Recall | **F** | Tap **回城** |
 | Scoreboard | **Tab** | Tap the score |
 | Pause | **Esc** | Tap the pause button |
 
-**Two-thumb play.** While the stick is held, touches on the battlefield and minimap cannot set a destination, select a target or place a rally marker. This includes the center dead zone and dragging past the rim. Your other thumb can still attack or aim a skill. Release the stick to resume tap-to-move immediately.
+**Two-thumb play.** Steer with your left thumb and attack or aim a skill with your right. Tapping the battlefield or minimap never moves your hero, even when the stick is idle. Returning the stick to the center stops movement.
 
 On supported phones, use the rotation button in hero selection or the pause menu. Resizing or rotating clears held directions and skill previews. Losing focus pauses a match. Reloading or closing the window ends an unfinished game.
 
@@ -130,9 +132,9 @@ For a repeatable 10v10 comparison, set both teams to Hard and Group, watch at 1�
 
 ### Vision and objectives
 
-Ground and minimap orders plot a path around rocks. Steer manually to cancel a route. Projectiles can cross rocks. Allies share vision from heroes, minions, towers and the core. Brush hides you unless an enemy shares the patch or you enter an enemy structure's range. Attacking or casting reveals you for 1.8 seconds to enemies with vision.
+Mouse clicks on the ground or minimap plot a path around rocks. Steer manually to cancel a route. Projectiles can cross rocks. Allies share vision from heroes, minions, towers and the core. Brush hides you unless an enemy shares the patch or you enter an enemy structure's range. Attacking or casting reveals you for 1.8 seconds to enemies with vision.
 
-A hollow camp icon means the camp has not been scouted. Select it to investigate. A rally lasts 12 seconds and calls up to two nearby healthy allies. Tap the countdown to cancel it.
+A hollow camp icon means the camp has not been scouted. Steer there with the stick or click it with a mouse to investigate. A rally lasts 12 seconds and calls up to two nearby healthy allies. Tap the countdown to cancel it.
 
 | Camp | Marker | Reward | Respawn |
 | --- | --- | --- | --- |
@@ -183,7 +185,7 @@ Web, Android and HarmonyOS share the same arena. In 3v3, 5v5 and 10v10, blue sta
 
 ![Top lane highlighted in the 5v5 draft](docs/playtest/1.3.0/lanes.png)
 
-Tap the minimap to path to a location, or choose 集合 to rally allies there. In spectator mode, drag on the minimap to pan. [See a 10v10 river fight on a HarmonyOS phone](docs/playtest/1.3.0/river-fight.jpeg).
+Use the stick on a touchscreen or click the minimap with a mouse to move. Choose 集合 to rally allies. In spectator mode, drag on the minimap to pan. [See a 10v10 river fight on a HarmonyOS phone](docs/playtest/1.3.0/river-fight.jpeg).
 
 Start any match as a player or spectator. Pause using the top-right button or Esc to switch between **3D 标准** (standard), **3D 近景** (1.55× close-up) and **2D 经典** (classic). The match continues from the same point. The game saves your selection locally.
 

@@ -13,6 +13,83 @@ function duel(hero: number) {
   return game
 }
 
+test('the stick takes over a route or chase at its center without cancelling recall', () => {
+  const g = duel(0)
+  const zero = { x: 0, y: 0 }
+  const x = g.player.x
+  g.enemy.x = x + 490
+  g.move({ x: x + 300, y: 500 })
+  g.direction(zero) // Releasing a keyboard key should not clear a mouse order.
+  assert.ok(g.destination)
+  g.direction(zero, 'joystick')
+  assert.equal(g.destination, undefined)
+  g.tick(0.1)
+  assert.equal(g.player.x, x)
+  g.attack(g.enemy)
+  assert.equal(g.player.focus, g.enemy)
+  g.direction(zero, 'joystick')
+  g.tick(0.1)
+  assert.equal(g.player.focus, null)
+  assert.equal(g.player.x, x)
+  assert.ok(g.recall())
+  g.direction(zero, 'joystick')
+  assert.ok(g.player.recallTime > 0)
+  g.direction({ x: 1, y: 0 }, 'joystick')
+  assert.equal(g.player.recallTime, 0)
+})
+
+test('a touch attack hits at the edge of range but never follows a retreating target', () => {
+  const g = duel(0)
+  const a = g.player
+  const x = a.x
+  a.cooldown = 0
+  g.enemy.x = x + a.range - 1
+  g.attackInRange()
+  g.tick(0.05)
+  assert.ok(a.cooldown > 0)
+  assert.equal(a.x, x)
+  g.enemy.x += 200
+  assert.equal(g.destination, undefined)
+  g.tick(0.1)
+  assert.equal(a.focus, null)
+  assert.equal(a.x, x)
+  g.attack(g.enemy)
+  g.tick(0.1)
+  assert.ok(a.x > x)
+})
+
+test('steering between an attack tap and the next tick preserves a neutral camp hit', () => {
+  const g = new Game(0, 3, 'team', 'jungle')
+  const a = g.player
+  const monster = g.units.find(u => u.kind === 'monster')!
+  Object.assign(a, { x: monster.x - a.range + 20, y: monster.y, cooldown: 0 })
+  const hp = monster.hp
+  g.attackInRange()
+  assert.equal(a.focus?.id, monster.id)
+  g.direction({ x: 1, y: 0 }, 'joystick')
+  g.direction({ x: 0, y: 0 }, 'joystick')
+  g.tick(0.05)
+  assert.ok(monster.hp < hp)
+})
+
+test('touch attacks cannot resume lane or jungle navigation after steering stops', () => {
+  for (const role of ['mid', 'jungle'] as const) {
+    const g = new Game(0, 3, 'team', role)
+    g.attack()
+    assert.ok(g.destination)
+    g.direction({ x: 0, y: 0 }, 'joystick')
+    assert.deepEqual(g.route, [])
+    g.direction({ x: 1, y: 0 }, 'joystick')
+    g.attackInRange()
+    g.tick(0.1)
+    g.direction({ x: 0, y: 0 })
+    const {x, y} = g.player
+    g.tick(0.1)
+    assert.equal(g.destination, undefined)
+    assert.deepEqual([g.player.x, g.player.y], [x, y])
+  }
+})
+
 test('all thirty skills can fire and respect their individual cooldowns', () => {
   assert.equal(heroes.length, 10)
   for (const [index, hero] of heroes.entries()) {

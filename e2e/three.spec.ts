@@ -82,5 +82,11 @@ for(const failure of ['unavailable','lost']) test(`battle remains playable with 
   await page.locator('.recall').tap()
   await expect(page.locator('.channel')).toBeVisible()
   await page.locator('.scene').tap()
+  await page.locator('.mini').tap()
+  const channel=page.locator('.channel')
+  await expect(channel).not.toHaveText(await channel.innerText())
+  await expect(channel).toBeVisible()
+  const r=(await page.locator('.joystick').boundingBox())!
+  await page.touchscreen.tap(r.x+r.width*.8,r.y+r.height*.5)
   await expect(page.locator('.channel')).toBeHidden()
 })

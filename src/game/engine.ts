@@ -106,7 +106,7 @@ export class Game implements Battle {
   private ping?: { point: Point, helpers: Actor[], until: number }
   private goal: Point | null = null
   private routeCache?: { from: Point, dest: Point, path: Point[] }
-  private followLane = false
+  private pursuit: 'direct' | 'lane' | 'hold' = 'direct'
   private stick: Point = { x: 0, y: 0 }
 
   constructor(heroIndex: number, enemyIndex: number, mode: Mode = 'duel', role: Role = 'mid', loadout: Loadout & MatchOptions = {}) {
@@ -325,7 +325,7 @@ export class Game implements Battle {
   get rallyPoint() { return this.ping?.point }
   get rallyRemaining() { return this.ping ? Math.ceil(this.ping.until-this.time) : 0 }
   get destination(): Point | undefined {
-    if (this.spectator) return undefined
+    if (this.spectator || this.pursuit === 'hold') return undefined
     const focus=this.player.focus
     return this.goal ?? (focus && alive(focus) && this.visible(focus) && distance(this.player,focus)>this.player.range ? focus : undefined)
   }
@@ -339,7 +339,7 @@ export class Game implements Battle {
       clearPath(a, cached.path[0] ?? dest, a.radius)) return [point(a), ...cached.path]
     const path: Point[] = []
     let from: Point = a
-    if (this.followLane && distance(a, dest) > 560) {
+    if (this.pursuit === 'lane' && distance(a, dest) > 560) {
       for (let hop = 0; hop < 2; hop++) {
         const via = approach({ ...a, ...point(from) }, {kind: 'push', lane: a.lane, target: dest})
         if (via === dest) break
@@ -355,7 +355,7 @@ export class Game implements Battle {
   move(p: Point) {
     if (this.spectator || this.winner !== null || !alive(this.player)) return
     this.interruptRecall(this.player)
-    this.followLane = false
+    this.pursuit = 'direct'
     this.goal = this.mode === 'team' ? nearestWalkable(p, this.player.radius) : this.onMap(p)
     this.routeCache = undefined
     this.player.detour = undefined
@@ -371,16 +371,31 @@ export class Game implements Battle {
     this.fx(this.player, 'move', this.goal, 0.45, 24)
   }
 
-  direction(p: Point) {
+  // Taking the stick at its center cancels a route without interrupting recall.
+  private cancelOrders() {
+    this.goal = null
+    this.player.focus = null
+    this.routeCache = undefined
+    this.player.detour = undefined
+    this.pursuit = 'direct'
+  }
+
+  direction(p: Point, source: 'keyboard' | 'joystick' = 'keyboard') {
     if (this.spectator) return
     this.stick = point(p)
-    if (p.x || p.y) {
-      this.interruptRecall(this.player)
-      this.goal = null
-      this.player.focus = null
-      this.routeCache = undefined
-      this.player.detour = undefined
-    }
+    if (p.x || p.y) this.interruptRecall(this.player)
+    // A stationary attack may be waiting for the next tick. It has no route to cancel.
+    if (this.pursuit !== 'hold' && (p.x || p.y || source === 'joystick')) this.cancelOrders()
+  }
+
+  attackInRange() {
+    const a = this.player
+    if (this.spectator || this.winner !== null || !alive(a)) return
+    this.interruptRecall(a)
+    this.cancelOrders()
+    this.pursuit = 'hold'
+    a.focus = this.nearest(a, a, a.range, 'any')
+    if (a.focus) this.fx(a, 'target', a.focus, 0.45, a.focus.radius + 6)
   }
 
   attack(p?: Point) {
@@ -388,7 +403,7 @@ export class Game implements Battle {
     if (this.spectator || this.winner !== null || !alive(a)) return
     this.interruptRecall(a)
     let target = this.nearest(a, p ?? a, p ? 110 : Infinity, 'any')
-    this.followLane = false
+    this.pursuit = 'direct'
     // Far from any fight, the attack key advances toward the assigned lane or jungle.
     if (this.mode === 'team' && !p && (!target || distance(a, target) > 560)) {
       const farming = a.role === 'jungle' && distance(a, this.cores[0]) < 1950
@@ -397,14 +412,14 @@ export class Game implements Battle {
       options.sort((b, c) => distance(a, b) - distance(a, c))
       if (options.length) {
         target = options[0]
-        this.followLane = !farming
+        if (!farming) this.pursuit = 'lane'
       } else {
         // Proceed toward a known location without tracking a hidden unit in the fog.
         const objective = this.towers[1].find(t => t.lane === a.lane && alive(t)) ?? this.cores[1]
         const scout = farming && camps.filter(c => !canSeePoint(this.units, c, 0) && c.x < 2250)
           .sort((u, v) => distance(a, u) - distance(a, v))[0]
         this.move(scout || objective)
-        this.followLane = !scout
+        if (!scout) this.pursuit = 'lane'
         return
       }
     }
@@ -902,15 +917,15 @@ export class Game implements Battle {
 
   private control(dt: number) {
     const a = this.player
-    if (a.focus && !this.valid(a, a.focus)) a.focus = null
+    if (a.focus && (!this.valid(a, a.focus) || (this.pursuit === 'hold' && distance(a, a.focus) > a.range))) a.focus = null
     if (this.stick.x || this.stick.y) {
       this.walk(a, { x: a.x + this.stick.x * 100, y: a.y + this.stick.y * 100 }, dt, 0, true)
     } else if (this.goal) {
-      const dest = this.followLane ? approach(a, { kind: 'push', lane: a.lane, target: this.goal }) : this.goal
+      const dest = this.pursuit === 'lane' ? approach(a, { kind: 'push', lane: a.lane, target: this.goal }) : this.goal
       this.walk(a, dest, dt)
       if (distance(a, this.goal) < 1) this.goal = null
-    } else if (a.focus) {
-      const dest = this.followLane && distance(a, a.focus) > 560
+    } else if (a.focus && this.pursuit !== 'hold') {
+      const dest = this.pursuit === 'lane' && distance(a, a.focus) > 560
         ? approach(a, { kind: 'push', lane: a.lane, target: a.focus }) : a.focus
       this.walk(a, dest, dt, dest === a.focus ? a.range - 4 : 0)
     }

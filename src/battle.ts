@@ -301,6 +301,13 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
   let drag: {id:number,point:Point,time:number}|undefined
   let hintUntil = 0, hint = ''
   const stick = select('.joystick')
+  const touchControls = matchMedia('(pointer: coarse)')
+  const finePointer = matchMedia('(any-pointer: fine)')
+  const touchOnly = () => touchControls.matches && !finePointer.matches
+  if(touchOnly()) {
+    map.canvas.title = team ? '查看战况 · 点「集合」后标记位置' : '云海古道'
+    select('.attack').title = '攻击射程内的目标'
+  }
   const cancelAim = select('.cancel-aim')
   let cancelBounds:DOMRect|undefined
   let stickId:number|undefined, spellId:number|undefined
@@ -419,13 +426,15 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
   function beginPointOrder(e:PointerEvent) {
     if(paused() || (e.button!==0 && e.button!==2)) return false
     e.preventDefault()
-    // Pointer capture only covers the steering finger. Ignore other map
-    // contacts for the entire hold, including the stick's dead zone.
-    return stickId===undefined
+    // Map touches never steer, even before the first drag or after a release.
+    // An explicit rally is a team signal, not a movement order.
+    if(stickId!==undefined) return false
+    return marking || (e.pointerType==='mouse' && !touchOnly())
   }
-  function attack() {
+  function attack(e?:PointerEvent) {
     pendingCamp=-1
-    game.attack()
+    if(stickId!==undefined || touchOnly() || (e && e.pointerType!=='mouse')) game.attackInRange()
+    else game.attack()
   }
   function recall() {
     if(game.recall()) {
@@ -465,11 +474,11 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
 
   select('.shop').onclick = () => shop()
   // Browsers may omit click for a second finger while the first is steering.
-  function bindAction(button:HTMLElement,act:()=>void) {
+  function bindAction(button:HTMLElement,act:(e?:PointerEvent)=>void) {
     button.onpointerdown=e=>{
       if(paused() || e.button!==0) return
       e.preventDefault()
-      act()
+      act(e)
     }
     button.onclick=e=>{ if(e.detail===0 && !paused()) act() }
   }
@@ -552,8 +561,7 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     const moving=length>=Math.max(5,radius*.12)
     const ratio=moving ? Math.min(1,radius*.57/length) : 0
     stick.firstElementChild!.setAttribute('style',`transform:translate(${dx*ratio}px,${dy*ratio}px)`)
-    if(moving) pendingCamp=-1
-    game.direction(moving ? screenVector(game.mode,dx,dy) : {x:0,y:0})
+    game.direction(moving ? screenVector(game.mode,dx,dy) : {x:0,y:0},'joystick')
   }
   stick.onpointerdown=e=>{
     if(paused() || e.button!==0 || stickId!==undefined) return
@@ -561,6 +569,8 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     stick.setPointerCapture(e.pointerId)
     stickId=e.pointerId
     endDrag()
+    held.clear()
+    pendingCamp=-1
     cursor=undefined
     stick.classList.add('active')
     steer(e)
@@ -604,7 +614,7 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
       else pause()
       return
     }
-    if(movement.test(code)) {pendingCamp=-1;held.add(code);direction()}
+    if(movement.test(code) && stickId===undefined) {pendingCamp=-1;held.add(code);direction()}
     if(code==='KeyB') shop()
     if(code==='KeyF') recall()
     if(code==='Space') attack()
@@ -689,7 +699,7 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     }
     info.textContent=critical?`水晶告急 · 剩余 ${Math.ceil(core.hp/core.maxHp*100)}% · 立即回防`:
       marking?'点击小地图或战场，标记集合点':game.time<hintUntil?hint:
-      p.recallTime?'':game.time<7?(team?roleNames[role!]+' · 点击小地图前往'+(role==='jungle'?'红蓝野怪营地':lanes[p.lane]+'兵线'):'跟随小兵向右推进，摧毁敌方防御塔'):
+      p.recallTime?'':game.time<7?(team?roleNames[role!]+(touchControls.matches?' · 推摇杆前往':' · 点击小地图前往')+(role==='jungle'?'红蓝野怪营地':lanes[p.lane]+'兵线'):'跟随小兵向右推进，摧毁敌方防御塔'):
       p.hp>0&&p.hp<p.maxHp*.3?'生命值过低，退至安全处回城':
       game.unlocked(enemyCore)?'敌方水晶已可攻击':''
   }

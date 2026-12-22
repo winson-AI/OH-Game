@@ -32,6 +32,11 @@ async function play(page, size, watch, mobile) {
     await use('.recall')
     await expect(page.locator('.channel')).toBeVisible()
     if (mobile) {
+      const channel = page.locator('.channel')
+      await use('.scene')
+      await use('.mini')
+      await expect(channel).not.toHaveText(await channel.innerText())
+      await expect(channel).toBeVisible()
       const stick = page.locator('.joystick')
       const r = await stick.boundingBox()
       const x = r.x + r.width / 2, y = r.y + r.height / 2

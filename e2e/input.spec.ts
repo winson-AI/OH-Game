@@ -86,7 +86,7 @@ async function touchInput(page:Page) {
 
 test.describe('two-thumb controls',()=>{
   test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844}})
-  test('holding the stick in its dead zone ignores ground taps until release',async ({page})=>{
+  test('touching the battlefield or minimap cannot steer before, during or after a stick gesture',async ({page})=>{
     await page.locator('.start').tap()
     const touch=await touchInput(page)
     const origin=await center(page.locator('.joystick'),1)
@@ -94,13 +94,41 @@ test.describe('two-thumb controls',()=>{
     const channel=page.locator('.channel')
     await page.locator('.recall').tap()
     await expect(channel).toBeVisible()
+    await page.touchscreen.tap(ground.x,ground.y)
+    await page.locator('.mini').tap()
     await touch('touchStart',origin)
     await touch('touchStart',origin,ground)
     await touch('touchEnd')
+    await page.touchscreen.tap(ground.x,ground.y)
+    await page.locator('.mini').tap()
     // Wait for a fresh HUD update so an interrupted recall cannot pass on stale text.
     await expect(channel).not.toHaveText(await channel.innerText())
     await expect(channel).toBeVisible()
-    await page.touchscreen.tap(ground.x,ground.y)
+    await touch('touchStart',origin)
+    await touch('touchMove',{...origin,x:origin.x+30})
+    await expect(channel).toBeHidden()
+    await touch('touchEnd')
+  })
+
+  test('after steering, a landscape map tap or mouse compatibility event cannot redirect the hero',async ({page})=>{
+    await page.setViewportSize({width:844,height:390})
+    await page.locator('.start').tap()
+    const stick=page.locator('.joystick')
+    const origin=await center(stick,1)
+    const touch=await touchInput(page)
+    await touch('touchStart',origin)
+    await touch('touchMove',{...origin,x:origin.x+120})
+    await touch('touchEnd')
+    await page.locator('.recall').tap()
+    const channel=page.locator('.channel')
+    await expect(channel).toBeVisible()
+    await page.locator('.scene').tap()
+    await page.locator('.mini').tap()
+    await page.mouse.click(440,180)
+    await page.locator('.mini').click()
+    await expect(channel).not.toHaveText(await channel.innerText())
+    await expect(channel).toBeVisible()
+    await page.locator('.attack').tap()
     await expect(channel).toBeHidden()
   })
 
@@ -126,11 +154,24 @@ test.describe('two-thumb controls',()=>{
   })
 
   test('taking over with the stick ends an existing right drag',async ({page})=>{
+    // Emulate a touchscreen with an external mouse attached.
+    await page.addInitScript(()=>{
+      const media=window.matchMedia.bind(window)
+      window.matchMedia=query=>media(query==='(any-pointer: fine)'?'all':query)
+    })
+    await page.reload()
     await page.locator('.start').tap()
     const touch=await touchInput(page)
     const origin=await center(page.locator('.joystick'),1)
+    const channel=page.locator('.channel')
+    await page.locator('.recall').tap()
+    await expect(channel).toBeVisible()
+    await page.touchscreen.tap(210,350)
+    await expect(channel).not.toHaveText(await channel.innerText())
+    await expect(channel).toBeVisible()
     await page.mouse.move(210,350)
     await page.mouse.down({button:'right'})
+    await expect(channel).toBeHidden()
     await touch('touchStart',origin)
     await page.mouse.move(270,400)
     await page.keyboard.press('g')
