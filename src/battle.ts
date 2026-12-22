@@ -444,6 +444,9 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
       update()
     } else if(p.stunned) notify('受控中')
   }
+  // Keep edge taps on the map. WebViews can otherwise retarget them to
+  // the nearby shop or rally button, especially on the short duel map.
+  map.canvas.onclick=e=>e.preventDefault()
   if(team) {
     select('.rally').onclick=()=>{
       if(game.rallyPoint && !marking) {

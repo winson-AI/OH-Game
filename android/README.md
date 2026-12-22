@@ -10,7 +10,9 @@ The APK includes the game, artwork and font. It requests no Android permissions 
 
 To update, install a newer APK from the same publisher over the existing app. A build signed with a different key cannot update the installed app. Uninstalling deletes local data.
 
-Version 1.3.0 uses the same 3D battlefield as the browser and HarmonyOS. Use Pause to select standard, close-up or classic 2D. The game switches to 2D when WebGL 2 is unavailable.
+In 1.3.1, steer with the left stick and release it to stop. Tapping the battlefield or minimap never moves your hero. Tap **普攻** to attack within range without chasing. To rally teammates, release the stick, tap **集合**, then tap a location.
+
+Android shares the 3D battlefield with the browser and HarmonyOS versions. Use Pause to select standard, close-up or classic 2D. The game switches to 2D when WebGL 2 is unavailable.
 
 ### Build a signed APK
 
@@ -26,7 +28,7 @@ Use `--init-key` **only once for your own distribution**. It creates a new signi
 The [build script](build.mjs) compiles the web client into a temporary directory, reuses the native Back and rotation events, packages the game in a WebView host, signs the APK, then checks its signature and alignment. The universal APK is written to `release/github/`. To test with Android SDK Platform Tools, replace `SERIAL` with a target from `adb devices` and use the filename of your build.
 
 ```sh
-adb -s SERIAL install -r release/github/OH-Game-1.3.0-android.apk
+adb -s SERIAL install -r release/github/OH-Game-1.3.1-android.apk
 adb -s SERIAL shell am start -n com.yunque.battle/.MainActivity
 ```
 
@@ -38,7 +40,9 @@ For an offline smoke test, start a 5v5 match in airplane mode, steer and cast a 
 
 安装包内含游戏、立绘和字体，不申请 Android 权限，可离线免登录游玩。手机可点击音量旁的旋转按钮或使用暂停菜单切换方向。系统返回键可暂停对局、关闭菜单或将选人页切到后台。战绩和阵容保存在本机。升级时请使用同一签名的新版 APK 覆盖安装，卸载会删除本机数据。
 
-1.3.0 版与 Web、鸿蒙共用 3D 战场。可从暂停菜单切换标准、近景和经典 2D 视角。设备无法运行 WebGL 2 时自动切回 2D。
+1.3.1 版触屏走位只用左侧摇杆，松手即停。点战场或小地图不会移动英雄，点「普攻」只攻击射程内的目标，不自动追击。召集队友时，先松开摇杆，再点「集合」并选择地点。
+
+安卓版与 Web、鸿蒙共用 3D 战场。可从暂停菜单切换标准、近景和经典 2D 视角。设备无法运行 WebGL 2 时自动切回 2D。
 
 ### 本地构建
 

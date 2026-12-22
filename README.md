@@ -1,8 +1,10 @@
 # 云阙战纪 · OH-Game
 
-[English](README.en.md) · **[▶ 在线试玩](https://winson-ai.github.io/OH-Game/)** · **[下载 v1.3.0（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.0)** · [安装说明](#下载与安装) · [▶ 播放宣传片](#宣传片) · [3D 战场](#3d-战场与分路) · [操作指南](#操作)
+[English](README.en.md) · **[▶ 在线试玩](https://winson-ai.github.io/OH-Game/)** · **[下载 v1.3.1（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.1)** · [安装说明](#下载与安装) · [▶ 播放宣传片](#宣传片) · [3D 战场](#3d-战场与分路) · [操作指南](#操作)
 
-选一位英雄，带兵推塔、争夺河道首领、攻破敌方水晶。也可以为红蓝双方安排英雄和分路，让两支 AI 队伍交锋，跟随镜头看战局如何变化。1V1、3V3、5V5 和 10V10 均可离线游玩。1.3.0 默认开启 3D 战场，可在暂停菜单切换近景和经典 2D。
+选一位英雄，带兵推塔、争夺河道首领、攻破敌方水晶。也可以为红蓝双方安排英雄和分路，让两支 AI 队伍交锋，跟随镜头看战局如何变化。1V1、3V3、5V5 和 10V10 均可离线游玩。默认开启 3D 战场，可在暂停菜单切换近景和经典 2D。
+
+**v1.3.1 触屏操作更新**　从 1V1 到 10V10，参战时只用左侧摇杆走位，松手即停。点战场或小地图不会移动英雄，点普攻只攻击射程内的目标。电脑键鼠和观战镜头操作不变。
 
 ## [在线试玩《云阙战纪》](https://winson-ai.github.io/OH-Game/)
 
@@ -32,27 +34,27 @@ https://github.com/user-attachments/assets/54ed0dd8-565d-451a-9881-9c2801345de9
 
 通用版使用简体中文界面，无需游戏账号或本地服务器。3D 需要 WebGL 2，设备不支持时自动切换至 2D。想直接试玩，下载第一行的离线 HTML 即可。开发者可[从源码启动](#启动)。
 
-| 平台 | 下载 v1.3.0 | 安装与启动 |
+| 平台 | 下载 v1.3.1 | 安装与启动 |
 | --- | --- | --- |
-| 通用浏览器版 | [单文件 HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-offline.html) | 保存到本地，用支持打开本地 HTML 的现代浏览器打开。字体、立绘和游戏逻辑已内嵌。 |
-| Web 静态站点 | [网站 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-web.zip) | 解压后部署到网站根目录。无需服务器的离线玩法请选择上方单文件 HTML。 |
-| Windows | [安装程序 EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-windows-setup.exe) | 运行安装程序，从开始菜单或桌面的 **OH-Game** 打开。使用默认浏览器离线运行，可从系统应用列表卸载。 |
-| macOS 13 及以上 | [通用 DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-macOS-universal.dmg) | 支持 Apple Silicon 和 Intel。打开磁盘映像，将 **OH-Game.app** 拖到「应用程序」后启动。 |
-| Debian / Ubuntu 桌面 | [通用 DEB](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-linux-all.deb) | 在下载目录运行 `sudo apt install ./OH-Game-1.3.0-linux-all.deb`，从应用菜单启动。通过 `xdg-open` 在默认浏览器离线运行。 |
-| Android 9 及以上 | [签名 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-android.apk) | 在手机或平板上打开 APK，按系统提示安装「云阙战纪」。请使用较新的 Android System WebView。 |
-| 鸿蒙模拟器 | [未签名 HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-HarmonyOS-emulator.hap) | 启动 DevEco 模拟器后，按下方步骤安装。此包仅供模拟器使用。 |
-| 鸿蒙真机 | [DevEco 自签工程 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-HarmonyOS-DevEco.zip) | 工程已预置游戏资源。解压后在 DevEco Studio 中为自己的设备签名并运行，无需 npm。 |
+| 通用浏览器版 | [单文件 HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-offline.html) | 保存到本地，用支持打开本地 HTML 的现代浏览器打开。字体、立绘和游戏逻辑已内嵌。 |
+| Web 静态站点 | [网站 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-web.zip) | 解压后将 `index.html` 和其余文件一起部署到网站根目录或子目录，保留目录结构。离线游玩请选择上方单文件 HTML。 |
+| Windows | [安装程序 EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-windows-setup.exe) | 运行安装程序，从开始菜单或桌面的 **OH-Game** 打开。使用默认浏览器离线运行，可从系统应用列表卸载。 |
+| macOS 13 及以上 | [通用 DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-macOS-universal.dmg) | 支持 Apple Silicon 和 Intel。打开磁盘映像，将 **OH-Game.app** 拖到「应用程序」后启动。 |
+| Debian / Ubuntu 桌面 | [通用 DEB](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-linux-all.deb) | 在下载目录运行 `sudo apt install ./OH-Game-1.3.1-linux-all.deb`，从应用菜单启动。通过 `xdg-open` 在默认浏览器离线运行。 |
+| Android 9 及以上 | [签名 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-android.apk) | 在手机或平板上打开 APK，按系统提示安装「云阙战纪」。请使用较新的 Android System WebView。 |
+| 鸿蒙模拟器 | [未签名 HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-HarmonyOS-emulator.hap) | 启动 DevEco 模拟器后，按下方步骤安装。此包仅供模拟器使用。 |
+| 鸿蒙真机 | [DevEco 自签工程 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-HarmonyOS-DevEco.zip) | 工程已预置游戏资源。解压后在 DevEco Studio 中为自己的设备签名并运行，无需 npm。 |
 
 Windows 安装程序未使用发布者证书签名。macOS 应用采用本地临时签名，未经 Apple 公证。系统可能提示或阻止打开，此时可用单文件 HTML。浏览器版的存档随浏览器配置和文件位置而异，建议固定存放位置。各版本的本地战绩不会自动同步。
 
-可用 [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/SHA256SUMS) 核对下载文件。在下载目录用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名`、macOS 的 `shasum -a 256 文件名` 或 Linux 的 `sha256sum 文件名`，将结果与同名文件的记录比对。
+可用 [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/SHA256SUMS) 核对下载文件。在下载目录用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名`、macOS 的 `shasum -a 256 文件名` 或 Linux 的 `sha256sum 文件名`，将结果与同名文件的记录比对。
 
 ### 鸿蒙社区版
 
 **模拟器**　确认 `hdc list targets` 只列出目标模拟器后，在 HAP 下载目录执行以下命令。连接多个设备时，在两条命令的 `hdc` 后加入 `-t 目标标识`。
 
 ```sh
-hdc install -r OH-Game-1.3.0-HarmonyOS-emulator.hap
+hdc install -r OH-Game-1.3.1-HarmonyOS-emulator.hap
 hdc shell aa start -a EntryAbility -b com.yunque.battle.community
 ```
 
@@ -240,7 +242,7 @@ npm run harmony:pc -- --install
 
 ### 操作
 
-以下触屏操作适用于[在线版](https://winson-ai.github.io/OH-Game/)和当前源码构建的版本。已发布的 1.3.0 安装包和离线版仍支持点地移动。
+**双指操作**　左手推摇杆，右手可同时普攻或瞄准技能。即使左手滑出摇杆边界，另一根手指点到地图也不会改变行进方向。将摇杆推回中心或松手即可停下。[在线试玩](https://winson-ai.github.io/OH-Game/)
 
 | 操作 | 键盘和鼠标 | 触屏 |
 | --- | --- | --- |

@@ -86,6 +86,20 @@ async function touchInput(page:Page) {
 
 test.describe('two-thumb controls',()=>{
   test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844}})
+  test('the bottom edge of the duel minimap does not open the shop',async ({page})=>{
+    await page.setViewportSize({width:360,height:800})
+    await page.locator('.mode').tap()
+    await page.locator('[data-size="1"]').tap()
+    await page.locator('.confirm-mode').tap()
+    await page.locator('.start').tap()
+    const mini=page.locator('.mini')
+    const box=(await mini.boundingBox())!
+    await page.touchscreen.tap(Math.round(box.x+box.width*.75),Math.floor(box.y+box.height-1))
+    await expect(page.locator('.store')).toBeHidden()
+    await page.locator('.shop').tap()
+    await expect(page.locator('.store')).toBeVisible()
+  })
+
   test('touching the battlefield or minimap cannot steer before, during or after a stick gesture',async ({page})=>{
     await page.locator('.start').tap()
     const touch=await touchInput(page)

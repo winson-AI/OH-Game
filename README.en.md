@@ -1,8 +1,10 @@
 # OH-Game · YunQue Battle (云阙战纪)
 
-[简体中文](README.md) · **[▶ Play online](https://winson-ai.github.io/OH-Game/)** · **[Download v1.3.0 (Release)](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.0)** · [Installation](#download-and-install) · [▶ Watch the trailer](#trailer) · [3D map](#3d-battlefield-and-lanes) · [Controls](#controls)
+[简体中文](README.md) · **[▶ Play online](https://winson-ai.github.io/OH-Game/)** · **[Download v1.3.1 (Release)](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.1)** · [Installation](#download-and-install) · [▶ Watch the trailer](#trailer) · [3D map](#3d-battlefield-and-lanes) · [Controls](#controls)
 
-Pick a hero, push a lane and break through to the enemy core. Or draft both teams, choose their tactics and follow the action as the AI plays. Play 1v1, 3v3, 5v5 or 10v10 offline. Version 1.3.0 opens in 3D by default. Pause to zoom in or switch to classic 2D.
+Pick a hero, push a lane and break through to the enemy core. Or draft both teams, choose their tactics and follow the action as the AI plays. Play 1v1, 3v3, 5v5 or 10v10 offline. The game opens in 3D by default. Pause to zoom in or switch to classic 2D.
+
+**Touch controls in v1.3.1** — In all four match sizes, steer with the left stick and release it to stop. Taps on the battlefield or minimap no longer move your hero. Basic attacks only hit targets in range and never start a chase. Keyboard, mouse and spectator controls are unchanged.
 
 ## [Play YunQue Battle in your browser](https://winson-ai.github.io/OH-Game/)
 
@@ -32,27 +34,27 @@ https://github.com/user-attachments/assets/54ed0dd8-565d-451a-9881-9c2801345de9
 
 Save the **offline HTML** and open it in your browser to play immediately. No game account, local server or Node.js installation is required. 3D uses WebGL 2 and falls back to 2D if unavailable. The interface is in Simplified Chinese. This guide pairs controls with their in-game labels. Developers can [build from source](#build-from-source).
 
-| Platform | Download v1.3.0 | How to start |
+| Platform | Download v1.3.1 | How to start |
 | --- | --- | --- |
-| Portable browser edition | [Offline HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-offline.html) | Save the single file and open it with a modern browser that supports local HTML files. |
-| Web server | [Static site ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-web.zip) | Extract the files and serve the directory at your site root. For offline play without a server, choose the HTML above. |
-| Windows | [Setup EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-windows-setup.exe) | Run the installer. Open **OH-Game** from Start or the desktop. The game runs offline in your default browser. Uninstall it from the system's installed apps list. |
-| macOS 13 or later | [Universal DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-macOS-universal.dmg) | Open the disk image, drag **OH-Game.app** into **Applications**, then launch it. Includes Apple Silicon and Intel binaries. |
-| Debian / Ubuntu desktop | [DEB for all architectures](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-linux-all.deb) | In the download directory, run `sudo apt install ./OH-Game-1.3.0-linux-all.deb`. Start **OH-Game** from the applications menu. It uses `xdg-open` to open the offline game in your default browser. |
-| Android 9 or later | [Signed APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-android.apk) | Open the APK on your phone or tablet and follow the system installer. Launch **云阙战纪**. Use an up-to-date Android System WebView. |
-| HarmonyOS emulator | [Unsigned HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-HarmonyOS-emulator.hap) | Install on a DevEco emulator with the commands below. This package is for emulators only. |
-| Physical HarmonyOS device | [DevEco project ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/OH-Game-1.3.0-HarmonyOS-DevEco.zip) | Extract the prebuilt project, sign for your own device in DevEco Studio and run the entry module. |
+| Portable browser edition | [Offline HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-offline.html) | Save the single file and open it with a modern browser that supports local HTML files. |
+| Web server | [Static site ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-web.zip) | Extract `index.html` and the other files to the site root or a subdirectory. Keep the folder structure intact. For offline play, choose the HTML above. |
+| Windows | [Setup EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-windows-setup.exe) | Run the installer. Open **OH-Game** from Start or the desktop. The game runs offline in your default browser. Uninstall it from the system's installed apps list. |
+| macOS 13 or later | [Universal DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-macOS-universal.dmg) | Open the disk image, drag **OH-Game.app** into **Applications**, then launch it. Includes Apple Silicon and Intel binaries. |
+| Debian / Ubuntu desktop | [DEB for all architectures](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-linux-all.deb) | In the download directory, run `sudo apt install ./OH-Game-1.3.1-linux-all.deb`. Start **OH-Game** from the applications menu. It uses `xdg-open` to open the offline game in your default browser. |
+| Android 9 or later | [Signed APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-android.apk) | Open the APK on your phone or tablet and follow the system installer. Launch **云阙战纪**. Use an up-to-date Android System WebView. |
+| HarmonyOS emulator | [Unsigned HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-HarmonyOS-emulator.hap) | Install on a DevEco emulator with the commands below. This package is for emulators only. |
+| Physical HarmonyOS device | [DevEco project ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/OH-Game-1.3.1-HarmonyOS-DevEco.zip) | Extract the prebuilt project, sign for your own device in DevEco Studio and run the entry module. |
 
 The Windows installer has no publisher signature. The macOS app is ad hoc signed and has no Apple notarization. If the OS blocks launch, use the portable HTML. Browser saves can depend on the browser profile and the file location, so keep the HTML in a consistent place. Saves are local to each installation.
 
-To check a download, compare its SHA-256 digest with the matching entry in [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.0/SHA256SUMS). Use `Get-FileHash -Algorithm SHA256 FILE` in PowerShell, `shasum -a 256 FILE` on macOS or `sha256sum FILE` on Linux. Replace `FILE` with the downloaded filename.
+To check a download, compare its SHA-256 digest with the matching entry in [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.1/SHA256SUMS). Use `Get-FileHash -Algorithm SHA256 FILE` in PowerShell, `shasum -a 256 FILE` on macOS or `sha256sum FILE` on Linux. Replace `FILE` with the downloaded filename.
 
 ### HarmonyOS community edition
 
 **Emulator.** Start a phone or PC emulator. When `hdc list targets` shows only the intended emulator, run the following in the download directory. If several devices are connected, put `-t TARGET` after `hdc` in both commands.
 
 ```sh
-hdc install -r OH-Game-1.3.0-HarmonyOS-emulator.hap
+hdc install -r OH-Game-1.3.1-HarmonyOS-emulator.hap
 hdc shell aa start -a EntryAbility -b com.yunque.battle.community
 ```
 
@@ -84,8 +86,6 @@ Team matches have nine towers per side, fog of war, jungle objectives, rune sets
 
 ## Controls
 
-These touch controls apply to the [live game](https://winson-ai.github.io/OH-Game/) and builds from the current source. The 1.3.0 installers and offline edition still support tap-to-move.
-
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
 | Move | WASD, arrows, click the ground, or hold and drag the right mouse button | Use only the left stick to move. Release to stop. |
@@ -99,7 +99,7 @@ These touch controls apply to the [live game](https://winson-ai.github.io/OH-Gam
 | Scoreboard | **Tab** | Tap the score |
 | Pause | **Esc** | Tap the pause button |
 
-**Two-thumb play.** Steer with your left thumb and attack or aim a skill with your right. Tapping the battlefield or minimap never moves your hero, even when the stick is idle. Returning the stick to the center stops movement.
+**Two-thumb play.** Steer with your left thumb and attack or aim a skill with your right. Even if your left thumb slides past the edge of the stick, a tap on the map with your other thumb won't change your direction. Center or release the stick to stop. [Try it in your browser](https://winson-ai.github.io/OH-Game/).
 
 On supported phones, use the rotation button in hero selection or the pause menu. Resizing or rotating clears held directions and skill previews. Losing focus pauses a match. Reloading or closing the window ends an unfinished game.
 
