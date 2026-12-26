@@ -34,6 +34,8 @@ https://github.com/user-attachments/assets/54ed0dd8-565d-451a-9881-9c2801345de9
 
 Save the **offline HTML** and open it in your browser to play immediately. No game account, local server or Node.js installation is required. 3D uses WebGL 2 and falls back to 2D if unavailable. The interface is in Simplified Chinese. This guide pairs controls with their in-game labels. Developers can [build from source](#build-from-source).
 
+The downloads below are the **original v1.3.2 release**. The `main` branch fixes unwanted movement after releasing the joystick, clears stale target warnings, adds a fallback for missing Chinese fonts and reduces 3D load during sustained 10v10 stalls. [Play online](https://winson-ai.github.io/OH-Game/) or see the [installation tests](desktop/README.md#test-an-installed-release).
+
 | Platform | Download v1.3.2 | How to start |
 | --- | --- | --- |
 | Portable browser edition | [Offline HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-offline.html) | Save the single file and open it with a modern browser that supports local HTML files. It includes the game, fonts, artwork and all ten 3D hero models. |

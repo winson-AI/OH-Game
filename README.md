@@ -34,6 +34,8 @@ https://github.com/user-attachments/assets/54ed0dd8-565d-451a-9881-9c2801345de9
 
 通用版使用简体中文界面，无需游戏账号或本地服务器。3D 需要 WebGL 2，设备不支持时自动切换至 2D。想直接试玩，下载第一行的离线 HTML 即可。开发者可[从源码启动](#启动)。
 
+下表为 **v1.3.2 原始发行包**。`main` 已修复松杆后被突进英雄挤动和切换攻击目标时旧提示残留的问题。系统缺少中文字体时会使用内置字体，10V10 持续掉帧时会进一步降低 3D 渲染负载。[在线试玩](https://winson-ai.github.io/OH-Game/) · [安装试玩记录](desktop/README.md#安装后试玩)
+
 | 平台 | 下载 v1.3.2 | 安装与启动 |
 | --- | --- | --- |
 | 通用浏览器版 | [单文件 HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-offline.html) | 保存到本地，用支持打开本地 HTML 的现代浏览器打开。文件内含字体、立绘、十位英雄的 3D 模型和游戏逻辑。 |
