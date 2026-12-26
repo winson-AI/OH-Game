@@ -24,7 +24,7 @@ main{position:relative;flex:1;min-height:0;isolation:isolate}
 canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 canvas:active{cursor:grabbing}
 #stage{position:absolute;inset:0 0 36px;display:grid;place-items:center;overflow:hidden}
-#stage::before,#stage::after{content:"";position:absolute;width:min(62vh,52vw);aspect-ratio:1;border-radius:50%;pointer-events:none}
+#stage::before,#stage::after{content:"";position:absolute;z-index:-1;width:min(62vh,52vw);aspect-ratio:1;border-radius:50%;pointer-events:none}
 #stage::before{background:radial-gradient(circle,#b6dfde4a 0%,#7fbdc539 45%,#b9ccc309 70%);border:1px solid #a2e0da30;box-shadow:0 0 0 1.2vh #75e0df09,0 0 120px #1aa0bc22}
 #stage::after{width:min(67vh,56vw);border:1px solid #ead19444;background:repeating-conic-gradient(#fed38e8c 0deg .25deg,transparent .3deg 5deg);mask:radial-gradient(circle,transparent 69%,#000 69.1%)}
 #identity{position:absolute;pointer-events:none;left:6vw;top:44%;transform:translateY(-50%);width:21vw}
