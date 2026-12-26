@@ -10,6 +10,7 @@ import { drawCombat } from './combat.ts'
 import { drawGrove } from './grove.ts'
 import { Batch } from './batch.ts'
 import { drawActor } from './actors.ts'
+import { HeroModels } from './heroModels.ts'
 import { drawLandscape, drawStructure } from './structures.ts'
 
 // The board and the picking code share the same orthographic projection.
@@ -32,7 +33,7 @@ export function aimCamera(camera:OrthographicCamera,center:Point,w:number,h:numb
 
 type Sprite=Point & {u:Unit}
 type FieldFrame={
-  mode:Mode, t:number, light:boolean, close:boolean, center:Point, w:number, h:number
+  mode:Mode, size:number, t:number, light:boolean, close:boolean, center:Point, w:number, h:number
   units:Sprite[], obscured:Unit[], shots:Shot[], effects:Effect[]
   focus?:Unit, hover?:Unit, watching:boolean
 }
@@ -58,6 +59,7 @@ export class ThreeField {
   private renderer:WebGLRenderer
   private camera=new OrthographicCamera(-1,1,1,-1,1,6200)
   private batch=new Batch()
+  private heroModels=new HeroModels()
   private shadow=planarShadow()
   private lost:()=>void
   private surface?:Surface
@@ -86,7 +88,7 @@ export class ThreeField {
   }
 
   paint(canvas:HTMLCanvasElement,frame:FieldFrame) {
-    const {mode,t,light,close,center,w,h,units,obscured,shots,effects,focus,hover,watching}=frame
+    const {mode,size,t,light,close,center,w,h,units,obscured,shots,effects,focus,hover,watching}=frame
     const {renderer,camera,batch}=this
     const {width,height}=canvas
     const factor=Math.min(1,Math.sqrt((light?920000:close?3100000:2100000)/(width*height)))
@@ -94,6 +96,7 @@ export class ThreeField {
     if(renderer.domElement.width!==rw||renderer.domElement.height!==rh) renderer.setSize(rw,rh,false)
     aimCamera(camera,center,w,h,mode)
     batch.begin()
+    this.heroModels.beginFrame()
     const visible=(x:number,z:number,margin:number)=>{
       const p=board[mode].project(x,z)
       return Math.abs(p.x-center.x)<w/2+margin && Math.abs(p.y-center.y)<h/2+margin
@@ -105,7 +108,9 @@ export class ThreeField {
       if(u.kind==='tower'||u.kind==='core') {
         const behind=units.some(b=>b.u.kind==='hero'&&Math.abs(b.x-x)<78&&b.y<y&&b.y>y-165)
         drawStructure(batch,u,t,light,behind)
-      } else if(u.hp>0) drawActor(batch,u,t,light)
+      } else if(u.hp>0&&!(u.kind==='hero'&&!light&&size<=5&&this.heroModels.tryPose(u,t))) {
+        drawActor(batch,u,t,light)
+      }
     }
     drawCombat(batch,shots,effects,t,light)
     batch.upload()
@@ -118,6 +123,7 @@ export class ThreeField {
       batch.scene.overrideMaterial=null
     }
     renderer.render(batch.scene,camera)
+    this.heroModels.render(renderer,camera)
   }
 
   dispose() {
@@ -125,6 +131,7 @@ export class ThreeField {
     canvas.removeEventListener('webglcontextlost',this.lost)
     canvas.remove()
     this.surface?.dispose()
+    this.heroModels.dispose()
     this.batch.dispose()
     this.shadow.dispose()
     this.renderer.dispose()

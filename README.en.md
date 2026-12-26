@@ -193,6 +193,8 @@ Three.js and WebGL 2 render terrain, water, trees, heroes, troops, jungle monste
 
 The current source and online game use Three.js r188. All ten heroes now have distinct hair, clothing, and weapon silhouettes, with smoother geometry and physically based materials. The 10v10 mode retains simplified models and instanced rendering. [View the updated close-up hero](docs/playtest/3d-hero-upgrade.png).
 
+See the [full-body modeling references and GLB integration guide for all ten original heroes](docs/models/README.md): [Zhaoye](docs/models/concepts/zhaoye-front.png), [Jinyu](docs/models/concepts/jinyu-front.png), [Ningshuang](docs/models/concepts/ningshuang-front.png), [Panyue](docs/models/concepts/panyue-front.png), [Youlan](docs/models/concepts/youlan-front.png), [Muge](docs/models/concepts/muge-front.png), [Leishuo](docs/models/concepts/leishuo-front.png), [Xianyue](docs/models/concepts/xianyue-front.png), [Yanjun](docs/models/concepts/yanjun-front.png), and [Landeng](docs/models/concepts/landeng-front.png). These are 2D modeling references. The repository does not yet contain production GLB models, so the game still displays its existing stylized 3D characters.
+
 The v1.3.1 installers in the download section predate this visual upgrade. Play online to try the updated version.
 
 ## Build from source

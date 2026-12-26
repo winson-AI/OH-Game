@@ -1,6 +1,7 @@
 // One file for local browsers, the Windows installer and the Linux package.
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 
@@ -35,7 +36,14 @@ const {output} = await build({
 })
 const chunks = output.filter(f => f.type === 'chunk')
 assert.equal(chunks.length,1)
-const js = chunks[0].code
+let js = chunks[0].code
+// Vite emits imported GLBs as separate assets. Embed them in the single-file
+// edition so detailed heroes remain available without a local HTTP server.
+for (const asset of output.filter(f => f.type === 'asset' && f.fileName.endsWith('.glb'))) {
+  const path = '/' + asset.fileName
+  assert.ok(js.includes(path), 'Missing model URL in the portable bundle: ' + asset.fileName)
+  js = js.replaceAll(path, 'data:model/gltf-binary;base64,' + Buffer.from(asset.source).toString('base64'))
+}
 const styles = output.filter(f => f.fileName.endsWith('.css'))
 assert.equal(styles.length,1)
 let css = styles[0].source
@@ -55,7 +63,7 @@ const html = output.find(f => f.fileName === 'index.html').source
   </body>`)
 assert.ok(html.includes('data:font/woff2') && html.includes('image/webp'))
 assert.doesNotMatch(html,/(?:src="|url\()["']?\/(?:art|assets|crest)/)
-const file = 'release/github/OH-Game-'+version+'-offline.html'
-mkdirSync('release/github',{recursive:true})
+const file = process.env.OH_GAME_PORTABLE_OUTPUT || 'release/github/OH-Game-'+version+'-offline.html'
+mkdirSync(dirname(file),{recursive:true})
 writeFileSync(file,html)
 console.log(file)

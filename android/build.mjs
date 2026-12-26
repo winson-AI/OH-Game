@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto'
 import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync,
   readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 
@@ -76,9 +76,9 @@ try {
     '--v4-signing-enabled', 'false', '--out', file('signed.apk'), file('aligned.apk'))
   run(tool('apksigner'), 'verify', '--verbose', '--print-certs', file('signed.apk'))
   run(tool('zipalign'), '-c', '4', file('signed.apk'))
-  const output = join(root, 'release/github')
-  mkdirSync(output, {recursive:true})
-  const apk = join(output, 'OH-Game-' + version + '-android.apk')
+  const output = process.env.OH_GAME_ANDROID_OUTPUT || join(root, 'release/github', 'OH-Game-' + version + '-android.apk')
+  mkdirSync(dirname(output), {recursive:true})
+  const apk = output
   copyFileSync(file('signed.apk'), apk)
   console.log('Verified APK written to', apk)
 } finally {

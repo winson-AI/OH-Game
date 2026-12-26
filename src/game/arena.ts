@@ -610,7 +610,7 @@ export class Arena {
     if(this.field) {
       try {
         this.field.paint(this.canvas,{
-          mode:game.mode,t:game.time,light:this.light,close:this.closeUp,center:camera,w,h,
+          mode:game.mode,size:game.size,t:game.time,light:this.light,close:this.closeUp,center:camera,w,h,
           units,obscured,shots,effects,focus,hover:target,watching:game.spectator,
         })
       } catch {

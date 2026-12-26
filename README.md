@@ -84,6 +84,8 @@ Web、Android 和鸿蒙版共用一张「云海三境」地图。3V3、5V5、10V
 
 当前源码与在线试玩已升级到 Three.js r188。十位英雄增加独立的发型、服饰与武器轮廓，战场采用更平滑的模型和基于物理的材质；10V10 仍使用简化模型与实例化绘制。[查看新版近景英雄画面](docs/playtest/3d-hero-upgrade.png)。
 
+已准备[十位原创英雄的全身建模参考与 GLB 接入规格](docs/models/README.md)：[照夜](docs/models/concepts/zhaoye-front.png)、[烬羽](docs/models/concepts/jinyu-front.png)、[凝霜](docs/models/concepts/ningshuang-front.png)、[磐岳](docs/models/concepts/panyue-front.png)、[幽兰](docs/models/concepts/youlan-front.png)、[沐歌](docs/models/concepts/muge-front.png)、[雷朔](docs/models/concepts/leishuo-front.png)、[弦月](docs/models/concepts/xianyue-front.png)、[焰钧](docs/models/concepts/yanjun-front.png)、[澜灯](docs/models/concepts/landeng-front.png)。这些是 2D 建模参考图；仓库目前没有正式 GLB，游戏仍显示现有的风格化 3D 人物。
+
 下载区的 v1.3.1 安装包早于本次画面升级；在线试玩可直接体验新版。
 
 ## 启动

@@ -22,6 +22,7 @@ await build({ root, mode: 'harmony', build: { outDir, emptyOutDir: true } })
 const types = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain',
+  '.glb': 'model/gltf-binary',
 }
 const paths = (await readdir(outDir, { recursive: true, withFileTypes: true }))
   .filter(entry => entry.isFile())

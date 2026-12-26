@@ -76,6 +76,7 @@ public final class MainActivity extends Activity {
                     case "svg": mime = "image/svg+xml"; break;
                     case "webp": mime = "image/webp"; break;
                     case "woff2": mime = "font/woff2"; break;
+                    case "glb": mime = "model/gltf-binary"; break;
                     default: return missing();
                 }
                 try {
