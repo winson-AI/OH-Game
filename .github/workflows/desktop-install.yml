@@ -1,0 +1,81 @@
+name: Test installed desktop game
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [verify/desktop-install]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: npm ci --replace-registry-host=always --no-audit --no-fund
+      - name: Download and verify the published installer
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
+          $base = "https://github.com/winson-AI/OH-Game/releases/download/v$version"
+          $suffix = if ($IsWindows) { 'windows-setup.exe' } else { 'linux-all.deb' }
+          $name = "OH-Game-$version-$suffix"
+          $html = "OH-Game-$version-offline.html"
+          $hashes = @{}
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest "$base/SHA256SUMS" -OutFile SHA256SUMS
+          foreach ($line in Get-Content SHA256SUMS) {
+            if ($line -match '^([a-f0-9]{64})  (\S+)$') { $hashes[$Matches[2]] = $Matches[1] }
+          }
+          Invoke-WebRequest "$base/$name" -OutFile $name
+          $digest = (Get-FileHash $name -Algorithm SHA256).Hash
+          if ($digest -ne $hashes[$name] -or !$hashes[$html]) { throw 'Release checksum mismatch' }
+          Write-Host "$digest  $name"
+          "VERSION=$version" >> $env:GITHUB_ENV
+          "INSTALLER=$name" >> $env:GITHUB_ENV
+          "HTML_HASH=$($hashes[$html])" >> $env:GITHUB_ENV
+      - name: Install EXE and resolve both shortcuts
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $process = Start-Process ".\$env:INSTALLER" -ArgumentList '/S' -PassThru -Wait
+          if ($process.ExitCode -ne 0) { throw "Installer failed ($($process.ExitCode))" }
+          $app = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\OH-Game'
+          if ($app.DisplayVersion -ne $env:VERSION) { throw 'Incorrect installed version' }
+          $shell = New-Object -ComObject WScript.Shell
+          foreach ($folder in @('Desktop', 'Programs')) {
+            $link = Join-Path ([Environment]::GetFolderPath($folder)) 'OH-Game.lnk'
+            $target = $shell.CreateShortcut((Resolve-Path $link).Path).TargetPath
+            if ($target -ne "$env:LOCALAPPDATA\Programs\OH-Game\OH-Game.html") { throw 'Bad shortcut' }
+            Write-Host "$link -> $target"
+          }
+          "GAME_FILE=$target" >> $env:GITHUB_ENV
+      - name: Install DEB and resolve the desktop launcher
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y --no-install-recommends "./$INSTALLER"
+          dpkg-query -W oh-game
+          test "$(dpkg-query -W -f='${Status} ${Version}' oh-game)" = "install ok installed $VERSION"
+          launcher=/usr/share/applications/oh-game.desktop
+          grep -Fx 'Exec=xdg-open /usr/share/oh-game/index.html' "$launcher"
+          echo "GAME_FILE=$(sed -n 's/^Exec=xdg-open //p' "$launcher")" >> "$GITHUB_ENV"
+      - name: Play the installed file in offline Chrome
+        run: node scripts/desktop-play.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: playtest-${{ runner.os }}
+          path: test-results/desktop
+          retention-days: 14
