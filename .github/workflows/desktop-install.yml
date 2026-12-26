@@ -72,10 +72,22 @@ jobs:
           grep -Fx 'Exec=xdg-open /usr/share/oh-game/index.html' "$launcher"
           echo "GAME_FILE=$(sed -n 's/^Exec=xdg-open //p' "$launcher")" >> "$GITHUB_ENV"
       - name: Play the installed file in offline Chrome
+        id: installed
         run: node scripts/desktop-play.mjs
+      - name: Compare the checkout on the same runner
+        if: ${{ !cancelled() && steps.installed.outcome != 'skipped' }}
+        run: |
+          npm run build:portable
+          node scripts/desktop-play.mjs --checkout
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: playtest-${{ runner.os }}
           path: test-results/desktop
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: checkout-${{ runner.os }}
+          path: test-results/checkout
           retention-days: 14

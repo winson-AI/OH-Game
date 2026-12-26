@@ -332,6 +332,7 @@ export type ViewMode='2d'|'3d'|'close'
 export class Arena {
   inTeamFight = false
   light = false
+  lowResolution = false
   private readonly canvas: HTMLCanvasElement
   private readonly ctx: Ctx
   private lens=board.duel
@@ -610,7 +611,8 @@ export class Arena {
     if(this.field) {
       try {
         this.field.paint(this.canvas,{
-          mode:game.mode,size:game.size,t:game.time,light:this.light,close:this.closeUp,center:camera,w,h,
+          mode:game.mode,size:game.size,t:game.time,light:this.light,lowResolution:this.lowResolution,
+          close:this.closeUp,center:camera,w,h,
           units,obscured,shots,effects,focus,hover:target,watching:game.spectator,
         })
       } catch {

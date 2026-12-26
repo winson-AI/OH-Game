@@ -261,7 +261,10 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
   function render(now:number) {
     if(stopped) return
     const draw=pacing?.draw(now)??true
-    if(pacing) arena.light=pacing.light
+    if(pacing) {
+      arena.light=pacing.light
+      arena.lowResolution=pacing.lowResolution
+    }
     const dt=Math.max(0, Math.min(.1,(now-lastTime)/1000))
     lastTime=now
     view.frame(dt,draw)

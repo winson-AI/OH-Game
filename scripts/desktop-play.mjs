@@ -8,10 +8,12 @@ import { chromium, expect } from '@playwright/test'
 import { measureFight } from './desktop-fight.mjs'
 import { checkSiege } from './desktop-siege.mjs'
 
-const output = 'test-results/desktop'
-const file = process.env.GAME_FILE
+const checkout = process.argv.includes('--checkout')
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
+const output = checkout ? 'test-results/checkout' : 'test-results/desktop'
+const file = checkout ? `release/github/OH-Game-${version}-offline.html` : process.env.GAME_FILE
 const digest = createHash('sha256').update(readFileSync(file)).digest('hex')
-assert.equal(digest, process.env.HTML_HASH, 'Installed HTML differs from the published offline game')
+if (!checkout) assert.equal(digest, process.env.HTML_HASH, 'Installed HTML differs from the published offline game')
 mkdirSync(output, { recursive: true })
 
 // Measure the center of the player's green marker in minimap canvas pixels.
@@ -68,15 +70,21 @@ async function mouseAndKeys(page, size) {
   await page.mouse.click(850, 345)
   await moved(page, keyboard)
   const click = await position(page)
-  await page.mouse.move(540, 380)
+  // Cancel the previous left-click route. Only a working right drag can
+  // interrupt recall and move the hero in this next check.
+  await page.keyboard.press('f')
+  await expect(page.locator('.channel')).toBeVisible()
+  const beforeDrag = await position(page)
+  await page.mouse.move(730, 380)
   await page.mouse.down({ button: 'right' })
-  await page.mouse.move(440, 360, { steps: 4 })
+  await page.mouse.move(860, 305, { steps: 4 })
   await page.mouse.up({ button: 'right' })
-  await moved(page, click)
+  await expect(page.locator('.channel')).toBeHidden()
+  await moved(page, beforeDrag)
   const drag = await position(page)
   await page.keyboard.press('q')
   await expect(page.locator('.spell b').first()).not.toBeEmpty()
-  return { start, keyboard, click, drag }
+  return { start, keyboard, click, beforeDrag, drag }
 }
 
 async function joystick(page, size) {
@@ -132,7 +140,7 @@ const browser = await chromium.launch({
   channel: 'chrome',
   args: ['--enable-unsafe-swiftshader'],
 })
-const report = { os: process.platform, browser: browser.version(), digest, results: {} }
+const report = { version, checkout, os: process.platform, browser: browser.version(), digest, results: {} }
 const failed = []
 async function check(name, touch, run) {
   const page = await browser.newPage({

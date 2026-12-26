@@ -70,6 +70,42 @@ test('economy and adaptive samples have independent denominators at the same spe
   assert.match(stats.panel(),/省电 1× 团战/)
 })
 
+test('only sustained stalls after reducing detail lower 3D resolution, then recover in stages',()=>{
+  const pacing=new RenderPacing()
+  let now=0
+  const draw=(frames:number,ms:number)=>{
+    for(let i=0;i<frames;i++) assert.equal(pacing.draw(now+=ms),true)
+  }
+  pacing.draw(now)
+  draw(25,80)
+  assert.equal(pacing.light,true)
+  assert.equal(pacing.lowResolution,false)
+  draw(50,40)
+  draw(1,2000)
+  assert.equal(pacing.lowResolution,false)
+  draw(25,80)
+  assert.equal(pacing.lowResolution,true)
+  pacing.reset()
+  pacing.draw(now+=60000)
+  draw(625,16)
+  assert.equal(pacing.lowResolution,false)
+  assert.equal(pacing.light,true)
+  draw(625,16)
+  assert.equal(pacing.light,false)
+})
+
+test('eco measures submitted frames and mode changes clear the 3D reduction',()=>{
+  const pacing=new RenderPacing()
+  pacing.reset(true)
+  for(let i=0;i<=300;i++) pacing.draw(i*1000/60)
+  assert.equal(pacing.lowResolution,false)
+  for(let i=1;i<=50;i++) pacing.draw(5000+i*80)
+  assert.equal(pacing.lowResolution,true)
+  pacing.reset(false)
+  assert.equal(pacing.lowResolution,false)
+  assert.equal(pacing.light,false)
+})
+
 test('light rendering reduces battlefield pixels only in 10v10',()=>{
   assert.equal(sceneScale(900,400,3,10,true),1.15)
   assert.equal(sceneScale(900,400,3,5,true),2)

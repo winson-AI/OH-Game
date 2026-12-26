@@ -33,7 +33,7 @@ export function aimCamera(camera:OrthographicCamera,center:Point,w:number,h:numb
 
 type Sprite=Point & {u:Unit}
 type FieldFrame={
-  mode:Mode, size:number, t:number, light:boolean, close:boolean, center:Point, w:number, h:number
+  mode:Mode, size:number, t:number, light:boolean, lowResolution:boolean, close:boolean, center:Point, w:number, h:number
   units:Sprite[], obscured:Unit[], shots:Shot[], effects:Effect[]
   focus?:Unit, hover?:Unit, watching:boolean
 }
@@ -91,7 +91,10 @@ export class ThreeField {
     const {mode,size,t,light,close,center,w,h,units,obscured,shots,effects,focus,hover,watching}=frame
     const {renderer,camera,batch}=this
     const {width,height}=canvas
-    const factor=Math.min(1,Math.sqrt((light?920000:close?3100000:2100000)/(width*height)))
+    // Only the WebGL backing store changes. Keep HUD, labels and picking at
+    // their original scale even on software renderers in large fights.
+    const budget=frame.lowResolution?460000:light?920000:close?3100000:2100000
+    const factor=Math.min(1,Math.sqrt(budget/(width*height)))
     const rw=Math.max(1,Math.round(width*factor)),rh=Math.max(1,Math.round(height*factor))
     if(renderer.domElement.width!==rw||renderer.domElement.height!==rh) renderer.setSize(rw,rh,false)
     aimCamera(camera,center,w,h,mode)

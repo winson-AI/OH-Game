@@ -43,11 +43,12 @@ export async function measureFight(page, outputDir) {
     }
     const all = read('全局'), fight = read('团战')
     const clock = await page.locator('.broadcast time').textContent()
-    console.log('10v10 1x hard/group', { clock, all, fight })
+    const resolution = await page.locator('canvas.arena-3d').evaluate(c => [c.width, c.height])
+    console.log('10v10 1x hard/group', { clock, resolution, all, fight })
     await stats.screenshot({ path: join(outputDir, 'fight-stats.png') })
     if (fight && fight.frames >= 30 && fight.frames >= 5 * fight.fps) {
       assert(all && all.frames >= fight.frames && fight.fps > 0)
-      return { clock, all, fight }
+      return { clock, resolution, all, fight }
     }
     if (!await page.locator('.continue').isVisible()) break
     await click('.continue')
