@@ -7,6 +7,8 @@ const gilt = '#ffedaa'
 const ink = '#14142a'
 const skin = '#ffcb9b'
 const sides = [-1,1]
+const ivory = '#edf4e9'
+const bronze = '#ac7650'
 
 // Local +X is forward, +Y is up. All pieces use the same pose, including
 // accessories, so turning and attacking never detach a weapon from its grip.
@@ -30,75 +32,155 @@ export function drawActor(b:Batch,u:Unit,time:number,light:boolean) {
 function hero(b:Batch,id:number,t:number,step:number,stride:number,hit:number,light:boolean) {
   const p=palette[id]
   const heavy=id===3||id===8
-  const x=hit*6+Math.abs(step)*2
-  const y=1.6*Math.sin(t*3)+3*Math.abs(step)-hit*4
-  const flutter=Math.sin(t*4)*3+step*6
-  const shoulder=heavy?22:18
+  const armored=heavy||id===6
+  const x=hit*5+Math.abs(step)
+  const y=1.3*Math.sin(t*3)+2.5*Math.abs(step)-hit*3
+  const flutter=Math.sin(t*4)*3+step*5
+  const shoulder=heavy?26:id===6?23:18
   for(const s of sides) {
-    const foot=s*(13*step-4)
+    const foot=s*(11*step-4)
     const lift=9*Math.max(s*stride,0)
-    b.beam('taper',p.dark,foot,7+lift,s*10,x,33+y,s*7,13)
-    b.part('box',ink,foot+2,6+lift,s*10,18,11,13,0,-s*.1)
+    b.beam('taper',p.dark,x-5,32+y,s*8,foot,9+lift,s*10,12)
+    b.part('box',ink,foot+3,5+lift,s*10,20,10,12,0,-s*.13)
+    if(!light) b.part('box',gold,foot+7,10+lift,s*10,8,3,12)
 
-    // Split silk coat and embroidered trailing edges.
-    const tail=-42-7*Math.abs(step)
-    const hem=24+y+s*flutter
-    b.beam('taper',p.mid,tail,hem,s*15,x-8,60+y,s*7,11,23)
-    if(!light) b.beam('taper',p.main,tail-4,hem+3,s*19,x-11,61+y,s*12,6,8)
+    // Each split coat panel has its own free hem. Armored heroes get shorter
+    // tabards so their legs remain legible from the high camera.
+    const tail=armored?-25:-43-6*Math.abs(step)
+    const hem=(armored?25:17)+y+s*flutter
+    b.beam('ribbon',id===5?ivory:id===9?p.main:p.mid,x-10,54+y,s*7,tail,hem,s*(armored?14:18),armored?25:32,11)
+    if(!light) b.beam('ribbon',id===9?ivory:p.main,x-13,52+y,s*13,tail-3,hem+2,s*(armored?16:21),7,4)
   }
-  b.part('taper',p.dark,x-2,27+y,0,34,22,heavy?48:39,0,0,-.15)
-  b.part('ball',p.mid,x,49+y,0,heavy?37:29,39,shoulder*2)
-  b.part('cylinder',gold,x,37+y,0,31,6,shoulder*2)
-  if(!light) b.part('gem',p.lit,x+16,37+y,0,6,12,12)
+  // Narrow waist and raised chest replace the original equal-sized head and
+  // torso spheres. The shoulder line carries the character silhouette.
+  b.part('taper',p.dark,x-2,36+y,0,29,25,heavy?37:31,0,0,-.12)
+  b.part('ball',p.mid,x,53+y,0,heavy?34:28,34,shoulder*2)
+  b.part('cylinder',gold,x,39+y,0,29,5,shoulder*2)
+  b.part('gem',p.lit,x+13,54+y,0,7,13,9,0,0,-.38)
+  b.beam('cylinder',skin,x+1,67+y,0,x+3,75+y,0,11)
+  if(!light) {
+    for(const s of sides) b.beam('taper',gilt,x+7,63+y,s*12,x+11,46+y,s*9,3)
+  }
+
+  costume(b,id,x,y,t,flutter,light)
   for(const s of sides) {
     const armed=s===1||id===4
-    const handX=x+(armed?20+13*hit:3)-s*step*6
-    const handY=y+(armed?44+8*hit:35)
-    const handZ=s*(shoulder+6)
-    b.beam('cylinder',p.dark,x,55+y,s*shoulder,handX,handY,handZ,heavy?17:12)
-    b.part('taper',heavy?gold:p.main,x,57+y,s*shoulder,heavy?27:19,16,heavy?24:16,s*.28)
-    if(!light) b.beam('taper',gilt,x+6,63+y,s*16,x+15,45+y,0,4)
+    const handX=x+(armed?24+9*hit:4)-s*step*5
+    const handY=y+(armed?42+9*hit:36)
+    const handZ=s*(shoulder+8)
+    b.beam('taper',armored?p.dark:p.mid,x,60+y,s*shoulder,handX,handY,handZ,armored?13:11)
+    // Sleeves and armor plates project out of the torso in profile.
+    b.part('taper',armored?gold:id===5||id===9?ivory:p.main,x-1,59+y,s*(shoulder+1),armored?24:19,14,armored?24:19,s*.26)
+    if(!light) b.part('cylinder',gold,handX-2,handY+7,handZ,13,3,12)
     if(armed) weapon(b,id,t,handX,handY,handZ,hit,s,light)
-    b.part('ball',heavy?p.mid:skin,handX,handY,handZ,12,13,12)
+    b.part('ball',heavy?p.mid:skin,handX,handY,handZ,10,11,10)
   }
-  head(b,id,x+2,y+77,flutter,light)
+  head(b,id,x+2,y+81,flutter)
 }
 
-function head(b:Batch,id:number,x:number,y:number,wave:number,light:boolean) {
+function costume(b:Batch,id:number,x:number,y:number,t:number,wave:number,light:boolean) {
   const p=palette[id]
-  // Brow, tilted face and hairline are readable from the high battle camera.
-  b.part('ball',skin,x+5,y,0,34,35,38)
-  b.part('ball',p.hair,x-4,y+6,0,40,38,46)
-  b.beam('cone',p.hair,x+4,y+20,-4,x+20,y+7,-1,13)
+  const flutter=Math.sin(t*4)*4+wave
+  switch(id) {
+    case 0:
+      // Layered navy mantle and a pale diagonal lapel.
+      for(const s of sides) b.beam('ribbon',p.dark,x-6,63+y,s*12,x-49,27+y+flutter,s*25,31,10)
+      b.beam('ribbon',ivory,x+9,65+y,-9,x-5,40+y,8,10,4)
+      break
+    case 1:
+      // The archer's two flame feathers flare from the upper back.
+      for(const s of sides) {
+        b.beam('ribbon',p.main,x-11,63+y,s*10,x-61,32+y+flutter,s*35,25,8)
+        if(!light) b.beam('gem',gilt,x-16,62+y,s*17,x-44,39+y+flutter,s*29,5)
+      }
+      break
+    case 2:
+      // Frost pauldrons form a faceted star behind the casting hand.
+      for(const s of sides) {
+        b.beam('gem',p.lit,x-3,62+y,s*19,x-30,69+y+flutter,s*34,16,9)
+        if(!light) b.beam('cone',ivory,x-17,66+y,s*27,x-27,84+y,s*29,7)
+      }
+      break
+    case 3:
+      b.part('taper',bronze,x-13,64+y,0,34,17,64,0,0,.22)
+      for(const s of sides) b.beam('cone',gold,x-2,67+y,s*19,x-31,57+y,s*37,23,15)
+      break
+    case 4:
+      // An assassin is recognized by crossed back ribbons and twin blades.
+      for(const s of sides) b.beam('ribbon',p.main,x-11,69+y,s*10,x-57,31+y+flutter,s*33,13,5)
+      break
+    case 5:
+      for(const s of sides) {
+        b.beam('ribbon',ivory,x-7,61+y,s*19,x-42,34+y+flutter,s*45,32,10)
+        if(!light) b.part('gem',p.lit,x-25,46+y+flutter,s*34,10,4,14)
+      }
+      break
+    case 6:
+      for(const s of sides) {
+        b.beam('ribbon',p.dark,x-12,62+y,s*13,x-53,31+y+flutter,s*20,25,10)
+        b.beam('gem',p.lit,x-4,63+y,s*20,x-23,79+y,s*34,9)
+      }
+      break
+    case 7:
+      // Pink sleeves, pale trailing hair and a crescent collar.
+      for(const s of sides) b.beam('ribbon',p.main,x-6,62+y,s*17,x-55,20+y+flutter,s*39,27,10)
+      b.part('ring',gilt,x-5,67+y,0,38,3,38,.52,0,-.16)
+      break
+    case 8:
+      for(const s of sides) {
+        b.beam('ribbon',p.dark,x-9,64+y,s*13,x-48,23+y+flutter,s*34,35,12)
+        b.beam('gem',gold,x-6,63+y,s*22,x-30,61+y,s*39,17,10)
+      }
+      break
+    case 9:
+      for(const s of sides) {
+        b.beam('ribbon',p.dark,x-7,63+y,s*16,x-49,27+y+flutter,s*39,32,11)
+        if(!light) b.beam('ribbon',ivory,x-10,61+y,s*18,x-41,31+y+flutter,s*35,12,5)
+      }
+      b.part('ring',p.lit,x-19,55+y,0,39,3,39,Math.PI/2)
+      break
+  }
+}
+
+function head(b:Batch,id:number,x:number,y:number,wave:number) {
+  const p=palette[id]
+  const stern=id===3||id===8
+  const tone=stern?bronze:id===7||id===9?'#fbe1cd':skin
+  const hair=id===9?'#7fc9c9':p.hair
+  // The hair cap sits behind the smaller face. Its forward edge leaves the
+  // eyes unobstructed, even when viewed across the isometric battlefield.
+  b.part('ball',hair,x-5,y+3,0,29,25,30)
+  b.part('ball',tone,x+6,y-3,0,stern?27:25,stern?30:28,stern?26:24)
+  b.beam('ball',hair,x-2,y+15,0,x+13,y+4,0,11,8)
+  b.part('ball',tone,x+16,y-7,0,2.6,3.4,3.2)
   for(const s of sides) {
-    b.part('ball',ink,x+18.4,y+4,s*8,5.8,9,6,0,0,.24)
-    if(!light) b.part('ball','#ffffff',x+20.2,y+6,s*9,2.4,2.6,2.4)
-    b.beam('cone',p.hair,x+3,y+15,s*11,x+14,y-3,s*16,16)
+    // Flush eye and brow read as expression rather than raised black beads.
+    b.part('box',ink,x+15.2,y+2,s*8,1.2,2.4,3.5,0,0,.12)
+    b.part('box',p.dark,x+14.5,y+7,s*8,1.4,1.6,5,0,0,-.08)
+    b.beam('ball',hair,x-1,y+11,s*11,x+8,y-7,s*14,9,7)
   }
-  if(id===0||id===1||id===5) {
-    // High tail with a golden knot, flame feathers or jade leaves.
-    b.part('ball',gold,x-17,y+15,0,15,15,16)
-    b.beam('taper',p.hair,x-20,y+15,0,x-42,y+14,wave,16)
-    b.beam('cone',p.hair,x-39,y+15,wave,x-58,y-14+wave,wave,17)
-    for(const s of sides) {
-      b.beam('gem',id===1?gilt:p.main,x-6,y+12,s*16,x-25,y+26,s*22,9)
-    }
-  } else if(id===3||id===8||id===6) {
-    // Gilded horned helm, flame crest or lightning fin.
-    b.part('cylinder',id===8?p.mid:gold,x-3,y+13,0,39,6,43)
-    for(const s of sides) {
-      b.beam('cone',id===3?gold:id===8?p.main:p.lit,x,y+13,s*14,x-21,y+29,s*25,13)
-    }
-    if(id===3) b.beam('cone',p.hair,x+12,y-9,0,x+15,y-28,0,21)
+  if(stern) {
+    b.beam('taper',p.hair,x+8,y-14,-7,x+17,y-22,0,12)
+    b.beam('taper',p.hair,x+8,y-14,7,x+17,y-22,0,12)
+    b.part('cylinder',gold,x-3,y+12,0,31,4,33)
+  } else if(id===9) {
+    // The lantern keeper wears an aqua bob and low circlet, unlike the
+    // swordsman's high silver knot and long navy mantle.
+    b.part('box',gold,x+7,y+9,0,4,2.5,25,0,0,-.08)
+    b.part('gem',p.lit,x+10,y+12,0,7,8,8)
+    for(const s of sides) b.beam('ribbon',hair,x-9,y+7,s*9,x-28,y-17+wave,s*20,16,8)
+  } else if(id===0||id===1||id===5||id===7) {
+    const long=id===0||id===7
+    b.part('ball',gold,x-13,y+12,0,11,11,12)
+    b.beam('ball',hair,x-15,y+12,0,x-31,y+13,wave,13,10)
+    b.beam('ribbon',hair,x-29,y+13,wave,x-(long?62:45),y-(long?28:18)+wave,wave,21,9)
+    if(long) for(const s of sides) b.beam('ribbon',hair,x-7,y+5,s*10,x-42,y-23+wave,s*22,13,7)
   } else {
-    b.beam('taper',p.accent,x-14,y+6,0,x-39,y-33+wave,wave,20,32)
-    for(const s of sides) {
-      if(id===7) b.part('ring',gilt,x-5,y+8,s*20,22,4,22,Math.PI/2)
-      else b.beam('gem',p.main,x,y+5,s*17,x-19,y+22,s*29,14)
-    }
-    if(id===4) b.part('ball',p.dark,x+10,y-8,0,26,18,36)
+    for(const s of sides) b.beam('gem',p.main,x-7,y+13,s*10,x-28,y+22,s*24,9)
+    if(id===4) b.beam('taper',p.hair,x-12,y+9,0,x-51,y-10+wave,0,18)
   }
-  b.part('gem',p.lit,x+10,y+18,0,10,14,10,0,0,-.58)
+  if(id===2||id===6||id===7)
+    b.part('gem',p.lit,x+13,y+13,0,8,13,8,0,0,-.52)
 }
 
 // Elevation falls as the swing lands. The grip, cross-guard and blade share

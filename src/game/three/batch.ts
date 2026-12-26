@@ -1,20 +1,33 @@
 import {
-  BoxGeometry, Color, ConeGeometry, CylinderGeometry, DynamicDrawUsage, Euler, IcosahedronGeometry,
-  InstancedMesh, Matrix4, MeshLambertMaterial, OctahedronGeometry, Quaternion, Scene, TorusGeometry, Vector3,
+  BoxGeometry, Color, ConeGeometry, CylinderGeometry, DynamicDrawUsage, Euler,
+  InstancedMesh, Matrix4, MeshStandardMaterial, OctahedronGeometry, Quaternion, Scene, SphereGeometry, TorusGeometry, Vector3,
   type BufferGeometry,
 } from 'three'
 
-export type Shape = 'box'|'ball'|'gem'|'cone'|'cylinder'|'taper'|'ring'
+export type Shape = 'box'|'ball'|'gem'|'cone'|'cylinder'|'taper'|'ring'|'ribbon'
 
 function geometry(shape:Shape):BufferGeometry {
   switch(shape) {
     case 'box': return new BoxGeometry()
-    case 'ball': return new IcosahedronGeometry(.5,1)
+    case 'ball': return new SphereGeometry(.5,12,8)
     case 'gem': return new OctahedronGeometry(.5)
-    case 'cone': return new ConeGeometry(.5,1,8)
-    case 'cylinder': return new CylinderGeometry(.5,.5,1,8)
-    case 'taper': return new CylinderGeometry(.31,.5,1,8)
+    case 'cone': return new ConeGeometry(.5,1,12)
+    case 'cylinder': return new CylinderGeometry(.5,.5,1,12)
+    case 'taper': return new CylinderGeometry(.31,.5,1,12)
     case 'ring': return new TorusGeometry(.46,.04,5,24).rotateX(-Math.PI/2).scale(1,12.5,1)
+    case 'ribbon': {
+      // A closed, thin cloth strip. Beam start is the wide root (local -Y),
+      // and its rounded, narrower end curves away from the straight chord.
+      const strip=new CylinderGeometry(.26,.48,1,10,8)
+      const points=strip.getAttribute('position')
+      for(let i=0;i<points.count;i++) {
+        const t=points.getY(i)+.5
+        points.setX(i,points.getX(i)+.2*Math.sin(Math.PI*t)+.07*t)
+      }
+      strip.scale(1,1,.17)
+      strip.computeVertexNormals()
+      return strip
+    }
   }
 }
 
@@ -25,7 +38,7 @@ const up = new Vector3(0,1,0)
 export class Batch {
   readonly scene = new Scene()
   private meshes = new Map<Shape,InstancedMesh>()
-  private material = new MeshLambertMaterial({flatShading:true})
+  private materials = new Map<Shape,MeshStandardMaterial>()
   private colors = new Map<string,Color>()
   private root = new Matrix4()
   private local = new Matrix4()
@@ -73,7 +86,18 @@ export class Batch {
 
   private grow(shape:Shape,previous?:InstancedMesh) {
     const capacity=previous ? previous.count*2 : 128
-    const mesh=new InstancedMesh(previous?.geometry??geometry(shape),this.material,capacity)
+    let material=this.materials.get(shape)
+    if(!material) {
+      const trim=shape==='ring'||shape==='cylinder'
+      const crystal=shape==='gem'
+      material=new MeshStandardMaterial({
+        flatShading:crystal||shape==='cone'||shape==='taper',
+        roughness:trim ? .32 : crystal ? .28 : .74,
+        metalness:trim ? .48 : crystal ? .2 : .06,
+      })
+      this.materials.set(shape,material)
+    }
+    const mesh=new InstancedMesh(previous?.geometry??geometry(shape),material,capacity)
     mesh.frustumCulled=false // visibility is already evaluated per unit, before batching
     mesh.count=previous?.count??0
     mesh.setColorAt(0,new Color())
@@ -109,6 +133,7 @@ export class Batch {
     }
     this.meshes.clear()
     this.scene.clear()
-    this.material.dispose()
+    for(const material of this.materials.values()) material.dispose()
+    this.materials.clear()
   }
 }

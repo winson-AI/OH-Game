@@ -447,7 +447,7 @@ export class Arena {
     this.lastTime=game.time
     const team=game.mode==='team'
     this.zoom=Math.max(w/1530,h/1010,Math.min(w/1220,h/730),.58)*(game.spectator ? .79 : team ? .88 : 1)
-    if(this.closeUp) this.zoom*=1.55
+    if(this.closeUp) this.zoom*=1.8
     let target:Point
     if(game.spectator) {
       const point=team?boardPoint(view):view
@@ -610,7 +610,7 @@ export class Arena {
     if(this.field) {
       try {
         this.field.paint(this.canvas,{
-          mode:game.mode,t:game.time,light:this.light,center:camera,w,h,
+          mode:game.mode,t:game.time,light:this.light,close:this.closeUp,center:camera,w,h,
           units,obscured,shots,effects,focus,hover:target,watching:game.spectator,
         })
       } catch {

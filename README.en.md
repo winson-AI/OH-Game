@@ -187,9 +187,13 @@ Web, Android and HarmonyOS share the same arena. In 3v3, 5v5 and 10v10, blue sta
 
 Use the stick on a touchscreen or click the minimap with a mouse to move. Choose 集合 to rally allies. In spectator mode, drag on the minimap to pan. [See a 10v10 river fight on a HarmonyOS phone](docs/playtest/1.3.0/river-fight.jpeg).
 
-Start any match as a player or spectator. Pause using the top-right button or Esc to switch between **3D 标准** (standard), **3D 近景** (1.55× close-up) and **2D 经典** (classic). The match continues from the same point. The game saves your selection locally.
+Start any match as a player or spectator. Pause using the top-right button or Esc to switch between **3D 标准** (standard), **3D 近景** (1.8× close-up) and **2D 经典** (classic). The match continues from the same point. The game saves your selection locally.
 
 Three.js and WebGL 2 render terrain, water, trees, heroes, troops, jungle monsters, towers, cores and projectiles. A separate overlay displays health bars, fog of war and targeting cues. If WebGL 2 is unavailable or the graphics context is lost, the match falls back to 2D. You can retry from the pause menu.
+
+The current source and online game use Three.js r188. All ten heroes now have distinct hair, clothing, and weapon silhouettes, with smoother geometry and physically based materials. The 10v10 mode retains simplified models and instanced rendering. [View the updated close-up hero](docs/playtest/3d-hero-upgrade.png).
+
+The v1.3.1 installers in the download section predate this visual upgrade. Play online to try the updated version.
 
 ## Build from source
 

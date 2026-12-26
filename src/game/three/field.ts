@@ -1,5 +1,6 @@
 import {
-  DirectionalLight, HemisphereLight, EqualStencilFunc, IncrementStencilOp, OrthographicCamera, ShaderMaterial, WebGLRenderer,
+  ACESFilmicToneMapping, DirectionalLight, HemisphereLight, EqualStencilFunc,
+  IncrementStencilOp, OrthographicCamera, ShaderMaterial, SRGBColorSpace, WebGLRenderer,
 } from 'three'
 import { board } from '../art.ts'
 import type { Mode } from '../map.ts'
@@ -31,7 +32,7 @@ export function aimCamera(camera:OrthographicCamera,center:Point,w:number,h:numb
 
 type Sprite=Point & {u:Unit}
 type FieldFrame={
-  mode:Mode, t:number, light:boolean, center:Point, w:number, h:number
+  mode:Mode, t:number, light:boolean, close:boolean, center:Point, w:number, h:number
   units:Sprite[], obscured:Unit[], shots:Shot[], effects:Effect[]
   focus?:Unit, hover?:Unit, watching:boolean
 }
@@ -69,6 +70,9 @@ export class ThreeField {
     if(!gl||gl.isContextLost()) throw new Error('WebGL 2 unavailable')
     this.renderer=new WebGLRenderer({canvas:layer,context:gl,alpha:false,stencil:true})
     this.renderer.setClearColor(0x12445a)
+    this.renderer.outputColorSpace=SRGBColorSpace
+    this.renderer.toneMapping=ACESFilmicToneMapping
+    this.renderer.toneMappingExposure=1.18
     this.renderer.autoClear=false
     this.renderer.debug.onShaderError=()=>{throw new Error('3D shader compilation failed')}
     const sun=new DirectionalLight(0xffedcd,2.18)
@@ -82,10 +86,10 @@ export class ThreeField {
   }
 
   paint(canvas:HTMLCanvasElement,frame:FieldFrame) {
-    const {mode,t,light,center,w,h,units,obscured,shots,effects,focus,hover,watching}=frame
+    const {mode,t,light,close,center,w,h,units,obscured,shots,effects,focus,hover,watching}=frame
     const {renderer,camera,batch}=this
     const {width,height}=canvas
-    const factor=Math.min(1,Math.sqrt((light?920000:2100000)/(width*height)))
+    const factor=Math.min(1,Math.sqrt((light?920000:close?3100000:2100000)/(width*height)))
     const rw=Math.max(1,Math.round(width*factor)),rh=Math.max(1,Math.round(height*factor))
     if(renderer.domElement.width!==rw||renderer.domElement.height!==rh) renderer.setSize(rw,rh,false)
     aimCamera(camera,center,w,h,mode)
