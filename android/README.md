@@ -4,13 +4,13 @@
 
 ## Install on Android
 
-Download the `-android.apk` file from [GitHub Releases](https://github.com/winson-AI/OH-Game/releases/latest) on an Android 9 or newer device with an up-to-date Android System WebView. Open the file in Downloads, follow the Android installer prompts, then launch **云阙战纪**. If your device restricts APK installation, follow your device administrator’s policy.
+Download the [v1.3.2 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-android.apk) on an Android 9 or newer device with an up-to-date Android System WebView. Open the file in Downloads, follow the Android installer prompts, then launch **云阙战纪**. If your device restricts APK installation, follow your device administrator’s policy.
 
-The APK includes the game, artwork and font. It requests no Android permissions and needs no account or network connection. The game interface is in Chinese. On phones, use the rotation icon beside the sound control or the pause menu to change orientation. Android Back pauses a match, closes a menu or sends the lobby to the background. Finished matches and saved lineups stay in local app storage.
+The APK (version code `1000010`) includes the game, artwork, font and all ten 3D hero models. It requests no Android permissions and needs no account or network connection. The game interface is in Chinese. On phones, use the rotation icon beside the sound control or the pause menu to change orientation. Android Back pauses a match, closes a menu or sends the lobby to the background. Finished matches and saved lineups stay in local app storage.
 
 To update, install a newer APK from the same publisher over the existing app. A build signed with a different key cannot update the installed app. Uninstalling deletes local data.
 
-In 1.3.1, steer with the left stick and release it to stop. Tapping the battlefield or minimap never moves your hero. Tap **普攻** to attack within range without chasing. To rally teammates, release the stick, tap **集合**, then tap a location.
+Nudge the larger left stick to move and release it to stop. Tapping the battlefield or minimap never moves your hero. Tap **攻击** for enemy heroes, minions or monsters, or **点塔** for an exposed tower or core. Both buttons work while steering and only hit targets in range. To rally teammates, release the stick, tap **集合**, then tap a location.
 
 Android shares the 3D battlefield with the browser and HarmonyOS versions. Use Pause to select standard, close-up or classic 2D. The game switches to 2D when WebGL 2 is unavailable.
 
@@ -28,7 +28,7 @@ Use `--init-key` **only once for your own distribution**. It creates a new signi
 The [build script](build.mjs) compiles the web client into a temporary directory, reuses the native Back and rotation events, packages the game in a WebView host, signs the APK, then checks its signature and alignment. The universal APK is written to `release/github/`. To test with Android SDK Platform Tools, replace `SERIAL` with a target from `adb devices` and use the filename of your build.
 
 ```sh
-adb -s SERIAL install -r release/github/OH-Game-1.3.1-android.apk
+adb -s SERIAL install -r release/github/OH-Game-1.3.2-android.apk
 adb -s SERIAL shell am start -n com.yunque.battle/.MainActivity
 ```
 
@@ -36,11 +36,11 @@ For an offline smoke test, start a 5v5 match in airplane mode, steer and cast a 
 
 ## 安装安卓版
 
-在装有近期 Android System WebView 的 Android 9 或更高版本设备上，打开 [GitHub Releases](https://github.com/winson-AI/OH-Game/releases/latest)，下载以 `-android.apk` 结尾的文件。点开下载文件，按系统提示安装后启动「云阙战纪」。受管理的设备请遵循管理员的安装策略。
+在装有近期 Android System WebView 的 Android 9 或更高版本设备上，下载 [v1.3.2 签名 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-android.apk)。点开下载文件，按系统提示安装后启动「云阙战纪」。受管理的设备请遵循管理员的安装策略。
 
-安装包内含游戏、立绘和字体，不申请 Android 权限，可离线免登录游玩。手机可点击音量旁的旋转按钮或使用暂停菜单切换方向。系统返回键可暂停对局、关闭菜单或将选人页切到后台。战绩和阵容保存在本机。升级时请使用同一签名的新版 APK 覆盖安装，卸载会删除本机数据。
+安装包（版本代码 `1000010`）内含游戏、立绘、字体及十位英雄的 3D 模型，不申请 Android 权限，可离线免登录游玩。手机可点击音量旁的旋转按钮或使用暂停菜单切换方向。系统返回键可暂停对局、关闭菜单或将选人页切到后台。战绩和阵容保存在本机。升级时请使用同一签名的新版 APK 覆盖安装，卸载会删除本机数据。
 
-1.3.1 版触屏走位只用左侧摇杆，松手即停。点战场或小地图不会移动英雄，点「普攻」只攻击射程内的目标，不自动追击。召集队友时，先松开摇杆，再点「集合」并选择地点。
+轻推加大的左侧摇杆即可移动，松手即停。点战场或小地图不会移动英雄。走位时可同时点「攻击」打敌方英雄、小兵或野怪，或点「点塔」打敌塔或已解锁的水晶。两个按钮都只打射程内的目标，不会自动追击。召集队友时，先松开摇杆，再点「集合」并选择地点。
 
 安卓版与 Web、鸿蒙共用 3D 战场。可从暂停菜单切换标准、近景和经典 2D 视角。设备无法运行 WebGL 2 时自动切回 2D。
 

@@ -7,7 +7,8 @@ final class GameAssets: NSObject, WKURLSchemeHandler {
     static let home = URL(string: "ohgame://local/index.html")!
     private let types = [
         "html": "text/html", "js": "text/javascript", "css": "text/css",
-        "webp": "image/webp", "svg": "image/svg+xml", "woff2": "font/woff2"
+        "webp": "image/webp", "svg": "image/svg+xml", "woff2": "font/woff2",
+        "glb": "model/gltf-binary"
     ]
 
     func webView(_ view: WKWebView, start task: WKURLSchemeTask) {
@@ -20,8 +21,16 @@ final class GameAssets: NSObject, WKURLSchemeHandler {
             task.didFailWithError(URLError(.fileDoesNotExist))
             return
         }
-        task.didReceive(URLResponse(url: url, mimeType: type, expectedContentLength: data.count,
-                                    textEncodingName: type.hasPrefix("text/") ? "utf-8" : nil))
+        // WebKit otherwise reports status 0 for this local scheme and fetch()
+        // treats even a successfully loaded hero model as a failed response.
+        let contentType = type.hasPrefix("text/") ? type + "; charset=utf-8" : type
+        guard let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
+                                             headerFields: ["Content-Type": contentType,
+                                                            "Content-Length": String(data.count)]) else {
+            task.didFailWithError(URLError(.badServerResponse))
+            return
+        }
+        task.didReceive(response)
         task.didReceive(data)
         task.didFinish()
     }

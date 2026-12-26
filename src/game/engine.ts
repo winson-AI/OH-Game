@@ -1172,6 +1172,8 @@ export class Game implements Battle {
   private spread() {
     // Resolve overlap after all units move. Heroes can pass through troops.
     const active = this.units.filter(alive)
+    // Preserve normal collision handling during a move or an automatic chase.
+    const player = !this.player.moving && !this.goal && (!this.player.focus || this.heldAttack) ? this.human : undefined
     for (let i = 0; i < active.length; i++) {
       const a = active[i]
       for (let j = i + 1; j < active.length; j++) {
@@ -1181,6 +1183,13 @@ export class Game implements Battle {
         const d = distance(a, b)
         if (d >= min) continue
         const dir = d > 0 ? angle(a, b) : ((b.id % 2 ? 1 : -1) * Math.PI) / 2
+        // Let teammates cross the player's path. When they stop, separate
+        // them without moving the player, even in a crowded spawn area.
+        if (a.kind === 'hero' && b.kind === 'hero' && a.team === b.team && (a === player || b === player)) {
+          const ally = a === player ? b : a
+          if (!ally.moving) this.displace(ally, dir, ally === b ? min - d : d - min)
+          continue
+        }
         const split = building(a) || (a.kind === 'hero' && creep(b)) ? 0 : 0.5
         if (split) this.displace(a, dir, -(min - d) * split)
         this.displace(b, dir, (min - d) * (1 - split))

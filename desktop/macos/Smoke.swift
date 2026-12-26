@@ -43,6 +43,18 @@ struct Smoke {
             if (!writing && localStorage.getItem('yunq.sound') !== 'off') throw Error('Persistent settings')
             if (writing && localStorage.getItem('yunq.sound') !== 'off') $('.sound').click()
             if (localStorage.getItem('yunq.sound') !== 'off') throw Error('Sound toggle')
+            // Custom scheme requests are absent from WebKit's resource timing entries.
+            // Clone the game's responses before the model loader consumes their bodies.
+            const models = [], fetchAsset = window.fetch
+            window.fetch = (...args) => {
+                const request = fetchAsset(...args)
+                if (String(args[0]).endsWith('.glb')) models.push(request.then(r => r.clone(), () => null))
+                return request
+            }
+            document.addEventListener('smoke-models', event => {
+                window.fetch = fetchAsset
+                event.detail.push(...models)
+            }, {once:true})
             // The 3D arena renders underneath a transparent controls canvas.
             // Observe a nonempty GPU draw in the test window before starting.
             const proto = WebGL2RenderingContext.prototype
@@ -79,11 +91,27 @@ struct Smoke {
             const field = $('canvas.arena-3d')
             if ($('.scene').dataset.engine !== '3d' || field?.dataset.drawn !== 'true') throw Error('3D rendering')
             if (innerWidth !== 980 || field.clientWidth !== 980 || field.clientHeight !== 630) throw Error('Arena size')
+            const models = []
+            document.dispatchEvent(new CustomEvent('smoke-models', {detail:models}))
+            if (!models.length) throw Error('No hero model requests')
+            for (const model of await Promise.all(models)) {
+                if (model?.status !== 200 || model.headers.get('Content-Type') !== 'model/gltf-binary')
+                    throw Error('Hero model response: ' + model?.url + ' ' + model?.status)
+                const header = new Uint8Array(await model.arrayBuffer(), 0, 4)
+                if (String.fromCharCode(...header) !== 'glTF') throw Error('Invalid GLB: ' + model.url)
+            }
+            if (writing) {
+                for (const [key, hint] of [['J','敌人或野怪'], ['K','敌塔或水晶']]) {
+                    if (!$('.combat button[aria-keyshortcuts="' + key + '"]')) throw Error('Missing button ' + key)
+                    window.dispatchEvent(new KeyboardEvent('keydown', {code:'Key' + key}))
+                    if (!$('#status').textContent.includes(hint)) throw Error('Attack target ' + key)
+                }
+            }
             window.dispatchEvent(new KeyboardEvent('keydown', {code:'Escape'}))
             if (!$('dialog[open] .continue')) throw Error('Pause')
             $('.continue').click()
             if ($('dialog[open]')) throw Error('Resume')
-            return document.title
+            return document.title + ' · ' + models.length + ' hero models'
         """, arguments: ["writing": writing], in: nil, contentWorld: .page)
         print("WKWebView smoke test passed", result ?? "")
     }

@@ -38,13 +38,13 @@ test('small mouse-only windows keep combat shortcuts accessible without a touch 
     await expect(page.locator('.scene')).toHaveJSProperty('width',width)
     await expect(page.locator('.scene')).toHaveJSProperty('height',height)
     await expect(page.locator('.joystick')).toBeHidden()
-    await expect(page.locator('.combat kbd:visible')).toHaveCount(6)
+    await expect(page.locator('.combat kbd:visible')).toHaveText(['Q','E','R','J','K','F','T'])
     const hitTargets=await page.locator('.combat button').evaluateAll(buttons=>buttons.map(button=>{
       const r=button.getBoundingClientRect()
       return r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight &&
         button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
     }))
-    expect(hitTargets).toEqual(Array(6).fill(true))
+    expect(hitTargets).toEqual(Array(7).fill(true))
   }
   await page.keyboard.press('q')
   await expect(page.locator('.spell b').first()).not.toBeEmpty()

@@ -38,6 +38,21 @@ test('the stick takes over a route or chase at its center without cancelling rec
   assert.equal(g.player.recallTime, 0)
 })
 
+test('allied heroes can pass a player who released the stick without pushing them down the lane', () => {
+  for (const size of [3, 10] as const) {
+    const g = new Game(9, 2, 'team', 'mid', { size })
+    g.tick(4)
+    const player = g.player
+    const ally = g.units.find(u => u.kind === 'hero' && u.team === 0 && u !== player)!
+    Object.assign(player, { x: 885, y: 1600 })
+    Object.assign(ally, { x: 825, y: 1600, role: 'mid', lane: 1, plan: undefined, decisionAt: 0 })
+    g.direction({ x: 0, y: 0 }, 'joystick')
+    g.tick(1)
+    assert.deepEqual([player.x, player.y], [885, 1600])
+    assert.ok(ally.x > player.x + player.radius + ally.radius)
+  }
+})
+
 test('a touch attack hits at the edge of range but never follows a retreating target', () => {
   const g = duel(0)
   const a = g.player
