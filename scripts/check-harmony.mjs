@@ -13,6 +13,12 @@ for(const [,name,mime] of source.matchAll(/gameFiles\.set\('([^']+)', '([^']+)'\
   assets.set('/'+name,{body,contentType:mime})
 }
 assert.equal([...assets.keys()].filter(url=>url.endsWith('.webp')).length,10)
+const models = [...assets].filter(([path])=>path.endsWith('.glb'))
+assert.equal(models.length,10)
+for (const [path,file] of models) {
+  assert.equal(file.contentType,'model/gltf-binary',path)
+  assert.equal(file.body.toString('ascii',0,4),'glTF',path)
+}
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH})
 try {
   const page=await browser.newPage({viewport:{width:1366,height:820}})

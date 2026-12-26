@@ -1,6 +1,6 @@
 # OH-Game · YunQue Battle (云阙战纪)
 
-[简体中文](README.md) · **[▶ Play online](https://winson-ai.github.io/OH-Game/)** · **[Download v1.3.1 (Release)](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.1)** · [Installation](#download-and-install) · [▶ Watch the trailer](#trailer) · [3D map](#3d-battlefield-and-lanes) · [Controls](#controls)
+[简体中文](README.md) · **[▶ Play online](https://winson-ai.github.io/OH-Game/)** · [3D heroes](https://winson-ai.github.io/OH-Game/gallery.html) · **[Download v1.3.1 (Release)](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.1)** · [Installation](#download-and-install) · [▶ Watch the trailer](#trailer) · [3D map](#3d-battlefield-and-lanes) · [Controls](#controls)
 
 Pick a hero, push a lane and break through to the enemy core. Or draft both teams, choose their tactics and follow the action as the AI plays. Play 1v1, 3v3, 5v5 or 10v10 offline. The game opens in 3D by default. Pause to zoom in or switch to classic 2D.
 
@@ -191,9 +191,11 @@ Start any match as a player or spectator. Pause using the top-right button or Es
 
 Three.js and WebGL 2 render terrain, water, trees, heroes, troops, jungle monsters, towers, cores and projectiles. A separate overlay displays health bars, fog of war and targeting cues. If WebGL 2 is unavailable or the graphics context is lost, the match falls back to 2D. You can retry from the pause menu.
 
-The current source and online game use Three.js r188. All ten heroes now have distinct hair, clothing, and weapon silhouettes, with smoother geometry and physically based materials. The 10v10 mode retains simplified models and instanced rendering. [View the updated close-up hero](docs/playtest/3d-hero-upgrade.png).
+All ten heroes have original rigged 3D models with individual hairstyles, costumes and weapons. [Open the gallery](https://winson-ai.github.io/OH-Game/gallery.html) to rotate and zoom, or switch between idle, walk and attack. [Browse the models and reference art](docs/models/README.md).
 
-See the [full-body modeling references and GLB integration guide for all ten original heroes](docs/models/README.md): [Zhaoye](docs/models/concepts/zhaoye-front.png), [Jinyu](docs/models/concepts/jinyu-front.png), [Ningshuang](docs/models/concepts/ningshuang-front.png), [Panyue](docs/models/concepts/panyue-front.png), [Youlan](docs/models/concepts/youlan-front.png), [Muge](docs/models/concepts/muge-front.png), [Leishuo](docs/models/concepts/leishuo-front.png), [Xianyue](docs/models/concepts/xianyue-front.png), [Yanjun](docs/models/concepts/yanjun-front.png), and [Landeng](docs/models/concepts/landeng-front.png). These are 2D modeling references. The repository does not yet contain production GLB models, so the game still displays its existing stylized 3D characters.
+[![All ten playable 3D heroes](docs/models/lineup.png)](https://winson-ai.github.io/OH-Game/gallery.html?sheet)
+
+Three.js r188 loads models as heroes enter view. In 10v10 power saving mode or under sustained load, the camera’s subject keeps its detailed model while the other heroes use simplified instanced figures. Run `npm run build:heroes` to regenerate the GLBs locally.
 
 The v1.3.1 installers in the download section predate this visual upgrade. Play online to try the updated version.
 

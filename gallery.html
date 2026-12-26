@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云阙战纪 · 英雄图鉴</title>
+<link rel="icon" href="/crest.svg">
+<style>
+@font-face{font-family:Brush;src:url('@fontsource/ma-shan-zheng/files/ma-shan-zheng-chinese-simplified-400-normal.woff2') format('woff2');font-display:swap}
+:root{color-scheme:dark;--gold:#f4d49b;--line:#e0be784a;--pale:#ffefcc;--ink:#071824;--brush:Brush,KaiTi,serif}
+*{box-sizing:border-box}
+body{margin:0;display:flex;flex-direction:column;height:100dvh;background:radial-gradient(ellipse at 50% 49%,#295366 0%,#11323e 44%,#071c2a 69%,#030e18);color:#c0d7d9;font:clamp(13px,1.15vw,18px)/1.6 "PingFang SC","Microsoft YaHei",sans-serif;user-select:none}
+button,a{color:inherit;font:inherit;cursor:pointer;border:none;background:none;text-decoration:none;padding:0;touch-action:manipulation}
+button:hover,a:hover{color:var(--pale);filter:brightness(1.18)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pale);outline-offset:3px}
+header{display:flex;align-items:center;gap:.75em;margin:0 4vw;height:clamp(48px,8vh,92px);border-bottom:1px solid var(--line)}
+header img{height:52%}
+header b{font:clamp(22px,3.65vh,43px) var(--brush);letter-spacing:.1em;color:var(--gold)}
+header span{letter-spacing:.28em;color:var(--pale);border-left:1px solid var(--line);padding-left:1.05em;line-height:1}
+header a{margin-left:auto;display:flex;align-items:center;gap:.5em;color:var(--gold)}
+header a.home{margin-left:0}
+header svg{width:1em;fill:currentColor}
+main{position:relative;flex:1;min-height:0;isolation:isolate}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+#stage{position:absolute;inset:0 0 36px;display:grid;place-items:center;overflow:hidden}
+#stage::before,#stage::after{content:"";position:absolute;width:min(62vh,52vw);aspect-ratio:1;border-radius:50%;pointer-events:none}
+#stage::before{background:radial-gradient(circle,#b6dfde4a 0%,#7fbdc539 45%,#b9ccc309 70%);border:1px solid #a2e0da30;box-shadow:0 0 0 1.2vh #75e0df09,0 0 120px #1aa0bc22}
+#stage::after{width:min(67vh,56vw);border:1px solid #ead19444;background:repeating-conic-gradient(#fed38e8c 0deg .25deg,transparent .3deg 5deg);mask:radial-gradient(circle,transparent 69%,#000 69.1%)}
+#identity{position:absolute;pointer-events:none;left:6vw;top:44%;transform:translateY(-50%);width:21vw}
+#identity p,h1{margin:0}
+#title{color:var(--gold);letter-spacing:.18em}
+h1{font:clamp(46px,min(7.2vw,12vh),138px)/1.3 var(--brush);color:var(--pale);letter-spacing:.06em;text-shadow:0 .05em .1em #03131f}
+#role{display:inline-block;padding:.4em 0;letter-spacing:.09em;border-block:1px solid var(--line);color:#91dcd9}
+#intro{padding-top:1.25em;line-height:1.95;text-wrap:pretty}
+#controls{display:grid;gap:.6em;position:absolute;right:7vw;top:46%;transform:translateY(-50%)}
+#controls button{display:grid;place-items:center;min-width:6em;padding:.53em 1em;border:1px solid #e1bf7a55;letter-spacing:.14em;background:#0615215c}
+#controls button[aria-pressed=true]{color:#332514;background:linear-gradient(110deg,#c8a160,#ffebba 54%,#d9af69);border-color:var(--pale)}
+#controls #reset{border:none;color:var(--gold);letter-spacing:.06em;font-size:.92em;background:none}
+#hint{position:absolute;bottom:.65em;margin:0;width:100%;text-align:center;color:#94b9c2;font-size:.84em;letter-spacing:.12em;pointer-events:none}
+nav{display:flex;justify-content:center;gap:min(1vw,1.5vh);padding:clamp(10px,2vh,22px) 3vw;border-top:1px solid var(--line);background:linear-gradient(#02131e5c,#010914bb)}
+nav button{position:relative;width:min(8vw,11vh);aspect-ratio:.84;border:1px solid #90b0b476;color:#f4f5eb}
+nav button[aria-pressed=true]{border-color:var(--pale);box-shadow:0 0 0 2px #dfa857,0 0 24px #efac4552;color:var(--gold)}
+nav button:not([aria-pressed=true]) .portrait{filter:saturate(.7) brightness(.8)}
+.portrait{position:absolute;inset:0;background-size:485% auto}
+nav b{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#021119f2);padding-top:25%;font-size:clamp(12px,min(1.25vw,2vh),20px);letter-spacing:.08em;text-shadow:0 1px 3px #000}
+small{font:italic 14px Georgia,serif;color:var(--gold)}
+nav small{position:absolute;top:0;left:0;padding:1px 4px;background:#051421c9;font-size:clamp(10px,.8vw,14px)}
+@media(max-aspect-ratio:1/1){
+  header{height:54px;gap:.5em}
+  header span{padding-left:.7em;letter-spacing:.1em}
+  #identity{top:.65em;transform:none;width:90%;left:5vw;display:flex;align-items:center;gap:1em}
+  h1{font-size:clamp(26px,4.7vh,48px);order:-1}
+  #intro,#hint{display:none}
+  #role{font-size:.9em;letter-spacing:normal;border:none}
+  #title{letter-spacing:.03em}
+  #stage{inset:8vh 0 56px}
+  #stage::before{width:84vw}
+  #stage::after{width:89vw}
+  #controls{display:flex;top:auto;transform:none;inset:auto 0 10px;justify-content:center}
+  #controls button{min-width:0;padding:.5em 1em}
+  nav{display:grid;grid-template-columns:repeat(5,auto);gap:8px;padding:12px 0}
+  nav button{width:min(16vw,8.2vh);aspect-ratio:1}
+}
+@media(max-height:510px) and (orientation:landscape){
+  header{height:36px}
+  #intro,#hint{display:none}
+  #stage{bottom:0}
+  #controls{gap:3px;right:4vw}
+  #controls button{padding:.28em .5em}
+  nav{padding:7px 0;gap:10px}
+  nav button{aspect-ratio:1;width:min(8vw,14vh)}
+  nav small{display:none}
+}
+.sheet header{justify-content:center;border:0;position:relative;margin:0 3vw}
+.sheet header::before,.sheet header::after{content:"";height:1px;background:linear-gradient(90deg,transparent,#d1af6ca6);flex:1}
+.sheet header::after{transform:rotate(180deg)}
+.sheet header a:not(.home),.sheet nav{display:none}
+.sheet main{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);padding:0 2vw 1.7vh;gap:.75vh .45vw}
+.sheet canvas{pointer-events:none}
+.sheet main a{display:flex;flex-direction:column;text-align:center;position:relative;min-height:0;background:radial-gradient(ellipse at 50% 58%,#8fcacd2a,transparent 74%)}
+.sheet main a:hover{background-color:#a4f6fd0a}
+.sheet .model{flex:1;display:grid;place-items:center}
+.sheet .caption{display:flex;align-items:center;justify-content:center;gap:.7em;color:var(--pale);padding:.4vh 0 1.3vh}
+.sheet strong{font:clamp(19px,3.2vh,46px) var(--brush);letter-spacing:.08em}
+.sheet em{color:#b4d4d8;font:normal clamp(11px,1.53vh,22px) sans-serif;letter-spacing:.1em;border-left:1px solid var(--line);padding-left:.72em}
+.sheet small{font-size:clamp(12px,1.52vh,21px)}
+@media(max-aspect-ratio:1/1){
+  .sheet main{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,1fr)}
+  .sheet .caption{padding:0;gap:5px}
+  .sheet strong{font-size:17px}
+  .sheet em{font-size:10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <img src="/crest.svg" alt=""><a class="home" href="./" aria-label="进入游戏"><b>云阙战纪</b></a><span>英雄图鉴</span>
+  <a href="?sheet"><svg viewBox="0 0 16 16"><path d="M0 0h7v7H0zm9 0h7v7H9zM0 9h7v7H0zm9 0h7v7H9z"/></svg>全员一览</a>
+</header>
+<main>
+  <div id="stage"></div>
+  <section id="identity" aria-live="polite">
+    <p id="title"></p><h1></h1><p id="role"></p><p id="intro"></p>
+  </section>
+  <div id="controls" role="group" aria-label="角色动作">
+    <button data-clip="idle" aria-pressed="true">待机</button>
+    <button data-clip="walk" aria-pressed="false">行走</button>
+    <button data-clip="attack" aria-pressed="false">攻击</button>
+    <button id="reset">重置视角</button>
+  </div>
+  <p id="hint">拖动旋转 · 滚轮或双指缩放</p>
+</main>
+<nav aria-label="选择英雄"></nav>
+<script type="module">
+import * as THREE from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {heroes} from '/src/game/heroes.ts'
+import {portrait} from '/src/common.ts'
+
+const $ = selector => document.querySelector(selector)
+const query = new URLSearchParams(location.search)
+const sheet = query.has('sheet')
+const number = id => String(id+1).padStart(2,'0')
+const root = $('main')
+if (sheet) {
+  document.body.classList.add('sheet')
+  root.innerHTML = heroes.map(({name,title},id) => `
+    <a href="?id=${id}">
+      <span class="model"></span>
+      <span class="caption"><small>${number(id)}</small><strong>${name}</strong><em>${title}</em></span>
+    </a>`).join('')
+} else {
+  $('nav').innerHTML = heroes.map(({name},id) => `
+    <button aria-label="${name}" data-id="${id}">${portrait(id)}<small>${number(id)}</small><b>${name}</b></button>`).join('')
+}
+
+const renderer = new THREE.WebGLRenderer({alpha:true,antialias:true})
+renderer.setPixelRatio(Math.min(2,devicePixelRatio))
+renderer.toneMapping = THREE.ACESFilmicToneMapping
+renderer.toneMappingExposure = 1.19
+const host = sheet ? root : $('#stage')
+host.append(renderer.domElement)
+const scene = new THREE.Scene()
+const camera = new THREE.OrthographicCamera(-100,100,100,-100,.1,1500)
+camera.position.set(0,38,520)
+camera.lookAt(0,0,0)
+scene.add(new THREE.HemisphereLight(0xf2faff,0xc1a6b0,1.65))
+for (const [color,intensity,x,y,z] of [
+  [0xffe7bd,2.45,-3,5,4], [0xc2faff,1.28,4,2,3], [0x98e6ff,3.3,2,4,-4],
+]) {
+  const light = new THREE.DirectionalLight(color,intensity)
+  light.position.set(x,y,z)
+  scene.add(light)
+}
+
+// One reusable contact shadow. Its low camera angle makes the circle an ellipse.
+const texture = document.createElement('canvas')
+texture.width = texture.height = 128
+const ctx = texture.getContext('2d')
+const shade = ctx.createRadialGradient(64,64,0,64,64,64)
+shade.addColorStop(0,'#01060bdf')
+shade.addColorStop(.52,'#030d1970')
+shade.addColorStop(1,'#040e1900')
+ctx.fillStyle = shade
+ctx.fillRect(0,0,128,128)
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(136,154),
+  new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(texture),transparent:true,depthWrite:false}))
+shadow.rotation.x = -Math.PI/2
+scene.add(shadow)
+
+const loader = new GLTFLoader()
+const catalog = new Map()
+const modelUrls = import.meta.glob('/src/assets/models/hero-*.glb', {
+  eager:true,query:'?url',import:'default',
+})
+async function load(id) {
+  const {scene:model,animations} = await loader.loadAsync(modelUrls['/src/assets/models/hero-'+id+'.glb'])
+  model.scale.setScalar(100) // glTF metres to studio centimetres
+  const mixer = new THREE.AnimationMixer(model)
+  let action
+  function play(name) {
+    const clip = animations.find(c => c.name.toLowerCase().includes(name))
+    if (!clip) return
+    const next = mixer.clipAction(clip)
+    if (action === next) return
+    action?.fadeOut(.13)
+    next.reset().play()
+    if (action) next.fadeIn(.13)
+    action = next
+  }
+  play('idle')
+  mixer.update(0)
+  const pivot = new THREE.Group()
+  pivot.add(model)
+  // Turn the longest weapons slightly towards the viewer in the lineup.
+  pivot.rotation.y = sheet && [0,3,6,8].includes(id) ? .14 : -.16
+  pivot.updateMatrixWorld(true)
+  const box = new THREE.Box3().setFromObject(pivot,true)
+  const size = box.getSize(new THREE.Vector3())
+  pivot.position.x = -box.getCenter(new THREE.Vector3()).x
+  return {pivot,size,floor:box.min.y,play,mixer}
+}
+function getModel(id) {
+  if (!catalog.has(id)) catalog.set(id,load(id).catch(error => {
+    catalog.delete(id)
+    throw error
+  }))
+  return catalog.get(id)
+}
+
+// In sheet mode the layout boxes define the camera viewports. All ten use a
+// single WebGL context and the same lights. Only selection mode animates.
+function draw(model,rect,frame = model.size) {
+  const {pivot,floor} = model
+  const aspect = rect.width/rect.height
+  const halfHeight = Math.max(frame.y*.55,frame.x*.54/aspect)
+  camera.left = -halfHeight*aspect
+  camera.right = halfHeight*aspect
+  camera.top = halfHeight
+  camera.bottom = -halfHeight
+  camera.updateProjectionMatrix()
+  pivot.position.y = -frame.y/2-floor
+  shadow.position.set(pivot.position.x,-frame.y/2,0)
+  scene.add(pivot)
+  renderer.render(scene,camera)
+  scene.remove(pivot)
+}
+
+function resize() {
+  renderer.setSize(host.clientWidth,host.clientHeight,false)
+}
+resize()
+if (sheet) {
+  const slots = [...root.querySelectorAll('.model')]
+  const models = await Promise.all(slots.map(async (slot,id) => {
+    try { return await getModel(id) }
+    catch (error) { slot.textContent = '模型加载失败'; console.error(error) }
+  }))
+  const frame = new THREE.Vector3()
+  for (const model of models) if (model) frame.max(model.size)
+  function drawSheet() {
+    resize()
+    renderer.setScissorTest(true)
+    const bounds = host.getBoundingClientRect()
+    slots.forEach((slot,id) => {
+      if (!models[id]) return
+      const rect = slot.getBoundingClientRect()
+      const x = rect.left-bounds.left, y = bounds.bottom-rect.bottom
+      renderer.setScissor(x,y,rect.width,rect.height)
+      renderer.setViewport(x,y,rect.width,rect.height)
+      draw(models[id],rect,frame)
+    })
+  }
+  drawSheet()
+  new ResizeObserver(drawSheet).observe(host)
+  document.fonts.ready.then(drawSheet)
+  document.body.dataset.ready = String(models.filter(Boolean).length)
+} else {
+  const orbit = new OrbitControls(camera,renderer.domElement)
+  orbit.enableDamping = true
+  orbit.minZoom = .7
+  orbit.maxZoom = 4
+  orbit.zoomToCursor = true
+  orbit.minPolarAngle = .35
+  orbit.maxPolarAngle = Math.PI*.55
+  orbit.saveState()
+  const portraits = [...document.querySelectorAll('nav button')]
+  const clips = [...document.querySelectorAll('[data-clip]')]
+  let current,selected,motion = 'idle'
+  async function select(id) {
+    selected = id
+    current = null
+    document.body.dataset.ready = '0'
+    const hero = heroes[id]
+    const name = hero.name
+    document.title = name+' · 云阙战纪'
+    history.replaceState(null,'','?id='+id)
+    $('#title').textContent = hero.title
+    $('h1').textContent = name
+    $('#role').textContent = [hero.role,...hero.tags].join(' · ')
+    $('#intro').textContent = hero.intro
+    portraits.forEach((button,i) => button.setAttribute('aria-pressed',String(i===id)))
+    orbit.reset()
+    renderer.clear()
+    const status = document.createElement('span')
+    status.textContent = '正在载入 '+name
+    status.role = 'status'
+    host.querySelector('span')?.remove()
+    host.append(status)
+    try {
+      const model = await getModel(id)
+      if (selected !== id) return
+      status.remove()
+      current = model
+      current.play(motion)
+      document.body.dataset.ready = '1'
+    } catch (error) {
+      status.textContent = name+' 模型加载失败'
+      console.error(error)
+    }
+  }
+  portraits.forEach((button,id) => button.onclick = () => select(id))
+  clips.forEach(button => button.onclick = () => {
+    motion = button.dataset.clip
+    clips.forEach(item => item.setAttribute('aria-pressed',String(item===button)))
+    current?.play(motion)
+  })
+  $('#reset').onclick = () => orbit.reset()
+  addEventListener('keydown',event => {
+    if (event.key==='ArrowRight') select((selected+1)%heroes.length)
+    if (event.key==='ArrowLeft') select((selected+heroes.length-1)%heroes.length)
+  })
+  new ResizeObserver(resize).observe(host)
+  const id = Number(query.get('id'))
+  select(heroes[id]?id:0)
+  let last = performance.now()
+  renderer.setAnimationLoop(now => {
+    const elapsed = Math.min(.08,(now-last)/1000)
+    last = now
+    orbit.update()
+    if (!current) return
+    current.mixer.update(elapsed)
+    draw(current,{width:host.clientWidth,height:host.clientHeight})
+  })
+}
+</script>
+</body>
+</html>

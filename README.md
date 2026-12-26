@@ -1,6 +1,6 @@
 # 云阙战纪 · OH-Game
 
-[English](README.en.md) · **[▶ 在线试玩](https://winson-ai.github.io/OH-Game/)** · **[下载 v1.3.1（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.1)** · [安装说明](#下载与安装) · [▶ 播放宣传片](#宣传片) · [3D 战场](#3d-战场与分路) · [操作指南](#操作)
+[English](README.en.md) · **[▶ 在线试玩](https://winson-ai.github.io/OH-Game/)** · [3D 英雄图鉴](https://winson-ai.github.io/OH-Game/gallery.html) · **[下载 v1.3.1（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.1)** · [安装说明](#下载与安装) · [▶ 播放宣传片](#宣传片) · [3D 战场](#3d-战场与分路) · [操作指南](#操作)
 
 选一位英雄，带兵推塔、争夺河道首领、攻破敌方水晶。也可以为红蓝双方安排英雄和分路，让两支 AI 队伍交锋，跟随镜头看战局如何变化。1V1、3V3、5V5 和 10V10 均可离线游玩。默认开启 3D 战场，可在暂停菜单切换近景和经典 2D。
 
@@ -82,9 +82,11 @@ Web、Android 和鸿蒙版共用一张「云海三境」地图。3V3、5V5、10V
 
 3D 模式用 Three.js 和 WebGL 2 绘制地形、河道、树木、英雄、兵线、野怪、塔、水晶和飞行技能。血条、视野遮罩与技能指示保留在独立的界面层。设备无法创建或维持 WebGL 2 上下文时，本局会切回 2D，也可以在暂停菜单重试。
 
-当前源码与在线试玩已升级到 Three.js r188。十位英雄增加独立的发型、服饰与武器轮廓，战场采用更平滑的模型和基于物理的材质；10V10 仍使用简化模型与实例化绘制。[查看新版近景英雄画面](docs/playtest/3d-hero-upgrade.png)。
+十位原创英雄已配备独立的 3D 骨骼模型、发饰、服装和武器。[打开英雄图鉴](https://winson-ai.github.io/OH-Game/gallery.html)，可拖动旋转、缩放，切换待机、行走和攻击动作。[查看模型源文件和建模参考](docs/models/README.md)。
 
-已准备[十位原创英雄的全身建模参考与 GLB 接入规格](docs/models/README.md)：[照夜](docs/models/concepts/zhaoye-front.png)、[烬羽](docs/models/concepts/jinyu-front.png)、[凝霜](docs/models/concepts/ningshuang-front.png)、[磐岳](docs/models/concepts/panyue-front.png)、[幽兰](docs/models/concepts/youlan-front.png)、[沐歌](docs/models/concepts/muge-front.png)、[雷朔](docs/models/concepts/leishuo-front.png)、[弦月](docs/models/concepts/xianyue-front.png)、[焰钧](docs/models/concepts/yanjun-front.png)、[澜灯](docs/models/concepts/landeng-front.png)。这些是 2D 建模参考图；仓库目前没有正式 GLB，游戏仍显示现有的风格化 3D 人物。
+[![十位英雄的实际 3D 模型](docs/models/lineup.png)](https://winson-ai.github.io/OH-Game/gallery.html?sheet)
+
+Three.js r188 按视野加载模型。10V10 开启省电模式或持续掉帧时，保留当前操作或跟随英雄的完整模型，其他英雄采用简化模型。运行 `npm run build:heroes` 可在本地重新生成十份 GLB。
 
 下载区的 v1.3.1 安装包早于本次画面升级；在线试玩可直接体验新版。
 

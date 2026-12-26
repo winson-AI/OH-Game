@@ -92,7 +92,7 @@ export class HeroModels {
     if(this.disposed||unit.kind!=='hero'||unit.hp<=0) return false
     const id=unit.hero
     if(!urls.has(id)) return false
-    let template=this.templates.get(id)
+    const template=this.templates.get(id)
     if(!template) {
       if(!this.failed.has(id)&&!this.pending.has(id)) this.load(id)
       return false
@@ -193,7 +193,7 @@ export class HeroModels {
         this.failed.add(id)
         return
       }
-      const scale=118/height
+      const scale=(id===3||id===8?126:118)/height
       this.templates.set(id,{
         root:gltf.scene,clips:findClips(gltf.animations),scale,floor:-bounds.min.y*scale,
       })

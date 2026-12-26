@@ -108,7 +108,11 @@ export class ThreeField {
       if(u.kind==='tower'||u.kind==='core') {
         const behind=units.some(b=>b.u.kind==='hero'&&Math.abs(b.x-x)<78&&b.y<y&&b.y>y-165)
         drawStructure(batch,u,t,light,behind)
-      } else if(u.hp>0&&!(u.kind==='hero'&&!light&&size<=5&&this.heroModels.tryPose(u,t))) {
+      } else if(u.hp>0) {
+        // In large fights retain the followed character when adaptive
+        // rendering reduces detail for the rest of the battlefield.
+        const detailed=!light || (size===10&&u===focus)
+        if(u.kind==='hero'&&detailed&&this.heroModels.tryPose(u,t)) continue
         drawActor(batch,u,t,light)
       }
     }

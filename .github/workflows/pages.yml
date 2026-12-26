@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/pages.yml
       - index.html
+      - gallery.html
+      - vite.pages.config.mjs
       - package*.json
       - tsconfig.json
       - src/**
