@@ -63,7 +63,8 @@ function hud(hero:number, enemy:number,game:Game) {
     <div class="combat">${heroes[hero].skills.map((s,i)=>
       `<button class="spell" aria-label="${keys[i]} ${s.name}" title="${s.name} · ${s.desc}"><span>${skillIcon(hero,i)}</span><b></b><kbd>${keys[i]}</kbd><em>${s.name}</em>
         ${team?'<i class="rank"><i></i><i></i><i></i></i>':''}</button>`).join('')}
-      <button class="attack" aria-label="普通攻击" title="追击最近的目标">${icon('sword',45)}<kbd>空格</kbd><em>普攻</em></button>
+      <button class="attack" aria-label="攻击" aria-keyshortcuts="J" title="攻击射程内的敌方英雄、小兵或野怪">${icon('sword',45)}<kbd>J</kbd><em>攻击</em></button>
+      <button class="tower-attack" aria-label="点塔" aria-keyshortcuts="K" title="攻击射程内可摧毁的敌方防御塔或水晶">${icon('tower',32)}<kbd>K</kbd><em>点塔</em></button>
       <button class="recall" aria-label="回城" title="回城 F · 引导 4 秒，移动、攻击、施法或受击中断">${icon('castle',30)}<kbd>F</kbd><em>回城</em></button>
       ${team?`<button class="summon" aria-label="T ${talent.name}" title="${talent.name} · 冷却 ${talent.cd} 秒 · ${talent.desc}">
         ${summonerIcon(game.player.summoner)}<b></b><kbd>T</kbd><em>${talent.name}</em></button>`:''}
@@ -304,13 +305,11 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
   const touchControls = matchMedia('(pointer: coarse)')
   const finePointer = matchMedia('(any-pointer: fine)')
   const touchOnly = () => touchControls.matches && !finePointer.matches
-  if(touchOnly()) {
-    map.canvas.title = team ? '查看战况 · 点「集合」后标记位置' : '云海古道'
-    select('.attack').title = '攻击射程内的目标'
-  }
+  if(touchOnly()) map.canvas.title = team ? '查看战况 · 点「集合」后标记位置' : '云海古道'
   const cancelAim = select('.cancel-aim')
   let cancelBounds:DOMRect|undefined
-  let stickId:number|undefined, spellId:number|undefined
+  let grip:{id:number,x:number,y:number,travel:number}|undefined
+  let spellId:number|undefined
 
   function aim():Point|undefined {
     // Hold the same range and bearing while the other thumb moves the hero.
@@ -338,8 +337,8 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     cancelAim.classList.remove('armed')
   }
   function releaseStick() {
-    release(stick,stickId)
-    stickId = undefined
+    release(stick,grip?.id)
+    grip = undefined
     stick.classList.remove('active')
     stick.firstElementChild!.removeAttribute('style')
     direction()
@@ -428,13 +427,13 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     e.preventDefault()
     // Map touches never steer, even before the first drag or after a release.
     // An explicit rally is a team signal, not a movement order.
-    if(stickId!==undefined) return false
+    if(grip) return false
     return marking || (e.pointerType==='mouse' && !touchOnly())
   }
-  function attack(e?:PointerEvent) {
+  function attack(kind:'unit'|'structure') {
     pendingCamp=-1
-    if(stickId!==undefined || touchOnly() || (e && e.pointerType!=='mouse')) game.attackInRange()
-    else game.attack()
+    game.attackInRange(kind)
+    if(p.hp>0 && !p.focus) notify(kind==='structure'?'射程内没有可攻击的敌塔或水晶':'射程内没有敌人或野怪')
   }
   function recall() {
     if(game.recall()) {
@@ -477,15 +476,16 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
 
   select('.shop').onclick = () => shop()
   // Browsers may omit click for a second finger while the first is steering.
-  function bindAction(button:HTMLElement,act:(e?:PointerEvent)=>void) {
+  function bindAction(button:HTMLElement,act:()=>void) {
     button.onpointerdown=e=>{
       if(paused() || e.button!==0) return
       e.preventDefault()
-      act(e)
+      act()
     }
     button.onclick=e=>{ if(e.detail===0 && !paused()) act() }
   }
-  bindAction(select('.attack'),attack)
+  bindAction(select('.attack'),()=>attack('unit'))
+  bindAction(select('.tower-attack'),()=>attack('structure'))
   bindAction(recallButton,recall)
   select('.battle').oncontextmenu=e=>e.preventDefault()
 
@@ -503,7 +503,7 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     pointOrder(e)
   }
   scene.onpointermove=e=>{
-    if(stickId!==undefined) return
+    if(grip) return
     if(e.pointerType==='mouse') cursor={x:e.clientX,y:e.clientY}
     if(!drag || drag.id!==e.pointerId) return
     if(!(e.buttons & 2)) return endDrag()
@@ -557,20 +557,22 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
   })
 
   function steer(e:PointerEvent) {
-    if(stickId!==e.pointerId) return
-    const r=stick.getBoundingClientRect(), radius=Math.min(r.width,r.height)/2
-    const dx=e.clientX-r.left-r.width/2, dy=e.clientY-r.top-r.height/2
+    if(!grip || grip.id!==e.pointerId) return
+    const dx=e.clientX-grip.x, dy=e.clientY-grip.y
     const length=Math.hypot(dx,dy)
-    const moving=length>=Math.max(5,radius*.12)
-    const ratio=moving ? Math.min(1,radius*.57/length) : 0
+    // Keep the dead zone independent of pad size. A light nudge gives full speed.
+    const moving=length>=3
+    const ratio=moving ? Math.min(1.6,grip.travel/length) : 0
     stick.firstElementChild!.setAttribute('style',`transform:translate(${dx*ratio}px,${dy*ratio}px)`)
     game.direction(moving ? screenVector(game.mode,dx,dy) : {x:0,y:0},'joystick')
   }
   stick.onpointerdown=e=>{
-    if(paused() || e.button!==0 || stickId!==undefined) return
+    if(paused() || e.button!==0 || grip) return
     e.preventDefault()
     stick.setPointerCapture(e.pointerId)
-    stickId=e.pointerId
+    // Resizing cancels the gesture, so the center stays fixed until release.
+    const r=stick.getBoundingClientRect()
+    grip={id:e.pointerId,x:r.left+r.width/2,y:r.top+r.height/2,travel:r.width*.26}
     endDrag()
     held.clear()
     pendingCamp=-1
@@ -580,11 +582,11 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
   }
   stick.onpointermove=steer
   stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{
-    if(stickId===e.pointerId) releaseStick()
+    if(grip?.id===e.pointerId) releaseStick()
   }
 
   function direction() {
-    if(stickId!==undefined) return
+    if(grip) return
     const axis=(k:string,arrow:string)=>Number(held.has('Key'+k)||held.has('Arrow'+arrow))
     game.direction(screenVector(game.mode,axis('D','Right')-axis('A','Left'),axis('S','Down')-axis('W','Up')))
   }
@@ -617,10 +619,15 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
       else pause()
       return
     }
-    if(movement.test(code) && stickId===undefined) {pendingCamp=-1;held.add(code);direction()}
+    if(movement.test(code) && !grip) {pendingCamp=-1;held.add(code);direction()}
     if(code==='KeyB') shop()
     if(code==='KeyF') recall()
-    if(code==='Space') attack()
+    if(code==='KeyJ') attack('unit')
+    if(code==='KeyK') attack('structure')
+    if(code==='Space') {
+      if(grip || touchOnly()) attack('unit')
+      else { pendingCamp=-1; game.attack() }
+    }
     const i=skillKeys.findIndex(key=>'Key'+key===code)
     if(i!==-1 && slot===undefined) slot=i
   },{signal})

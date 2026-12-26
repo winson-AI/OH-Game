@@ -58,12 +58,104 @@ test('a touch attack hits at the edge of range but never follows a retreating ta
   assert.ok(a.x > x)
 })
 
+test('attack and siege can switch targets under a tower while steering', () => {
+  const g = duel(0)
+  const tower = g.units.find(u => u.kind === 'tower' && u.team === 1)!
+  const a = g.player
+  a.x = tower.x - 80
+  g.enemy.x = a.x - 100
+  a.cooldown = 0
+  g.attackInRange('unit')
+  assert.equal(a.focus, g.enemy)
+  g.tick(0.05)
+  assert.ok(g.enemy.hp < g.enemy.maxHp)
+  assert.equal(tower.hp, tower.maxHp)
+  const hp = g.enemy.hp
+  g.enemy.x = a.x - 65
+  a.cooldown = 0
+  const y = a.y
+  g.attackInRange('structure')
+  g.direction({ x: 0, y: 1 }, 'joystick')
+  g.tick(0.05)
+  assert.ok(a.y > y)
+  assert.equal(a.focus, tower)
+  assert.ok(tower.hp < tower.maxHp)
+  assert.equal(g.enemy.hp, hp)
+  g.direction({ x: 0, y: 0 }, 'joystick')
+  tower.hp = 0
+  a.cooldown = 0
+  g.tick(0.1)
+  assert.equal(g.enemy.hp, hp)
+  assert.equal(a.focus, null)
+  assert.equal(g.destination, undefined)
+  g.attackInRange('unit')
+  g.tick(0.05)
+  assert.ok(g.enemy.hp < hp)
+})
+
+test('an empty attack or siege tap never falls back to the other class or chases', () => {
+  for (const kind of ['unit', 'structure'] as const) {
+    const g = duel(0)
+    const tower = g.units.find(u => u.kind === 'tower' && u.team === 1)!
+    const a = g.player
+    const x = a.x = tower.x - (kind === 'unit' ? 95 : a.range + 10)
+    g.enemy.x = x - (kind === 'unit' ? a.range + 10 : 95)
+    g.move(g.enemy)
+    a.cooldown = 0
+    g.attackInRange(kind)
+    g.tick(0.15)
+    assert.equal(a.cooldown, 0)
+    assert.equal(a.focus, null)
+    assert.equal(g.destination, undefined)
+    assert.equal(a.x, x)
+    // Leaving the fight must restore automatic defense for the next encounter.
+    a.x = 1350
+    g.tick(0.05)
+    g.enemy.x = a.x + 95
+    g.tick(0.05)
+    assert.ok(g.enemy.hp < g.enemy.maxHp)
+  }
+})
+
+test('siege respects tower order and only targets the enemy core after it unlocks', () => {
+  const g = new Game(1, 3, 'team')
+  const a = g.player
+  const lane = g.units.filter(u => u.team === 1 && u.kind === 'tower' && u.lane === 1)
+  const inner = lane.find(t => t.tier === 1)!
+  const core = g.units.find(u => u.team === 1 && u.kind === 'core')!
+  Object.assign(a, { x: inner.x - 100, y: inner.y })
+  g.attackInRange('structure')
+  assert.equal(a.focus, null)
+  lane.find(t => t.tier === 0)!.hp = 0
+  g.attackInRange('structure')
+  assert.equal(a.focus, inner)
+  Object.assign(a, { x: core.x - 100, y: core.y })
+  g.attackInRange('structure')
+  assert.equal(a.focus, null)
+  for (const t of lane) t.hp = 0
+  g.attackInRange('structure')
+  assert.equal(a.focus, core)
+})
+
+test('attack can target both types of minion and siege ignores them', () => {
+  const g = new Game(0, 3)
+  for (const minion of g.units.filter(u => u.team === 1 && (u.kind === 'minion' || u.kind === 'ranged'))) {
+    Object.assign(g.player, { x: minion.x, y: minion.y })
+    g.attackInRange('structure')
+    assert.equal(g.player.focus, null)
+    g.attackInRange('unit')
+    assert.equal(g.player.focus, minion)
+  }
+})
+
 test('steering between an attack tap and the next tick preserves a neutral camp hit', () => {
   const g = new Game(0, 3, 'team', 'jungle')
   const a = g.player
   const monster = g.units.find(u => u.kind === 'monster')!
   Object.assign(a, { x: monster.x - a.range + 20, y: monster.y, cooldown: 0 })
   const hp = monster.hp
+  g.attackInRange('structure')
+  assert.equal(a.focus, null)
   g.attackInRange()
   assert.equal(a.focus?.id, monster.id)
   g.direction({ x: 1, y: 0 }, 'joystick')

@@ -25,6 +25,7 @@ const stats = [
 ]
 
 type Loadout = { summoner?: number, runes?: number[] }
+type AttackKind = 'unit' | 'structure'
 type Actor = Unit & {
   speed: number
   interval: number
@@ -106,7 +107,7 @@ export class Game implements Battle {
   private ping?: { point: Point, helpers: Actor[], until: number }
   private goal: Point | null = null
   private routeCache?: { from: Point, dest: Point, path: Point[] }
-  private pursuit: 'direct' | 'lane' | 'hold' = 'direct'
+  private pursuit: 'direct' | 'lane' | AttackKind = 'direct'
   private stick: Point = { x: 0, y: 0 }
 
   constructor(heroIndex: number, enemyIndex: number, mode: Mode = 'duel', role: Role = 'mid', loadout: Loadout & MatchOptions = {}) {
@@ -275,7 +276,7 @@ export class Game implements Battle {
   private beginRecall(a: Actor) {
     if (this.winner !== null || !alive(a) || a.stunned || a.recallTime) return false
     if (a === this.human) {
-      this.goal = null
+      this.cancelOrders()
       this.stick = { x: 0, y: 0 }
     }
     a.focus = null
@@ -324,8 +325,12 @@ export class Game implements Battle {
 
   get rallyPoint() { return this.ping?.point }
   get rallyRemaining() { return this.ping ? Math.ceil(this.ping.until-this.time) : 0 }
+  private get heldAttack() {
+    return this.pursuit === 'unit' || this.pursuit === 'structure' ? this.pursuit : undefined
+  }
+
   get destination(): Point | undefined {
-    if (this.spectator || this.pursuit === 'hold') return undefined
+    if (this.spectator || this.heldAttack) return undefined
     const focus=this.player.focus
     return this.goal ?? (focus && alive(focus) && this.visible(focus) && distance(this.player,focus)>this.player.range ? focus : undefined)
   }
@@ -385,16 +390,16 @@ export class Game implements Battle {
     this.stick = point(p)
     if (p.x || p.y) this.interruptRecall(this.player)
     // A stationary attack may be waiting for the next tick. It has no route to cancel.
-    if (this.pursuit !== 'hold' && (p.x || p.y || source === 'joystick')) this.cancelOrders()
+    if (!this.heldAttack && (p.x || p.y || source === 'joystick')) this.cancelOrders()
   }
 
-  attackInRange() {
+  attackInRange(kind: AttackKind = 'unit') {
     const a = this.player
     if (this.spectator || this.winner !== null || !alive(a)) return
     this.interruptRecall(a)
     this.cancelOrders()
-    this.pursuit = 'hold'
-    a.focus = this.nearest(a, a, a.range, 'any')
+    this.pursuit = kind
+    a.focus = this.nearest(a, a, a.range, 'any', kind)
     if (a.focus) this.fx(a, 'target', a.focus, 0.45, a.focus.radius + 6)
   }
 
@@ -521,13 +526,14 @@ export class Game implements Battle {
     return this.vulnerable(a, b) && (a.team === 2 || this.visible(b, a.team))
   }
 
-  private nearest(a: Actor, center: Point, reach: number, mode: 'any' | 'basic' | 'skill' | 'guard') {
+  private nearest(a: Actor, center: Point, reach: number, mode: 'any' | 'basic' | 'skill' | 'guard', kind?: AttackKind) {
     let chosen: Actor | null = null
     let best = Infinity
     // Keep spawn order for tied scores. Manual commands can run between steps.
     const targets = this.simulating && a.team !== 2 ? this.candidates[a.team] : this.units
     for (const b of targets) {
       if (Math.abs(center.x - b.x) > reach || Math.abs(center.y - b.y) > reach) continue
+      if (kind && building(b) !== (kind === 'structure')) continue
       if (!this.valid(a, b) || (mode === 'skill' && building(b))) continue
       // Neutral camps require a deliberate attack. A passing hero won't start a fight.
       if (b.kind === 'monster' && a.focus !== b && b.focus !== a) {
@@ -809,7 +815,7 @@ export class Game implements Battle {
       b.returning = false
       b.buff = b.redBuff = b.blueBuff = 0
       b.decisionAt = 0
-      if (b === this.human) this.goal = null
+      if (b === this.human) this.cancelOrders()
     }
     if (a.team === 2) return
     if (b.kind === 'core') {
@@ -917,20 +923,26 @@ export class Game implements Battle {
 
   private control(dt: number) {
     const a = this.player
-    if (a.focus && (!this.valid(a, a.focus) || (this.pursuit === 'hold' && distance(a, a.focus) > a.range))) a.focus = null
+    const held = this.heldAttack
+    if (a.focus && !this.valid(a, a.focus)) a.focus = null
     if (this.stick.x || this.stick.y) {
       this.walk(a, { x: a.x + this.stick.x * 100, y: a.y + this.stick.y * 100 }, dt, 0, true)
     } else if (this.goal) {
       const dest = this.pursuit === 'lane' ? approach(a, { kind: 'push', lane: a.lane, target: this.goal }) : this.goal
       this.walk(a, dest, dt)
       if (distance(a, this.goal) < 1) this.goal = null
-    } else if (a.focus && this.pursuit !== 'hold') {
+    } else if (a.focus && !held) {
       const dest = this.pursuit === 'lane' && distance(a, a.focus) > 560
         ? approach(a, { kind: 'push', lane: a.lane, target: a.focus }) : a.focus
       this.walk(a, dest, dt, dest === a.focus ? a.range - 4 : 0)
     }
-    const b = a.focus && distance(a, a.focus) <= a.range ? a.focus : this.nearest(a, a, a.range, 'basic')
+    const inReach = a.focus && distance(a, a.focus) <= a.range
+    if (held && !inReach) a.focus = null
+    const b = inReach ? a.focus : this.nearest(a, a, a.range, 'basic', held)
     if (b) this.fire(a, b)
+    // An empty tap or lost target must not hit the other class. Resume normal
+    // automatic combat once the player has left this engagement.
+    else if (held && !this.nearest(a, a, a.range, 'basic')) this.pursuit = 'direct'
   }
 
   private guard(a: Actor) {

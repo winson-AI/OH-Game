@@ -63,7 +63,7 @@ for (const size of [1, 3, 5, 10]) {
         await expect(field).toHaveCSS('height', viewport.height + 'px')
         await checkTouchTargets(page, '.mini,.pause,' + (watch
           ? '.watch-face,.live-toggle,.director,.rates button'
-          : '.joystick,.spell,.attack,.recall,.shop,.summon,.rally'))
+          : '.joystick,.spell,.attack,.tower-attack,.recall,.shop,.summon,.rally'))
         if (watch) {
           await expect(red).toHaveAttribute('aria-pressed', 'true')
           await expect(page.locator('.live-stats')).toBeInViewport({ ratio: 1 })

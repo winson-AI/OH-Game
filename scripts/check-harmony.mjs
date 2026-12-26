@@ -83,7 +83,7 @@ try {
     await page.setViewportSize({width,height})
     await expect(scene).toHaveCSS('width',width+'px')
     await expect(scene).toHaveCSS('height',height+'px')
-    const controls=observe ? '.director,.live-toggle,.rates button,.watch-face' : '.spell,.attack,.shop,.recall,.rally,.summon'
+    const controls=observe ? '.director,.live-toggle,.rates button,.watch-face' : '.spell,.attack,.tower-attack,.shop,.recall,.rally,.summon'
     const blocked=await page.locator('.mini,.pause,.help,'+controls).evaluateAll(nodes=>nodes.filter(el=>{
       const r=el.getBoundingClientRect()
       const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)
@@ -96,7 +96,7 @@ try {
   async function play(size) {
     const q=page.locator('.spell').first(), cd=q.locator('b')
     const channel=page.locator('.channel')
-    for(const key of ['d','ArrowUp','Space']) {
+    for(const key of ['d','ArrowUp','j','k','Space']) {
       await press('f')
       await expect(channel).toBeVisible()
       await press(key)

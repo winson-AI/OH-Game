@@ -21,6 +21,7 @@ const shapes = {
   shield: '<path d="M12 2 3 5v6q0 6 9 11 9-5 9-11V5zM12 6v11"/>',
   bolt: '<path d="M14 2 4 14h7l-1 8 10-12h-7z"/>',
   castle: '<path d="M4 21h16m-14 0 1-11-2-2V3h3v3h3V3h2v3h3V3h3v5l-2 2 1 11M7 10h10M12 21v-6"/>',
+  tower: '<path d="M12 2 8 7l4 5 4-5z" fill="currentColor"/><path d="M3 8l2 5 3 1-2 6m15-12-2 5-3 1 2 6M4 21h16M8 14h8m-4 3v4"/>',
   help: '<circle cx="12" cy="12" r="9.6"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3M12 17v.3"/>',
   target: '<circle cx="12" cy="12" r="8"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1.5"/>',
   hero: '<path d="M5 13V8l7-6 7 6v5l-4 7-2 1v-7l3-4-4 2-4-2 3 4v7l-2-1zM12 2v6"/>',

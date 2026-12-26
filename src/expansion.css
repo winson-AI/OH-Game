@@ -68,7 +68,6 @@ dialog.store.team {width:min(95vw,58rem)}
  .recall {width:3.1rem;height:3.1rem}
 }
 @media(max-width:480px) {
- .recall {position:absolute;right:14.7rem;bottom:.15rem}
  .field-status {bottom:34%}
  .channel {bottom:27%;min-width:15.6rem}
 }

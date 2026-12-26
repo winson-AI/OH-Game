@@ -4,7 +4,7 @@
 
 Pick a hero, push a lane and break through to the enemy core. Or draft both teams, choose their tactics and follow the action as the AI plays. Play 1v1, 3v3, 5v5 or 10v10 offline. The game opens in 3D by default. Pause to zoom in or switch to classic 2D.
 
-**Touch controls in v1.3.1** — In all four match sizes, steer with the left stick and release it to stop. Taps on the battlefield or minimap no longer move your hero. Basic attacks only hit targets in range and never start a chase. Keyboard, mouse and spectator controls are unchanged.
+**Browser and current source builds** — Nudge the larger left stick to move and release it to stop. Tap **攻击** to hit units or **点塔** to hit towers and the core. Both buttons target only enemies in range and never start a chase. The v1.3.1 downloads still use the original stick and a single **普攻** button.
 
 ## [Play YunQue Battle in your browser](https://winson-ai.github.io/OH-Game/)
 
@@ -71,7 +71,7 @@ The community edition has its own bundle ID and saves. The separate AppGallery b
 
 1. Select a hero with a portrait or the left and right arrow keys. Click **游戏攻略** (Guide) for abilities and tactics. The default is **5V5 人机** (play against bots).
 2. Select the mode button to change team size and role. Choose **亲自上场** (Play), then **确认选择** (Confirm). In team matches, **备战** (Loadout) lets you pick a summoner spell and one rune per color.
-3. Select **开始对战** (Start match) or press **Enter**. You start on the blue side. Move to a lane and let your minions enter tower range first. Without allied minions nearby, structures reduce incoming damage by 65%.
+3. Select **开始对战** (Start match) or press **Enter**. You start on the blue side. Move to a lane and let your minions enter tower range before tapping **点塔**. Without allied minions nearby, structures reduce incoming damage by 65%.
 4. Destroy the outer, inner and high-ground towers in one lane, in that order. Each tower you take strengthens allied minions in that lane. Break through any high-ground tower to expose the enemy core. Destroy it to win.
 5. Retreat to safety and press **F** to recall. Moving, attacking, casting or taking a hit interrupts the four-second channel. Heal near your core, buy upgrades and return to the lane.
 
@@ -88,8 +88,10 @@ Team matches have nine towers per side, fog of war, jungle objectives, rune sets
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
-| Move | WASD, arrows, click the ground, or hold and drag the right mouse button | Use only the left stick to move. Release to stop. |
-| Basic attack | Attack automatically in range. **Space** pursues a target or advances along your lane. | Tap **普攻** to attack within range without chasing. |
+| Move | WASD, arrows, click the ground, or hold and drag the right mouse button | Nudge the left stick to move. Release to stop. Tapping the battlefield or minimap never moves your hero. |
+| Attack units | **J** | Tap **攻击** to hit enemy heroes, minions or monsters in range. |
+| Attack structures | **K** | Tap **点塔** to hit an exposed enemy tower or core in range. |
+| Chase or advance | Click a target or press **Space** to chase. Far from a fight, **Space** advances along your lane or into the jungle. | Neither attack button starts a chase. Use the stick to close the distance. |
 | Aim and cast | Aim with the mouse. Hold **Q**, **E** or **R** to preview, release to cast. Right-click or **Esc** cancels. | Tap for automatic aim or drag a skill. Release in the cancel zone to abort. |
 | Summoner spell | Hold **T** to aim, release to cast | Tap or drag the spell icon |
 | Minimap | Left-click to move or attack. Right-click to rally. | Check positions or place a rally marker. |

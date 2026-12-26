@@ -27,6 +27,29 @@ dialog {
 .combat,.joystick,.field-status,.channel {margin-bottom:var(--safe-bottom)}
 .battle .mini {max-width:100%}
 
+/* Keep the two right-thumb attacks together. The skills curve around them
+   so a larger left pad doesn't compete with recall on narrow phones. */
+@media (any-pointer:coarse) and (max-width:540px),
+       (any-pointer:coarse) and (orientation:portrait) and (max-width:680px) {
+  .battle .combat {
+    --key:clamp(44px,12.5vw,62px);--sword:calc(1.28 * var(--key));--tower:var(--key);
+    display:grid;grid-template-areas:". . third" "summon second tower" "recall first attack";
+    justify-items:center;align-items:end;gap:max(27px,2.25rem) clamp(8px,2.8vw,16px);
+    right:3vw;bottom:2.65rem;pointer-events:none
+  }
+  .combat button {pointer-events:auto}
+  .combat :is(.spell,.recall,.summon) {width:var(--key);height:var(--key)}
+  .combat .attack {grid-area:attack}
+  .combat .tower-attack {grid-area:tower;position:relative;inset:auto}
+  .combat .spell:first-child {grid-area:first;bottom:calc(var(--key) * .48)}
+  .combat .spell:nth-child(2) {grid-area:second;bottom:calc(var(--key) * .45)}
+  .combat .spell:nth-child(3) {grid-area:third}
+  .combat .summon {grid-area:summon}
+  .combat .recall {grid-area:recall}
+  .joystick {left:3vw;--diameter:clamp(104px,34vw,168px)}
+  .cancel-aim {bottom:calc(18rem + var(--safe-bottom));right:calc(9rem + var(--safe-right))}
+}
+
 /* A small floating desktop window can still have a mouse and keyboard.
    Keep the stick on hybrid devices where a touch screen is available. */
 @media (pointer:fine) and (hover:hover) and (not (any-pointer:coarse)) and (max-width:800px) {
@@ -36,7 +59,7 @@ dialog {
     .battle .combat {width:auto;transform:none;gap:2.25vw}
     .battle .combat button {
       position:relative;inset:auto;margin:0;
-      width:min(12.5vw,3.7rem);height:min(12.5vw,3.7rem)
+      width:min(11vw,3.7rem);height:min(11vw,3.7rem)
     }
     .battle .combat .attack {width:14vw;height:14vw}
     .battle .combat em {font-size:min(3vw,.87rem)}
@@ -112,10 +135,6 @@ dialog {
 }
 @media (orientation:landscape) and (max-width:480px) {
   .spectator .watch-tip {top:8.5rem;padding-inline:1rem}
-}
-@media (min-width:345px) and (max-width:365px) {
-  .combat {transform:none}
-  .joystick {width:7.1rem;height:7.1rem}
 }
 
 /* At tablet and narrow window widths the map and twenty portraits share

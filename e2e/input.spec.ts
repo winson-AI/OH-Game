@@ -31,6 +31,21 @@ test('keyboard launch, right drag, cancelled preview and minimap rally', async (
   await expect(page.locator('.rally span')).toHaveText(/\d+s/)
 })
 
+test('attack and siege have separate mouse and keyboard targets',async ({page})=>{
+  await page.locator('.start').click()
+  for(const [name,key,message] of [['攻击','j','敌人或野怪'],['点塔','k','敌塔或水晶']]) {
+    const button=page.getByRole('button',{name,exact:true})
+    await expect(button).toHaveAttribute('aria-keyshortcuts',key.toUpperCase())
+    await button.click()
+    await expect(page.locator('#status.show')).toContainText(message)
+    await page.keyboard.press('f')
+    await expect(page.locator('.channel')).toBeVisible()
+    await page.keyboard.press(key)
+    await expect(page.locator('.channel')).toBeHidden()
+    await expect(page.locator('#status.show')).toContainText(message)
+  }
+})
+
 test('panels and focus changes clear held inputs and allow key-only keyboards',async ({page})=>{
   await page.locator('.start').click()
   const spell=page.locator('.spell').first()
@@ -194,19 +209,39 @@ test.describe('two-thumb controls',()=>{
     await expect(page.locator('.rally')).toHaveAttribute('aria-pressed','true')
   })
 
-  test('the other thumb can still attack while holding the stick in landscape',async ({page})=>{
-    await page.setViewportSize({width:844,height:390})
-    await page.locator('.start').tap()
-    const touch=await touchInput(page)
-    const stick=page.locator('.joystick'), origin=await center(stick,1)
-    await page.locator('.recall').tap()
-    await expect(page.locator('.channel')).toBeVisible()
-    await touch('touchStart',origin)
-    await touch('touchStart',origin,await center(page.locator('.attack'),2))
-    await expect(page.locator('.channel')).toBeHidden({timeout:1500})
-    await expect(stick).toHaveClass(/active/)
-    await touch('touchEnd')
-  })
+  for(const [width,height] of [[844,390],[390,844]]) {
+    test(`a light push steers and both attack buttons work with a second finger at ${width}x${height}`,async ({page})=>{
+      await page.setViewportSize({width,height})
+      await page.locator('.start').tap()
+      const touch=await touchInput(page)
+      const stick=page.locator('.joystick'), knob=stick.locator('div'), origin=await center(stick,1)
+      expect((await stick.boundingBox())!.width).toBeGreaterThanOrEqual(120)
+      expect((await knob.boundingBox())!.width).toBeGreaterThanOrEqual(54)
+      const channel=page.locator('.channel')
+      await page.locator('.recall').tap()
+      await expect(channel).toBeVisible()
+      await touch('touchStart',origin)
+      await touch('touchMove',{...origin,x:origin.x+2})
+      await expect(knob).toHaveAttribute('style',/translate\(0px,\s*0px\)/)
+      await expect(channel).toBeVisible()
+      await touch('touchMove',{...origin,x:origin.x+4})
+      await expect(channel).toBeHidden({timeout:1500})
+      await touch('touchEnd')
+      for(const [name,message] of [['攻击','敌人或野怪'],['点塔','敌塔或水晶']]) {
+        const button=page.getByRole('button',{name,exact:true})
+        expect((await button.boundingBox())!.width).toBeGreaterThanOrEqual(44)
+        await page.locator('.recall').tap()
+        await expect(channel).toBeVisible()
+        await touch('touchStart',origin)
+        await touch('touchStart',origin,await center(button,2))
+        await expect(channel).toBeHidden({timeout:1500})
+        await expect(page.locator('#status.show')).toContainText(message)
+        await expect(stick).toHaveClass(/active/)
+        await touch('touchEnd')
+        await expect(stick).not.toHaveClass(/active/)
+      }
+    })
+  }
 
   test('move, aim and cast together, then drag to cancel and handle system cancellation',async ({page})=>{
     await page.locator('.start').tap()
