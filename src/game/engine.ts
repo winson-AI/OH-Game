@@ -1183,11 +1183,11 @@ export class Game implements Battle {
         const d = distance(a, b)
         if (d >= min) continue
         const dir = d > 0 ? angle(a, b) : ((b.id % 2 ? 1 : -1) * Math.PI) / 2
-        // Let teammates cross the player's path. When they stop, separate
-        // them without moving the player, even in a crowded spawn area.
-        if (a.kind === 'hero' && b.kind === 'hero' && a.team === b.team && (a === player || b === player)) {
-          const ally = a === player ? b : a
-          if (!ally.moving) this.displace(ally, dir, ally === b ? min - d : d - min)
+        // A dash can land on the stopped player. Resolve overlap on the
+        // arriving hero, keeping enemies solid and moving allies passable.
+        if (a.kind === 'hero' && b.kind === 'hero' && (a === player || b === player)) {
+          const other = a === player ? b : a
+          if (a.team !== b.team || !other.moving) this.displace(other, dir, other === b ? min - d : d - min)
           continue
         }
         const split = building(a) || (a.kind === 'hero' && creep(b)) ? 0 : 0.5

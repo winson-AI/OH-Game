@@ -35,7 +35,7 @@ dialog.store.team {width:min(95vw,58rem)}
 .item-list h3 small {margin:0;font-size:.8rem}
 .item-list p {font-size:.87rem}
 .item-list .suggested {border-color:#b69968;background:linear-gradient(110deg,#51412d88,#152b3d)}
-.item-list h3 em {border:1px solid #ffc9778a;color:#ffda86;border-radius:.22rem;font:500 .75rem/1.4 system-ui;padding:0 .28rem;letter-spacing:0}
+.item-list h3 em {border:1px solid #ffc9778a;color:#ffda86;border-radius:.22rem;font:500 .75rem/1.4 var(--sans);padding:0 .28rem;letter-spacing:0}
 .item-list .item-art {width:3.45rem;height:3.45rem;flex:none;position:relative;border:1px solid #bda171;border-radius:.38rem;box-shadow:0 2px .55rem #030d1866}
 .item-art svg {border-radius:inherit}
 .item-art kbd {position:absolute;bottom:-.24rem;right:-.16rem;background:#081420;border:1px solid #c1b495;color:#ffe9bb;border-radius:.19rem;

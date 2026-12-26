@@ -134,7 +134,7 @@ function terrain(ctx:Ctx,role?:Role) {
     ctx.textAlign='center'
     ctx.textBaseline='middle'
     ctx.lineJoin='round'
-    ctx.font='bold '+Math.round(s*.049)+'px system-ui, sans-serif'
+    ctx.font='bold '+Math.round(s*.049)+'px system-ui, "Noto Sans CJK SC", Brush, sans-serif'
     ctx.strokeStyle='#081d2d'
     ctx.lineWidth=s*.018
     for(const [i,name] of ['对抗路','中路','发育路'].entries()) {

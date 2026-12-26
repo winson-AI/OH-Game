@@ -11,7 +11,7 @@ dialog h2:before,dialog h2:after {content:"";width:5rem;height:1px;background:li
 dialog h2:after {transform:scaleX(-1)}
 dialog p {color:#c5d5df;line-height:1.8;font-size:.94rem}
 dialog h3 {font:600 1.1rem var(--serif);color:#f9d99b;margin-bottom:.34rem;letter-spacing:.04em}
-dialog small {font:400 .85rem system-ui,sans-serif;color:#a8bacb;margin-left:.75rem}
+dialog small {font:400 .85rem var(--sans);color:#a8bacb;margin-left:.75rem}
 .panel-tabs {display:flex;margin:1.15rem auto 1.65rem;border-bottom:1px solid var(--line)}
 .panel-tabs button {flex:1;letter-spacing:.14em;color:#bdccdc;padding:.72rem .3rem}
 .panel-tabs button[aria-pressed=true] {color:var(--gold);background:linear-gradient(transparent,#dac28924);box-shadow:inset 0 -2px var(--gold)}
@@ -32,7 +32,7 @@ dialog small {font:400 .85rem system-ui,sans-serif;color:#a8bacb;margin-left:.75
 .control-list section {display:grid;grid-template-columns:5rem 5rem 1fr;gap:.85rem;align-items:center;padding:.96rem 0;border-bottom:1px solid #68809e44}
 .control-list section:last-child {border:0}
 .control-list h3 {margin:0}
-.control-list kbd {text-align:center;background:#092031;border:1px solid #8fabb376;border-radius:.28rem;padding:.24rem;font:500 .97rem sans-serif;color:#eeebdd}
+.control-list kbd {text-align:center;background:#092031;border:1px solid #8fabb376;border-radius:.28rem;padding:.24rem;font:500 .97rem var(--sans);color:#eeebdd}
 .empty {text-align:center;padding:3rem 0}
 .empty .icon {color:var(--gold);margin-bottom:1rem}
 .totals,.pause-info,.end-note,.exit-note {color:#cfdeeb;text-align:center;margin:1.15rem 0 1.6rem}

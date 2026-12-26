@@ -53,6 +53,20 @@ test('allied heroes can pass a player who released the stick without pushing the
   }
 })
 
+test('an enemy dash deals damage without shoving a stationary joystick player', () => {
+  const g = new Game(0, 4)
+  const player = g.player
+  Object.assign(player, { x: 705, y: 535 })
+  g.attackInRange('structure')
+  g.direction({ x: 0, y: 0 }, 'joystick')
+  for (let i = 0; i < 250; i++) {
+    g.tick(.05)
+    assert.deepEqual([player.x, player.y], [705, 535])
+  }
+  assert.ok(player.stats.taken > 0)
+  assert.ok(Math.hypot(g.enemy.x-player.x,g.enemy.y-player.y) >= player.radius+g.enemy.radius-3.01)
+})
+
 test('a touch attack hits at the edge of range but never follows a retreating target', () => {
   const g = duel(0)
   const a = g.player

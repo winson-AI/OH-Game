@@ -101,7 +101,10 @@ async function joystick(page, size) {
   for (const [selector, , hint] of actions) {
     const before = await position(page)
     const button = await center(selector, 2)
-    const push = size === 1 ? { ...origin, x: origin.x + 4 } : { ...origin, y: origin.y - 4 }
+    // Stay inside the duel base when checking input in isolation. Walking
+    // straight down the lane can invite a hostile dash during a slow run.
+    const dy = size === 1 && selector === '.tower-attack' ? 4 : -4
+    const push = { ...origin, y: origin.y + dy }
     await send('touchStart', origin)
     await send('touchMove', push)
     await send('touchStart', push, button)
@@ -183,7 +186,11 @@ try {
       await check(name, touch, page => play(page, size, touch))
     }
   }
-  await check('siege', false, page => checkSiege(page, output))
+  await check('siege', false, async page => {
+    const result = await checkSiege(page, output)
+    if (checkout) assert.equal(result.staleMiss, false, 'A successful target switch left the old warning on screen')
+    return result
+  })
   await check('fight', false, page => measureFight(page, output))
   assert.deepEqual(failed, [], 'Failed playtests: ' + failed.join(', '))
 } finally {

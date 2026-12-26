@@ -4,12 +4,13 @@
   --gold:#f6d699;
   --ivory:#ffefd0;
   --line:rgba(218,184,124,.45);
-  --serif:"Songti SC",STSong,"Noto Serif CJK SC","SimSun",serif;
+  --serif:"Songti SC",STSong,"Noto Serif CJK SC","SimSun",Brush,serif;
+  --sans:"PingFang SC","Microsoft YaHei",system-ui,"Noto Sans CJK SC",Brush,sans-serif;
   --brush:Brush,"Kaiti SC",KaiTi,var(--serif);
   --margin:6.1vw;
   --header:9.4vh;
   --footer:21.5vh;
-  font:clamp(12px,min(1.16vw,1.94vh),24px)/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font:clamp(12px,min(1.16vw,1.94vh),24px)/1.5 var(--sans);
   background:#06131d;
   color:#f3f2eb;
 }

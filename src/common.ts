@@ -26,6 +26,13 @@ export function notify(message: string) {
   status.classList.add('show')
   clearTimeout(timer)
   timer = window.setTimeout(() => status.classList.remove('show'), 1800)
+  const current = timer
+  // A later success can dismiss its own warning, never a newer notification.
+  return () => {
+    if (timer !== current) return
+    clearTimeout(current)
+    status.classList.remove('show')
+  }
 }
 
 export function remember(key:string, value:string) {

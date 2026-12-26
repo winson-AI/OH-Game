@@ -24,7 +24,7 @@ dialog.plan-editor {width:min(96vw,56rem)}
 }
 .plan-select select {
   display:block;appearance:none;cursor:pointer;width:100%;height:2.25rem;
-  font:500 .96rem/1.25 system-ui,sans-serif;color:#f6f3ea;
+  font:500 .96rem/1.25 var(--sans);color:#f6f3ea;
   padding:0 1.65rem 0 .72rem;background:#071827b8;border:1px solid #99b7d042;border-radius:.22rem
 }
 .plan-select select:hover,.plan-select select:focus-visible {border-color:var(--team);background:#172c40}

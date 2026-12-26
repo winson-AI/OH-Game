@@ -102,7 +102,7 @@ function stoneRoad(ctx:Ctx,rng:Rng,path:Point[],lane:number) {
     ctx.rotate(-dir)
     oval(ctx,0,0,42,42,'#46635c',trim,3)
     oval(ctx,0,0,35,35,undefined,'#aebea5',2)
-    ctx.font='bold 42px serif'
+    ctx.font='bold 42px "Noto Serif CJK SC", Brush, serif'
     ctx.textAlign='center'
     ctx.textBaseline='middle'
     ctx.fillStyle='#fbe9b0'

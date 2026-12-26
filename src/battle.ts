@@ -433,10 +433,17 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     if(grip) return false
     return marking || (e.pointerType==='mouse' && !touchOnly())
   }
+  let dismissMiss:(()=>void)|undefined
   function attack(kind:'unit'|'structure') {
     pendingCamp=-1
     game.attackInRange(kind)
-    if(p.hp>0 && !p.focus) notify(kind==='structure'?'射程内没有可攻击的敌塔或水晶':'射程内没有敌人或野怪')
+    if(p.hp<=0) return
+    if(p.focus) {
+      dismissMiss?.()
+      dismissMiss=undefined
+    } else {
+      dismissMiss=notify(kind==='structure'?'射程内没有可攻击的敌塔或水晶':'射程内没有敌人或野怪')
+    }
   }
   function recall() {
     if(game.recall()) {

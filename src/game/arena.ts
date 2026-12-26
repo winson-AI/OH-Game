@@ -97,7 +97,7 @@ function nameplate(ctx:Ctx,u:Unit,scale:number,selected:'player'|'observer'|unde
     ctx.textAlign='center'
     ctx.fillStyle='#ffffff'
     ctx.lineWidth=3
-    ctx.font=compact?'700 12px system-ui,sans-serif':'700 14px system-ui,sans-serif'
+    ctx.font='700 '+(compact?12:14)+'px system-ui, "Noto Sans CJK SC", Brush, sans-serif'
     if(selected&&(teamMode||selected==='observer'))ctx.fillStyle='#fff5b6'
     if(monster)ctx.fillStyle=fill
     const name=hero?(selected==='player'&&teamMode?'我 · ':'')+heroes[u.hero].name:
@@ -585,7 +585,7 @@ export class Arena {
       if(u.hp<=0&&u.kind==='monster') {
         ctx.save()
         ctx.textAlign='center'
-        ctx.font='bold 18px system-ui'
+        ctx.font='bold 18px system-ui, "Noto Sans CJK SC", Brush, sans-serif'
         ctx.strokeStyle='#182836'
         ctx.lineWidth=4
         ctx.fillStyle=campColors[campOf(u)].gem

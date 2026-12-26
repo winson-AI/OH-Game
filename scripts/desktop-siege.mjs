@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert'
 import { join } from 'node:path'
 
 // Duel mode has no live per-player damage table. Read the current match from
-// the attack handler's debugger scope without changing the bundle or the clock.
+// the attack handler's debugger scope without changing battle state.
 async function observeMatch(cdp) {
   const props = objectId => cdp.send('Runtime.getProperties', {objectId, ownProperties:true})
   const handler = await cdp.send('Runtime.evaluate', {expression:"document.querySelector('.attack').onpointerdown"})
@@ -30,17 +30,22 @@ async function observeMatch(cdp) {
 
 export async function checkSiege(page, outputDir) {
   for (const selector of ['.mode', '[data-size="1"]', '[data-spectator=false]', '.confirm-mode',
-    '.card[data-hero="1"]', '.start']) await page.locator(selector).click()
+    '.card[data-hero="1"]']) await page.locator(selector).click()
+  // Keep the narrow attack window reproducible on software GPUs. Only this
+  // separate duel advances in fixed steps. Never use its timing for FPS.
+  const start = Date.now()
+  await page.clock.install({time: start})
+  await page.clock.pauseAt(start + 2000)
+  await page.keyboard.press('Enter')
   const cdp = await page.context().newCDPSession(page)
   try {
     const read = await observeMatch(cdp)
     const until = async (predicate, allowFlight = false) => {
-      const end = Date.now() + 45000
-      for (;;) {
+      for (let frame = 0; ; frame++) {
         const state = await read()
         if (predicate(state)) return state
-        assert(Date.now() < end && (state.hp > 0 || allowFlight), 'Duel stalled or player died: ' + JSON.stringify(state))
-        await page.waitForTimeout(45)
+        assert(frame < 180 && (state.hp > 0 || allowFlight), 'Duel stalled or player died: ' + JSON.stringify(state))
+        await page.clock.fastForward(50)
       }
     }
 
@@ -53,8 +58,11 @@ export async function checkSiege(page, outputDir) {
     await keys.up('w')
     await page.mouse.move(228, 388)
     await until(s => s.x >= 1420)
+    await keys.press('k')
+    assert.match(await page.locator('#status.show').textContent(), /敌塔或水晶/)
     await keys.press('j')
     const unit = await read()
+    const staleMiss = await page.locator('#status.show').count() > 0
     assert.equal(unit.command, 'unit')
     assert.match(unit.target, /^(hero|minion|ranged)$/)
     const fired = await until(s => s.id === unit.id && s.cooldown > unit.cooldown)
@@ -72,7 +80,7 @@ export async function checkSiege(page, outputDir) {
     // A projectile already in flight can land just after the tower kills us.
     const hit = await until(s => s.towerDamage > tower.towerDamage && s.towerHp < tower.towerHp, true)
     await page.screenshot({path:join(outputDir, 'duel-siege.jpg')})
-    return {unit, fired, unitHit, tower, hit}
+    return {staleMiss, unit, fired, unitHit, tower, hit}
   } finally {
     await cdp.detach()
   }
