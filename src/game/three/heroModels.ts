@@ -37,6 +37,22 @@ function findClips(clips:readonly AnimationClip[]):Template['clips'] {
   }
 }
 
+// Three's stock shader fetches four bone matrices per vertex. Nearly all
+// vertices in the bundled rigs use only one. Keep the original position,
+// tangent and normal calculations, and every nonzero influence.
+function skipUnusedBones(material:Material) {
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader.replace('#include <skinbase_vertex>',`
+      #ifdef USE_SKINNING
+        mat4 boneMatX = getBoneMatrix(skinIndex.x);
+        mat4 boneMatY = skinWeight.y == 0.0 ? boneMatX : getBoneMatrix(skinIndex.y);
+        mat4 boneMatZ = skinWeight.z == 0.0 ? boneMatX : getBoneMatrix(skinIndex.z);
+        mat4 boneMatW = skinWeight.w == 0.0 ? boneMatX : getBoneMatrix(skinIndex.w);
+      #endif
+    `)
+  }
+}
+
 function release(root:Object3D) {
   const materials=new Set<Material>()
   const textures=new Set<Texture>()
@@ -100,6 +116,7 @@ export class HeroModels {
     let actor=this.actors.get(unit)
     if(!actor) {
       actor=this.create(template,time)
+      actor.root.traverse(node=>{if(node instanceof SkinnedMesh) node.userData.actor=unit})
       this.actors.set(unit,actor)
     }
     actor.lastSeenFrame=this.frame
@@ -191,6 +208,12 @@ export class HeroModels {
     }).then(data=>this.disposed?undefined:this.loader.parseAsync(data,'')).then((gltf:GLTF|undefined)=>{
       if(!gltf) return
       if(this.disposed) { release(gltf.scene); return }
+      gltf.scene.traverse(node=>{
+        if(node instanceof SkinnedMesh) {
+          if(Array.isArray(node.material)) node.material.forEach(skipUnusedBones)
+          else skipUnusedBones(node.material)
+        }
+      })
       const bounds=new Box3().setFromObject(gltf.scene)
       const height=bounds.max.y-bounds.min.y
       if(!Number.isFinite(height)||height<.01) {

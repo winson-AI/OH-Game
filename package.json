@@ -10,7 +10,8 @@
     "dev": "vite --host 127.0.0.1",
     "start": "npm run dev",
     "build": "tsc --noEmit && vite build",
-    "build:heroes": "node scripts/heroes/build.mjs",
+    "build:heroes": "node scripts/heroes/build.mjs && npm run build:hero-detail",
+    "build:hero-detail": "node --experimental-strip-types scripts/heroes/detail.mjs",
     "build:pages": "npm run build -- --config vite.pages.config.mjs",
     "build:portable": "tsc --noEmit && node desktop/portable.mjs",
     "build:desktop": "npm run build:portable && node desktop/installers.mjs",
@@ -40,6 +41,7 @@
     "@playwright/test": "^1.66.1",
     "@types/three": "0.188.0",
     "json5": "^2.2.3",
+    "meshoptimizer": "1.1.1",
     "typescript": "~5.9",
     "vite": "^7.3.8"
   },

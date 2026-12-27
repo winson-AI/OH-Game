@@ -1,7 +1,8 @@
-import { InstancedMesh, Matrix4, SkinnedMesh, type BufferGeometry, type OrthographicCamera, type Scene } from 'three'
+import { InstancedMesh, Matrix4, Mesh, SkinnedMesh, type BufferGeometry, type OrthographicCamera, type Scene } from 'three'
 import { board } from '../art.ts'
 import { terrainAtlas, terrainBounds } from '../terrain.ts'
 import type { FieldFrame } from './field.ts'
+import { smallTriangles } from './heroDetail.ts'
 
 // The portable game must work from file://. Import the compiled kernel as a
 // data URL, with no fetch or additional server. See scripts/build-raster.sh.
@@ -56,6 +57,7 @@ export class SoftwareField {
   private model=new Matrix4()
   private bone=new Matrix4()
   private geometries=new WeakMap<BufferGeometry,Geometry>()
+  private distant=new WeakMap<BufferGeometry,Geometry>()
 
   private allocate(words:number) {
     const offset=this.next
@@ -64,17 +66,35 @@ export class SoftwareField {
     return offset*4
   }
 
-  private geometry(g:BufferGeometry) {
-    let record=this.geometries.get(g)
+  private geometry(g:BufferGeometry,small=false):Geometry {
+    const cache=small?this.distant:this.geometries
+    let record=cache.get(g)
     if(record) return record
+    const lod=small?smallTriangles(g):undefined
+    if(small&&!lod) {
+      const original=this.geometry(g)
+      cache.set(g,original)
+      return original
+    }
     const {position,normal,color,skinIndex,skinWeight}=g.attributes
-    const n=position.count, count=g.index?.count??n
-    if(!normal||n>16384||count%3!==0) throw new Error('Unsupported triangle mesh')
+    const size=position.count,count=lod?.length??g.index?.count??size
+    if(!normal||normal.count!==size||size>16384||count%3!==0) throw new Error('Unsupported triangle mesh')
+    if(skinIndex&&(!skinWeight||skinIndex.itemSize!==4||skinWeight.itemSize!==4||
+      skinIndex.count!==size||skinWeight.count!==size||!color||color.count!==size))
+      throw new Error('Expected skinned, vertex-coloured geometry')
+    const remap=lod?new Int32Array(size).fill(-1):undefined
+    let n=remap?0:size
+    if(lod&&remap) for(const i of lod) {
+      if(i>=size) throw new Error('Invalid detail index')
+      if(remap[i]===-1) remap[i]=n++
+    }
     const v=this.allocate(n*stride),indices=this.allocate(count)
     const f=this.floats,u=this.words
     let bones=0
-    for(let j=0;j<n;j++) {
-      const off=v/4+j*stride
+    for(let j=0;j<size;j++) {
+      const dest=remap?remap[j]:j
+      if(dest<0) continue
+      const off=v/4+dest*stride
       f[off]=position.getX(j)
       f[off+1]=position.getY(j)
       f[off+2]=position.getZ(j)
@@ -88,18 +108,19 @@ export class SoftwareField {
       }
       if(skinIndex&&skinWeight) for(let k=0;k<4;k++) {
         const joint=skinIndex.getComponent(j,k)
+        if(!Number.isInteger(joint)||joint<0||joint>=capacity) throw new Error('Invalid bone index')
         f[off+9+k]=skinWeight.getComponent(j,k)
         u[off+13+k]=joint
         bones=Math.max(bones,joint+1)
       }
     }
     for(let j=0;j<count;j++) {
-      const i=g.index?g.index.getX(j):j
+      const i=lod&&remap?remap[lod[j]]:g.index?g.index.getX(j):j
       if(!Number.isInteger(i)||i<0||i>=n) throw new Error('Invalid triangle index')
       u[indices/4+j]=i
     }
     record={v,n,indices,count,bones}
-    this.geometries.set(g,record)
+    cache.set(g,record)
     return record
   }
 
@@ -114,11 +135,17 @@ export class SoftwareField {
     }
   }
 
-  private heroes(scene:Scene) {
+  private heroes(scene:Scene,frame:FieldFrame) {
     scene.updateMatrixWorld()
     scene.traverseVisible(mesh=>{
-      if(!(mesh instanceof SkinnedMesh)) return
-      const g=this.geometry(mesh.geometry)
+      if(!(mesh instanceof Mesh)) return
+      // Unsupported replacement assets must stay visible on the original
+      // WebGL renderer instead of losing props or texture information.
+      if(!(mesh instanceof SkinnedMesh)||Array.isArray(mesh.material)||mesh.material.map||
+        mesh.material.transparent||mesh.morphTargetInfluences?.length)
+        throw new Error('Custom material or geometry needs WebGL')
+      const distant=frame.light&&!frame.close&&mesh.userData.actor!==frame.focus
+      const g=this.geometry(mesh.geometry,distant)
       const skeleton=mesh.skeleton
       if(!g.bones||g.bones>skeleton.bones.length||skeleton.bones.length>capacity)
         throw new Error('Unsupported hero skeleton')
@@ -128,7 +155,7 @@ export class SoftwareField {
           .multiply(skeleton.boneInverses[i]).multiply(mesh.bindMatrix)
         this.bone.toArray(this.floats,this.matrices/4+i*16)
       }
-      const metal=!Array.isArray(mesh.material)&&mesh.material.metalness>.25
+      const metal=mesh.material.metalness>.25
       this.api.skin(g.v,g.n,g.indices,g.count,this.matrices,metal ? .24 : .026)
     })
   }
@@ -150,7 +177,7 @@ export class SoftwareField {
     this.api.begin(sw,sh,this.rgba,this.z,this.camera)
     this.batch(batch)
     if(effects!==batch) this.batch(effects)
-    this.heroes(heroes)
+    this.heroes(heroes,frame)
     layer.putImageData(this.image,0,0)
 
     // The map texture is already authored in the orthographic camera basis.

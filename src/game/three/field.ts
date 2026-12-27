@@ -68,6 +68,7 @@ export class ThreeField {
   private surface?:Surface
   private cpu?:SoftwareField
   private keepWebGL=false
+  private readonly desktop=matchMedia('(any-pointer: fine)')
 
   constructor(ground:HTMLCanvasElement,lost:()=>void) {
     const layer=document.createElement('canvas')
@@ -90,8 +91,10 @@ export class ThreeField {
     const fill=new DirectionalLight(0xd6f6ff,1.18)
     fill.position.set(.65,.55,.92)
     this.batch.scene.add(new HemisphereLight(0xe5f6ff,0x967cb3,1.64),sun,fill)
-    this.lost=lost
-    layer.addEventListener('webglcontextlost',lost)
+    // The browser may reclaim the detached GL canvas while the independent
+    // CPU surface is active. Only a loss on the active backend ends 3D.
+    this.lost=()=>{if(!this.cpu) lost()}
+    layer.addEventListener('webglcontextlost',this.lost)
     ground.after(layer)
   }
 
@@ -108,8 +111,10 @@ export class ThreeField {
       } catch { this.keepWebGL=true }
     }
     const batch=light?this.lightBatch:this.batch
-    // Keep projectile, beam and spell geometry at full detail on the CPU.
-    const effectsBatch=this.cpu?this.batch:batch
+    // On desktops simplify scenery first, leaving rigs and spells intact.
+    // A software driver falling back to WebGL still needs its low-cost path.
+    const fullActors=this.cpu!==undefined||(!this.software&&this.desktop.matches)
+    const effectsBatch=fullActors?this.batch:batch
     const {width,height}=canvas
     // Keep the HUD and picking independent of the 3D backing store. The CPU
     // path adjusts its supersampling separately, not its CSS resolution.
@@ -134,14 +139,12 @@ export class ThreeField {
         drawStructure(batch,u,t,light,behind)
       } else if(u.hp>0) {
         if((u.kind==='minion'||u.kind==='ranged')&&!visible(u.x,u.y,85)) continue
-        // All visible rigs stay active in the software path. WebGL's light
-        // mode keeps the tracked hero's rig while simplifying the rest.
-        const detailed=this.cpu || !light || (size===10&&u===focus)
+        const detailed=fullActors || !light || (size===10&&u===focus)
         if(u.kind==='hero'&&detailed&&this.heroModels.tryPose(u,t)) continue
         drawActor(batch,u,t,light)
       }
     }
-    drawCombat(effectsBatch,shots,effects,t,light&&!this.cpu)
+    drawCombat(effectsBatch,shots,effects,t,light&&!fullActors)
     batch.upload()
     if(effectsBatch!==batch) effectsBatch.upload()
     if(this.cpu) {
@@ -153,10 +156,7 @@ export class ThreeField {
         this.cpu.canvas.replaceWith(renderer.domElement)
         this.cpu=undefined
         this.keepWebGL=true
-        if(effectsBatch!==batch) {
-          drawCombat(batch,shots,effects,t,light)
-          batch.upload()
-        }
+        if(renderer.getContext().isContextLost()) throw new Error('WebGL 2 unavailable')
       }
     }
     if(renderer.domElement.width!==rw||renderer.domElement.height!==rh) renderer.setSize(rw,rh,false)
@@ -170,6 +170,7 @@ export class ThreeField {
       batch.scene.overrideMaterial=null
     }
     renderer.render(batch.scene,camera)
+    if(effectsBatch!==batch) renderer.render(effectsBatch.scene,camera)
     this.heroModels.render(renderer,camera)
   }
 
