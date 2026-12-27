@@ -334,7 +334,7 @@ export class Arena {
   light = false
   lowResolution = false
   private readonly canvas: HTMLCanvasElement
-  private readonly ctx: Ctx
+  private overlay?:Ctx
   private lens=board.duel
   private camera = project(550,500)
   private zoom = 1
@@ -351,7 +351,14 @@ export class Arena {
 
   constructor(canvas:HTMLCanvasElement) {
     this.canvas=canvas
-    this.ctx=canvas.getContext('2d')!
+  }
+
+  // The first getContext fixes the canvas backing store. Wait until the 3D
+  // context is known. A software GL driver can otherwise have to rasterize
+  // thousands of tiny HUD paths through its emulated GPU as well.
+  private get ctx() {
+    return this.overlay??=this.canvas.getContext('2d',
+      this.field?.software ? {willReadFrequently:true} : undefined)!
   }
 
   get viewMode():ViewMode {return this.field ? this.closeUp?'close':'3d' : '2d'}
@@ -545,7 +552,10 @@ export class Arena {
         const b=brushAt(u)
         if(b)frontBrush.add(b)
       }
-      reeds(ctx,brushes.filter(b=>!frontBrush.has(b)&&onScreen(project(b.x,b.y),b.rx+52)),game.time)
+      // Lightweight 3D already draws these blades in the terrain batch. Keep
+      // the foreground layer for occupied brush so cover remains readable.
+      if(!this.light||!this.field)
+        reeds(ctx,brushes.filter(b=>!frontBrush.has(b)&&onScreen(project(b.x,b.y),b.rx+52)),game.time)
     }
     if(limited) {
       this.fog??=new Fog()

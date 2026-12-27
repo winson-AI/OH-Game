@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { InstancedMesh, Matrix4, OrthographicCamera, Vector3 } from 'three'
-import { surfaceAt, surfaceGeometry } from '../src/game/three/surface.ts'
+import { surfaceAt, surfaceGeometry, terrainWindow } from '../src/game/three/surface.ts'
+import { terrainBounds } from '../src/game/terrain.ts'
 import { camps, paths } from '../src/game/map.ts'
 import { board } from '../src/game/art.ts'
 import { aimCamera } from '../src/game/three/field.ts'
@@ -43,6 +44,56 @@ test('large waves grow a shared instance buffer without dropping poses or leavin
   assert.equal(mesh.visible,false)
   b.dispose()
   assert.equal(b.scene.children.length,0)
+})
+
+test('light batches reduce tessellation but retain the same poses, colors and animated parts',()=>{
+  const full=new Batch(),light=new Batch(true)
+  const draw=(batch:Batch)=>{
+    batch.begin()
+    batch.pose(16,3,22,.55)
+    for(const shape of ['ball','cone','taper','cylinder','ring','gem','box','ribbon'] as const) {
+      batch.beam(shape,'#55bbee',0,1,0,12,5,4,3)
+    }
+    batch.upload()
+    return batch.scene.children as InstancedMesh[]
+  }
+  const normal=draw(full),reduced=draw(light)
+  const triangles=(parts:InstancedMesh[])=>parts.reduce((n,p)=>n+(p.geometry.index?.count??p.geometry.attributes.position.count)/3,0)
+  assert.equal(reduced.length,8)
+  assert.ok(triangles(reduced)<triangles(normal)*.5)
+  for(const [i,part] of reduced.entries()) {
+    assert.equal(part.count,1)
+    assert.deepEqual(part.instanceMatrix.array.slice(0,16),normal[i].instanceMatrix.array.slice(0,16))
+    assert.deepEqual(part.instanceColor!.array.slice(0,3),normal[i].instanceColor!.array.slice(0,3))
+  }
+  full.dispose()
+  light.dispose()
+})
+
+for(const mode of ['team','duel'] as const) test(`3D ${mode} terrain covers the viewport on pans, aspect changes and cuts`,()=>{
+  const g=surfaceGeometry(mode), bounds=terrainBounds[mode]
+  const {widthSegments:cols,heightSegments:rows}=g.parameters
+  const index=g.index!,original=index.array.slice()
+  const update=terrainWindow(g,mode)
+  for(const [cx,cy,w,h] of [[.5,.5,1320,720],[0,0,580,1260],[1,1,1800,680],[.2,.8,970,1230],[.5,.5,12000,12000]]) {
+    const x=bounds.width*cx,y=bounds.height*cy
+    const center={x:x+bounds.x,y:y+bounds.y}
+    update(center,w,h)
+    const revision=index.version
+    update(center,w,h)
+    assert.equal(index.version,revision)
+    const count=g.drawRange.count
+    if(w===1320) assert.ok(count<original.length/3)
+    if(w===12000) assert.deepEqual(index.array.slice(0,count),original)
+    const starts=new Set<number>()
+    for(let i=0;i<count;i+=6) starts.add(index.array[i])
+    for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
+      if((i+1)*bounds.width/cols<x-w/2 || i*bounds.width/cols>x+w/2) continue
+      if((j+1)*bounds.height/rows<y-h/2-29 || j*bounds.height/rows>y+h/2+29) continue
+      assert.ok(starts.has(j*(cols+1)+i),`missing tile ${i},${j}`)
+    }
+  }
+  g.dispose()
 })
 
 test('the river leaves bridges and camps dry and the 3D shoreline descends to the sea',()=>{

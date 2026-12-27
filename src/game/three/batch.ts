@@ -1,24 +1,25 @@
 import {
   BoxGeometry, Color, ConeGeometry, CylinderGeometry, DynamicDrawUsage, Euler,
   InstancedMesh, Matrix4, MeshStandardMaterial, OctahedronGeometry, Quaternion, Scene, SphereGeometry, TorusGeometry, Vector3,
-  type BufferGeometry,
+  ShaderMaterial, type BufferGeometry,
 } from 'three'
 
 export type Shape = 'box'|'ball'|'gem'|'cone'|'cylinder'|'taper'|'ring'|'ribbon'
 
-function geometry(shape:Shape):BufferGeometry {
+function geometry(shape:Shape,light:boolean):BufferGeometry {
+  const sides=light?7:12
   switch(shape) {
     case 'box': return new BoxGeometry()
-    case 'ball': return new SphereGeometry(.5,12,8)
+    case 'ball': return new SphereGeometry(.5,light?7:12,light?4:8)
     case 'gem': return new OctahedronGeometry(.5)
-    case 'cone': return new ConeGeometry(.5,1,12)
-    case 'cylinder': return new CylinderGeometry(.5,.5,1,12)
-    case 'taper': return new CylinderGeometry(.31,.5,1,12)
-    case 'ring': return new TorusGeometry(.46,.04,5,24).rotateX(-Math.PI/2).scale(1,12.5,1)
+    case 'cone': return new ConeGeometry(.5,1,sides)
+    case 'cylinder': return new CylinderGeometry(.5,.5,1,sides)
+    case 'taper': return new CylinderGeometry(.31,.5,1,sides)
+    case 'ring': return new TorusGeometry(.46,.04,light?3:5,light?16:24).rotateX(-Math.PI/2).scale(1,12.5,1)
     case 'ribbon': {
       // A closed, thin cloth strip. Beam start is the wide root (local -Y),
       // and its rounded, narrower end curves away from the straight chord.
-      const strip=new CylinderGeometry(.26,.48,1,10,8)
+      const strip=new CylinderGeometry(.26,.48,1,light?5:10,light?3:8)
       const points=strip.getAttribute('position')
       for(let i=0;i<points.count;i++) {
         const t=points.getY(i)+.5
@@ -33,12 +34,39 @@ function geometry(shape:Shape):BufferGeometry {
 
 const up = new Vector3(0,1,0)
 
+// Small on-screen pieces only need directional and sky light. Compute them
+// once per vertex, keeping world-space normals correct on stretched beams.
+function vertexLight() {
+  return new ShaderMaterial({
+    vertexShader:`
+      varying vec3 lit;
+      void main() {
+        mat3 m=mat3(instanceMatrix);
+        vec3 scale2=vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]));
+        vec3 n=normalize(m*(normal/scale2));
+        vec3 sky=mix(vec3(.16,.11,.08),vec3(.42,.48,.52),n.y*.5+.5);
+        float sun=max(0.,dot(n,normalize(vec3(-.48,1.,-.38))));
+        float fill=max(0.,dot(n,normalize(vec3(.65,.55,.92))));
+        lit=instanceColor*(sky+sun*vec3(.69,.60,.42)+fill*vec3(.25,.35,.38));
+        gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec3 lit;
+      void main() {
+        gl_FragColor=vec4(lit,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  })
+}
+
 // One dynamic instance buffer per primitive for the entire visible battlefield.
 // All transforms are in world units. Nothing here owns or changes game state.
 export class Batch {
   readonly scene = new Scene()
   private meshes = new Map<Shape,InstancedMesh>()
   private materials = new Map<Shape,MeshStandardMaterial>()
+  private simple?:ShaderMaterial
   private colors = new Map<string,Color>()
   private root = new Matrix4()
   private local = new Matrix4()
@@ -47,6 +75,10 @@ export class Batch {
   private direction = new Vector3()
   private rotation = new Quaternion()
   private angles = new Euler()
+
+  constructor(light=false) {
+    if(light) this.simple=vertexLight()
+  }
 
   begin() {
     for(const mesh of this.meshes.values()) mesh.count=0
@@ -86,7 +118,7 @@ export class Batch {
 
   private grow(shape:Shape,previous?:InstancedMesh) {
     const capacity=previous ? previous.count*2 : 128
-    let material=this.materials.get(shape)
+    let material=this.simple??this.materials.get(shape)
     if(!material) {
       const trim=shape==='ring'||shape==='cylinder'
       const crystal=shape==='gem'
@@ -97,7 +129,7 @@ export class Batch {
       })
       this.materials.set(shape,material)
     }
-    const mesh=new InstancedMesh(previous?.geometry??geometry(shape),material,capacity)
+    const mesh=new InstancedMesh(previous?.geometry??geometry(shape,!!this.simple),material,capacity)
     mesh.frustumCulled=false // visibility is already evaluated per unit, before batching
     mesh.count=previous?.count??0
     mesh.setColorAt(0,new Color())
@@ -135,5 +167,6 @@ export class Batch {
     this.scene.clear()
     for(const material of this.materials.values()) material.dispose()
     this.materials.clear()
+    this.simple?.dispose()
   }
 }

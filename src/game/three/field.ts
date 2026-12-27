@@ -56,9 +56,11 @@ function planarShadow() {
 }
 
 export class ThreeField {
+  readonly software:boolean
   private renderer:WebGLRenderer
   private camera=new OrthographicCamera(-1,1,1,-1,1,6200)
   private batch=new Batch()
+  private lightBatch=new Batch(true)
   private heroModels=new HeroModels()
   private shadow=planarShadow()
   private lost:()=>void
@@ -70,6 +72,9 @@ export class ThreeField {
     layer.setAttribute('aria-hidden','true')
     const gl=layer.getContext('webgl2',{alpha:false,antialias:true,depth:true,stencil:true})
     if(!gl||gl.isContextLost()) throw new Error('WebGL 2 unavailable')
+    const info=gl.getExtension('WEBGL_debug_renderer_info')
+    this.software=!!info && /SwiftShader|llvmpipe|softpipe|software rasterizer|Microsoft Basic Render/i.test(
+      gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
     this.renderer=new WebGLRenderer({canvas:layer,context:gl,alpha:false,stencil:true})
     this.renderer.setClearColor(0x12445a)
     this.renderer.outputColorSpace=SRGBColorSpace
@@ -89,7 +94,8 @@ export class ThreeField {
 
   paint(canvas:HTMLCanvasElement,frame:FieldFrame) {
     const {mode,size,t,light,close,center,w,h,units,obscured,shots,effects,focus,hover,watching}=frame
-    const {renderer,camera,batch}=this
+    const {renderer,camera}=this
+    const batch=light?this.lightBatch:this.batch
     const {width,height}=canvas
     // Only the WebGL backing store changes. Keep HUD, labels and picking at
     // their original scale even on software renderers in large fights.
@@ -106,12 +112,14 @@ export class ThreeField {
     }
     drawLandscape(batch,mode,visible,t,light)
     drawGrove(batch,mode,visible,t,light)
-    for(const u of obscured) drawStructure(batch,u,0,light,false)
+    for(const u of obscured) if(visible(u.x,u.y,225)) drawStructure(batch,u,0,light,false)
     for(const {x,y,u} of units) {
       if(u.kind==='tower'||u.kind==='core') {
+        if(!visible(u.x,u.y,225)) continue
         const behind=units.some(b=>b.u.kind==='hero'&&Math.abs(b.x-x)<78&&b.y<y&&b.y>y-165)
         drawStructure(batch,u,t,light,behind)
       } else if(u.hp>0) {
+        if((u.kind==='minion'||u.kind==='ranged')&&!visible(u.x,u.y,85)) continue
         // In large fights retain the followed character when adaptive
         // rendering reduces detail for the rest of the battlefield.
         const detailed=!light || (size===10&&u===focus)
@@ -123,6 +131,7 @@ export class ThreeField {
     batch.upload()
     renderer.clear()
     this.surface??=new Surface(mode)
+    this.surface.setView(center,w,h)
     this.surface.paint(renderer,camera,t,light,units,focus,hover,watching)
     if(!light) {
       batch.scene.overrideMaterial=this.shadow
@@ -140,6 +149,7 @@ export class ThreeField {
     this.surface?.dispose()
     this.heroModels.dispose()
     this.batch.dispose()
+    this.lightBatch.dispose()
     this.shadow.dispose()
     this.renderer.dispose()
     if(!this.renderer.getContext().isContextLost()) this.renderer.forceContextLoss()

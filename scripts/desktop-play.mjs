@@ -9,8 +9,10 @@ import { measureFight } from './desktop-fight.mjs'
 import { checkSiege } from './desktop-siege.mjs'
 
 const checkout = process.argv.includes('--checkout')
-const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
-const output = checkout ? 'test-results/checkout' : 'test-results/desktop'
+const candidate = checkout || process.argv.includes('--installed-candidate')
+const { version: sourceVersion } = JSON.parse(readFileSync('package.json', 'utf8'))
+const version = checkout ? sourceVersion : process.env.VERSION || sourceVersion
+const output = candidate ? 'test-results/checkout' : 'test-results/desktop'
 const file = checkout ? `release/github/OH-Game-${version}-offline.html` : process.env.GAME_FILE
 const digest = createHash('sha256').update(readFileSync(file)).digest('hex')
 if (!checkout) assert.equal(digest, process.env.HTML_HASH, 'Installed HTML differs from the published offline game')
@@ -143,7 +145,7 @@ const browser = await chromium.launch({
   channel: 'chrome',
   args: ['--enable-unsafe-swiftshader'],
 })
-const report = { version, checkout, os: process.platform, browser: browser.version(), digest, results: {} }
+const report = { version, checkout, candidate, os: process.platform, browser: browser.version(), digest, results: {} }
 const failed = []
 async function check(name, touch, run) {
   const page = await browser.newPage({
@@ -188,7 +190,7 @@ try {
   }
   await check('siege', false, async page => {
     const result = await checkSiege(page, output)
-    if (checkout) assert.equal(result.staleMiss, false, 'A successful target switch left the old warning on screen')
+    if (candidate) assert.equal(result.staleMiss, false, 'A successful target switch left the old warning on screen')
     return result
   })
   await check('fight', false, page => measureFight(page, output))

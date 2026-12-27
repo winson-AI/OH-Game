@@ -1,11 +1,11 @@
 import {
-  CanvasTexture, Color, Float32BufferAttribute, InstancedMesh, LinearFilter, Matrix4,
+  CanvasTexture, Color, DynamicDrawUsage, Float32BufferAttribute, InstancedMesh, LinearFilter, Matrix4,
   Mesh, PlaneGeometry, Scene, ShaderMaterial, type OrthographicCamera, type WebGLRenderer,
 } from 'three'
 import { board } from '../art.ts'
 import { terrainAtlas, terrainBounds } from '../terrain.ts'
 import { coastRadius, height, paths, width, type Mode } from '../map.ts'
-import type { Unit } from '../types.ts'
+import type { Point, Unit } from '../types.ts'
 
 function ramp(x:number) { return Math.max(0,Math.min(1,x)) }
 
@@ -42,6 +42,43 @@ export function surfaceGeometry(mode:Mode) {
   geo.setAttribute('water',new Float32BufferAttribute(water,1))
   geo.computeVertexNormals()
   return geo
+}
+
+// PlaneGeometry orders its two triangles per cell in rows. The atlas grid
+// already follows the camera axes, even on the rotated three-lane map.
+// Copy only visible row spans and keep a single indexed draw. Snap to tiles
+// so following a hero doesn't upload an index buffer on every small pan.
+export function terrainWindow(geometry:PlaneGeometry,mode:Mode) {
+  const {widthSegments:cols,heightSegments:rows}=geometry.parameters
+  const bounds=terrainBounds[mode]
+  const dx=bounds.width/cols,dy=bounds.height/rows
+  const index=geometry.index!.setUsage(DynamicDrawUsage)
+  const source=index.array.slice()
+  const tile=4
+  let left=-1,top=-1,right=-1,bottom=-1
+  return (center:Point,w:number,h:number)=>{
+    const x=center.x-bounds.x,y=center.y-bounds.y
+    // The orthographic projection shifts the coast and waves vertically by
+    // at most (45 + 2.2) * 0.6 pixels in atlas space. Include a full cell.
+    const l=Math.max(0,Math.floor((x-w/2-1)/(tile*dx))*tile)
+    const r=Math.min(cols,Math.ceil((x+w/2+1)/(tile*dx))*tile)
+    const t=Math.max(0,Math.floor((y-h/2-dy)/(tile*dy))*tile)
+    const b=Math.min(rows,Math.ceil((y+h/2+dy)/(tile*dy))*tile)
+    if(l===left&&r===right&&t===top&&b===bottom) return
+    left=l; right=r; top=t; bottom=b
+    let count=0
+    if(r>l) for(let row=t;row<b;row++) {
+      const start=(row*cols+l)*6,end=(row*cols+r)*6
+      index.array.set(source.subarray(start,end),count)
+      count+=end-start
+    }
+    geometry.setDrawRange(0,count)
+    index.clearUpdateRanges()
+    if(count) {
+      index.addUpdateRange(0,count)
+      index.needsUpdate=true
+    }
+  }
 }
 
 function floor(mode:Mode) {
@@ -108,12 +145,14 @@ function markers(capacity:number) {
 export class Surface {
   private scene=new Scene()
   private land:ReturnType<typeof floor>
+  readonly setView:ReturnType<typeof terrainWindow>
   private marks=markers(128)
   private pose=new Matrix4()
   private tint=new Color()
 
   constructor(mode:Mode) {
     this.land=floor(mode)
+    this.setView=terrainWindow(this.land.geometry,mode)
     this.scene.add(this.land,this.marks)
   }
 

@@ -417,7 +417,8 @@ export function combatText(ctx:Ctx,effects:Effect[],units:Unit[],taken:{x:number
     if(groups.size>8&&!important)continue
     const numeric=/^\d/.test(label)
     const size=(important&&numeric&&Number(label)>=135?25:important?18:16)+Math.sin(p*Math.PI)*2
-    ctx.font='900 '+size+'px system-ui, "Noto Sans CJK SC", Brush, sans-serif'
+    // Keep the pulse but let the browser reuse a small set of glyph sizes.
+    ctx.font='900 '+(Math.round(size*2)/2)+'px system-ui, "Noto Sans CJK SC", Brush, sans-serif'
     const w=ctx.measureText(label).width/2+4
     const sign=e.team===0?1:-1
     let x=pos.x+sign*(12+p*30)
