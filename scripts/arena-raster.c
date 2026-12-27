@@ -63,16 +63,18 @@ static inline void shade(Screen *s,Vec p,Vec n,Vec dye,float gloss){
 
 // Pixel centers in the orthographic projection have affine barycentrics.
 // Use the same visible surface for all actors, weapons, scenery and spells.
-static inline void triangle(const Screen *a,const Screen *b,const Screen *c){
+static inline void triangle(const Screen *a,const Screen *b,const Screen *c,int twoSided){
   float ax=a->pos.x,ay=a->pos.y,bx=b->pos.x,by=b->pos.y,cx=c->pos.x,cy=c->pos.y;
+  float det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+  // Screen Y points down. Match Three's FrontSide on solid primitives
+  // but keep both sides of the skinned costume, hair and cloth meshes.
+  if((!twoSided && det>=0) || __builtin_fabsf(det)<1.e-7f)return;
   int x0=(int)__builtin_ceilf(max(0,min(ax,min(bx,cx))));
   int x1=(int)__builtin_floorf(min(width-1,max(ax,max(bx,cx))));
   if(x1<x0)return;
   int y0=(int)__builtin_ceilf(max(0,min(ay,min(by,cy))));
   int y1=(int)__builtin_floorf(min(height-1,max(ay,max(by,cy))));
   if(y1<y0)return;
-  float det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
-  if(__builtin_fabsf(det)<1.e-7f)return;
   float inv=1/det;
   float ux=(cy-ay)*inv,uy=(ax-cx)*inv,vx=(ay-by)*inv,vy=(bx-ax)*inv;
   float z=a->pos.z,zu=b->pos.z-z,zv=c->pos.z-z;
@@ -90,9 +92,9 @@ static inline void triangle(const Screen *a,const Screen *b,const Screen *c){
   }
 }
 
-static void draw(const u32 *index,int count){
+static inline void draw(const u32 *index,int count,int twoSided){
   for(int i=0;i<count;i+=3)
-    triangle(&projected[index[i]],&projected[index[i+1]],&projected[index[i+2]]);
+    triangle(&projected[index[i]],&projected[index[i+1]],&projected[index[i+2]],twoSided);
 }
 
 void instances(const Vertex *vertices,int n,const u32 *index,int count,
@@ -109,7 +111,7 @@ void instances(const Vertex *vertices,int n,const u32 *index,int count,
       Vec norm=mul(m,(Vec){normal.x*sx,normal.y*sy,normal.z*sz},0);
       shade(projected+i,mul(m,vertices[i].pos,1),norm,tints[j],gloss);
     }
-    draw(index,count);
+    draw(index,count,0);
   }
 }
 
@@ -117,6 +119,11 @@ void skin(const Vertex *vertices,int n,const u32 *index,int count,
           const Matrix *bones,float gloss){
   for(int i=0;i<n;i++){
     const Vertex *v=vertices+i;
+    if(v->weights[0]==1 && !v->weights[1] && !v->weights[2] && !v->weights[3]){
+      const Matrix *bone=bones+v->joints[0];
+      shade(projected+i,mul(bone,v->pos,1),mul(bone,v->normal,0),v->color,gloss);
+      continue;
+    }
     Vec p={0},normal={0};
     for(int k=0;k<4;k++){
       float weight=v->weights[k];
@@ -127,5 +134,5 @@ void skin(const Vertex *vertices,int n,const u32 *index,int count,
     }
     shade(projected+i,p,normal,v->color,gloss);
   }
-  draw(index,count);
+  draw(index,count,1);
 }

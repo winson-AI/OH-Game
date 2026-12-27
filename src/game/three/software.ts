@@ -129,15 +129,15 @@ export class SoftwareField {
         this.bone.toArray(this.floats,this.matrices/4+i*16)
       }
       const metal=!Array.isArray(mesh.material)&&mesh.material.metalness>.25
-      this.api.skin(g.v,g.n,g.indices,g.count,this.matrices,metal?.24:.026)
+      this.api.skin(g.v,g.n,g.indices,g.count,this.matrices,metal ? .24 : .026)
     })
   }
 
-  paint(frame:FieldFrame,camera:OrthographicCamera,batch:Scene,heroes:Scene,rw:number,rh:number) {
+  paint(frame:FieldFrame,camera:OrthographicCamera,batch:Scene,effects:Scene,heroes:Scene,rw:number,rh:number) {
     const {canvas,ctx,layer}=this
     if(canvas.width!==rw||canvas.height!==rh) {canvas.width=rw;canvas.height=rh}
     const {mode,center,w,h,units,focus,hover,watching}=frame
-    const scale=Math.min(2,Math.sqrt(pixels/(rw*rh)))
+    const scale=Math.min(frame.light&&!frame.close?1.25:2,Math.sqrt(pixels/(rw*rh)))
     const sw=Math.floor(rw*scale),sh=Math.floor(rh*scale)
     if(!this.image||this.image.width!==sw||this.image.height!==sh) {
       layer.canvas.width=sw
@@ -149,6 +149,7 @@ export class SoftwareField {
     this.vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).toArray(this.floats,this.camera/4)
     this.api.begin(sw,sh,this.rgba,this.z,this.camera)
     this.batch(batch)
+    if(effects!==batch) this.batch(effects)
     this.heroes(heroes)
     layer.putImageData(this.image,0,0)
 

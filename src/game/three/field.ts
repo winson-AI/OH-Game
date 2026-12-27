@@ -107,15 +107,18 @@ export class ThreeField {
         renderer.domElement.replaceWith(this.cpu.canvas)
       } catch { this.keepWebGL=true }
     }
-    const batch=light&&!this.cpu?this.lightBatch:this.batch
+    const batch=light?this.lightBatch:this.batch
+    // Keep projectile, beam and spell geometry at full detail on the CPU.
+    const effectsBatch=this.cpu?this.batch:batch
     const {width,height}=canvas
-    // Only the WebGL backing store changes. Keep HUD, labels and picking at
-    // their original scale even on software renderers in large fights.
+    // Keep the HUD and picking independent of the 3D backing store. The CPU
+    // path adjusts its supersampling separately, not its CSS resolution.
     const budget=this.cpu?2073600:frame.lowResolution?460000:light?920000:close?3100000:2100000
     const factor=Math.min(1,Math.sqrt(budget/(width*height)))
     const rw=Math.max(1,Math.round(width*factor)),rh=Math.max(1,Math.round(height*factor))
     aimCamera(camera,center,w,h,mode)
     batch.begin()
+    if(effectsBatch!==batch) effectsBatch.begin()
     this.heroModels.beginFrame()
     const visible=(x:number,z:number,margin:number)=>{
       const p=board[mode].project(x,z)
@@ -131,24 +134,29 @@ export class ThreeField {
         drawStructure(batch,u,t,light,behind)
       } else if(u.hp>0) {
         if((u.kind==='minion'||u.kind==='ranged')&&!visible(u.x,u.y,85)) continue
-        // In large fights retain the followed character when adaptive
-        // rendering reduces detail for the rest of the battlefield.
+        // All visible rigs stay active in the software path. WebGL's light
+        // mode keeps the tracked hero's rig while simplifying the rest.
         const detailed=this.cpu || !light || (size===10&&u===focus)
         if(u.kind==='hero'&&detailed&&this.heroModels.tryPose(u,t)) continue
         drawActor(batch,u,t,light)
       }
     }
-    drawCombat(batch,shots,effects,t,light&&!this.cpu)
+    drawCombat(effectsBatch,shots,effects,t,light&&!this.cpu)
     batch.upload()
+    if(effectsBatch!==batch) effectsBatch.upload()
     if(this.cpu) {
       try {
-        this.cpu.paint(frame,camera,batch.scene,this.heroModels.visibleScene(),rw,rh)
+        this.cpu.paint(frame,camera,batch.scene,effectsBatch.scene,this.heroModels.visibleScene(),rw,rh)
         return
       } catch {
         // Unsupported custom geometry or a memory limit must not end a match.
         this.cpu.canvas.replaceWith(renderer.domElement)
         this.cpu=undefined
         this.keepWebGL=true
+        if(effectsBatch!==batch) {
+          drawCombat(batch,shots,effects,t,light)
+          batch.upload()
+        }
       }
     }
     if(renderer.domElement.width!==rw||renderer.domElement.height!==rh) renderer.setSize(rw,rh,false)
