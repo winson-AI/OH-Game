@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { AnimationMixer, Box3, SkinnedMesh, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { detailTable, geometryKey } from '../src/game/three/heroDetail.ts'
 
 const directory=fileURLToPath(new URL('../src/assets/models/',import.meta.url))
 const heroes=Array.from({length:10},(_,id)=>`hero-${id}.glb`)
@@ -26,6 +27,8 @@ test('all ten offline hero GLBs have aligned rigs, bounds and moving clips',asyn
   assert.deepEqual(readdirSync(directory).filter(name=>name.endsWith('.glb')).sort(),heroes,
     'one model per hero ID 0–9')
   const loader=new GLTFLoader()
+  const details=detailTable(readFileSync(new URL('../src/game/three/hero-indices.bin',import.meta.url)))
+  let totalVertices=0,smallVertices=0,indexBytes=0
   for(let id=0;id<10;id++) {
     const bytes=readFileSync(`${directory}/${heroes[id]}`)
     glbManifest(bytes,id)
@@ -46,6 +49,17 @@ test('all ten offline hero GLBs have aligned rigs, bounds and moving clips',asyn
     assert.ok(skins.length>0,`hero ${id}: skinned geometry`)
     for(const skin of skins) {
       const position=skin.geometry.getAttribute('position')
+      const key=geometryKey(skin.geometry)
+      assert.notEqual(key,undefined)
+      const compact=details.get(key!)
+      assert.ok(compact&&compact.length>0&&compact.length%3===0)
+      assert.ok(compact.every(i=>i<position.count))
+      assert.ok(compact.length<skin.geometry.index!.count)
+      assert.ok(position.count<=16384)
+      details.delete(key!)
+      totalVertices+=position.count
+      smallVertices+=new Set(compact).size
+      indexBytes+=4*(compact.length+skin.geometry.index!.count)
       const joints=skin.geometry.getAttribute('skinIndex')
       const weights=skin.geometry.getAttribute('skinWeight')
       assert.ok(position&&joints&&weights,`hero ${id}: skin attributes`)
@@ -86,4 +100,9 @@ test('all ten offline hero GLBs have aligned rigs, bounds and moving clips',asyn
       mixer.uncacheRoot(gltf.scene)
     }
   }
+  assert.equal(details.size,0,'every secondary mesh belongs to a shipped GLB')
+  assert.ok(smallVertices<totalVertices*.6)
+  // Both detail levels of all ten heroes must fit alongside framebuffers,
+  // transforms and instanced geometry in the per-match 32 MiB allocation.
+  assert.ok(68*(smallVertices+totalVertices)+indexBytes+18*1024**2 < 32*1024**2)
 })

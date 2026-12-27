@@ -82,7 +82,11 @@ static inline void triangle(const Screen *a,const Screen *b,const Screen *c,int 
     float u=(x0-ax)*ux+(y-ay)*uy,v=(x0-ax)*vx+(y-ay)*vy;
     int i=y*width+x0;
     for(int x=x0;x<=x1;x++,i++,u+=ux,v+=vx){
-      if(u<-.00001f || v<-.00001f || u+v>1.00001f)continue;
+      // Barycentric coordinates vary linearly along a scanline. Once past
+      // an edge and moving farther out, no later pixel can be inside.
+      if(u<-.00001f){if(ux<=0)break;continue;}
+      if(v<-.00001f){if(vx<=0)break;continue;}
+      if(u+v>1.00001f){if(ux+vx>.000001f)break;continue;}
       float d=z+u*zu+v*zv;
       if(image[i]&&d>=depth[i])continue;
       depth[i]=d;

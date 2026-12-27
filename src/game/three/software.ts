@@ -164,7 +164,9 @@ export class SoftwareField {
     const {canvas,ctx,layer}=this
     if(canvas.width!==rw||canvas.height!==rh) {canvas.width=rw;canvas.height=rh}
     const {mode,center,w,h,units,focus,hover,watching}=frame
-    const scale=Math.min(frame.light&&!frame.close?1.25:2,Math.sqrt(pixels/(rw*rh)))
+    // Keep the full output resolution under sustained pressure. Reserve
+    // supersampling for close-ups and frames with headroom.
+    const scale=Math.min(frame.light&&!frame.close?1:2,Math.sqrt(pixels/(rw*rh)))
     const sw=Math.floor(rw*scale),sh=Math.floor(rh*scale)
     if(!this.image||this.image.width!==sw||this.image.height!==sh) {
       layer.canvas.width=sw
