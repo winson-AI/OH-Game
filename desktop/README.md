@@ -24,6 +24,23 @@ For desktop installer builds, run `npx playwright install chromium --only-shell`
 
 ## Test an installed release
 
+### 10v10 on main
+
+[Installation and frame logs](https://github.com/winson-AI/OH-Game/actions/runs/52116157231) compare the published v1.3.3 with the source build on each runner. We installed both versions, verified the HTML checksums and played offline in Chrome. The Windows shortcuts and Ubuntu menu entry were checked separately. Each job ran the four match sizes with keyboard, mouse and simulated touch. Visual checks for close-ups and skill casts used a separate match.
+
+| Team fights | FPS, release → main | Lowest full second on main | Seconds above 30 FPS | P95 ms, release → main | Frames >50 ms on main |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Windows Server 2025 | 19.8 → 44.4 | 35 | 28/28 | 67 → 33 | 0/1568 |
+| Ubuntu 26.04 | 17.3 → 38.8 | 32 | 28/28 | 67 → 33 | 0/1379 |
+
+Each 1280 × 720 match used the default roster, Hard AI, Group tactics, 1× automatic spectator camera and adaptive 3D. The test ran for at least 90 seconds per build and required 20 seconds of team fights. Combat means three or more heroes on screen per side with recent hero damage. The game samples completed draw intervals after a three-second warm-up. Complete non-overlapping seconds are counted within each continuous fight. Shorter bursts still contribute to the mean and P95.
+
+Both hosts reported SwiftShader. On main the 10v10 software renderer uses WebAssembly with the original rig animations and full spell geometry. It simplifies ground lighting and shadows. Under load it uses native sampling instead of supersampling in the standard view and a [compact index stream](../docs/models/README.md) for untracked heroes. Hardware-accelerated browsers use WebGL. Performance varies with hardware, viewport size and power settings.
+
+Normal builds include the compiled kernel. To rebuild it after editing [arena-raster.c](../scripts/arena-raster.c), run `bash scripts/build-raster.sh` with Clang and wasm-ld on PATH. Set `CLANG` to the LLVM compiler if your system compiler lacks wasm32 support. `npm run build:hero-detail` regenerates the compact indices from the existing GLBs.
+
+### Earlier release measurements
+
 [Windows and Ubuntu upgrade tests](https://github.com/winson-AI/OH-Game/actions/runs/52066147431) installed v1.3.2, then upgraded to v1.3.3 on the same runners. Both versions loaded from the installed path in offline Chrome. In each of the four match sizes we tested movement, joystick release, map taps, and both attack buttons. A separate duel confirmed damage to a unit and a tower.
 
 **v1.3.2 → v1.3.3**. Each pair used the same device, default lineups, 1× director, Hard AI and Group tactics. A fight requires at least three heroes on screen from each side and hero damage in the last second. Values are single-run observations.
@@ -52,6 +69,23 @@ All four match sizes use real-time keyboard, mouse and emulated multi-touch inpu
 - `npm run build:mac -- --test` 在安装了 Xcode 的 Mac 上运行 WebKit 测试，并生成支持 Apple Silicon 和 Intel 的 DMG。请在图形桌面会话中运行。省略 `-- --test` 可仅构建安装包。
 
 ## 安装后试玩
+
+### main 分支的 10V10
+
+[安装与帧记录](https://github.com/winson-AI/OH-Game/actions/runs/52116157231)在各自的同一台机器上先安装公开版 1.3.3，再覆盖安装源码构建版。核对安装后 HTML 的校验值、Windows 快捷方式和 Ubuntu 启动项，用离线 Chrome 玩四种人数模式，测试键鼠和模拟触控。另开一局拍摄近景与施法画面。
+
+| 团战 | FPS，发行版 → main | main 最低完整秒帧率 | 高于 30 FPS 的秒数 | P95 毫秒，发行版 → main | main 耗时超过 50 毫秒的帧 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Windows Server 2025 | 19.8 → 44.4 | 35 | 28/28 | 67 → 33 | 0/1568 |
+| Ubuntu 26.04 | 17.3 → 38.8 | 32 | 28/28 | 67 → 33 | 0/1379 |
+
+窗口为 1280 × 720，使用默认阵容、困难 AI、抱团战术、1× 自动导播和 3D 自适应。每版运行至少 90 秒，要求累计团战至少 20 秒。团战指双方各至少三位英雄同屏，最近一秒有英雄间伤害。预热 3 秒后按实际绘制帧的间隔统计。在每段连续团战中独立划分不重叠的完整秒，不足一秒的交战仍计入平均帧率和 P95。
+
+两端均识别到 SwiftShader。main 分支的 10V10 软件渲染使用 WebAssembly，保留原有骨骼动画与完整技能几何，简化地表光照和阴影。降载时，标准视角按原生像素采样，非跟随英雄使用[精简索引](../docs/models/README.md)。硬件加速浏览器仍使用 WebGL。其他硬件、分辨率和省电设置下的表现会有所不同。
+
+普通构建直接使用随仓库提供的渲染模块。修改 [arena-raster.c](../scripts/arena-raster.c) 后，在 PATH 中配置 Clang 和 wasm-ld，执行 `bash scripts/build-raster.sh`。如系统编译器不支持 wasm32，可通过 `CLANG` 指定 LLVM 编译器。执行 `npm run build:hero-detail` 可从现有 GLB 重建精简索引。
+
+### 历史版本测试
 
 [Windows 与 Ubuntu 升级测试](https://github.com/winson-AI/OH-Game/actions/runs/52066147431)在各自的同一台机器上先安装 1.3.2，再升级到 1.3.3。两次都用离线 Chrome 打开实际安装的文件，检查四种人数模式的移动、松杆、地图防误触和攻击按钮。另开 1V1 验证单位与防御塔实际扣血。
 

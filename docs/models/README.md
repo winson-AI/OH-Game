@@ -33,5 +33,14 @@
 
 - 建模代码以厘米为单位，导出为米，Y 轴向上、正 Z 朝前，脚底对齐地面。每个文件约 413–506 KiB，约 1.15 万至 1.39 万个三角面。
 - 三段动画为 `idle`、`walk`、`attack`。游戏根据攻击窗口调节动作速度，双方使用同一英雄时分别维护动作状态。
-- 四种人数均支持骨骼模型。加载中或加载失败时使用简化人物。10V10 进入省电或自适应轻量模式时，只有玩家或镜头跟随的英雄保留完整模型。切回 2D 时取消尚未完成的模型下载。
+- 四种人数均支持骨骼模型。加载期间或加载失败时使用简化人物。桌面 10V10 的软件渲染路径使用原有蒙皮、法线、顶点色和动画。标准视角降载时，镜头跟随的英雄使用完整三角形，其他英雄可使用精简索引。近景保留全部细节。触屏设备的轻量 WebGL 模式仍优先保留玩家或镜头跟随英雄的完整模型。切回 2D 会取消未完成的下载。
+- `npm run build:heroes` 重建 GLB 和精简索引。若只更换模型，先确认其骨骼和材质符合内置资产约定，再执行 `npm run build:hero-detail`。索引文件依据每个网格的属性和顶点顺序匹配。遇到未知模型时，使用完整网格或回退至 WebGL。
 - Web 版按需请求带内容哈希的 GLB，Android 与鸿蒙从安装包读取，单文件 HTML 将所有 GLB 内嵌。图鉴只随开发服务器和 Pages 构建提供。
+
+## 10V10 模型对照
+
+[查看十个英雄的轮廓对照图](hero-detail-comparison.png)。每行从左到右依次是完整网格、标准视角降载时的精简网格、放大后的像素差异。每个英雄选取轮廓重合度最低的一组样本。红色表示精简后缺失的像素，青色表示新增的像素，灰度表示重合区域的最大通道差放大三倍。
+
+以 1280 × 720 原生分辨率的标准观战视角，对 10 个英雄分别采集待机、行走、攻击各 5 个动画相位、8 个朝向，共 1,200 对。每一对使用相同的投影、骨骼矩阵、光照和顶点数据，仅改变三角形索引。两套轮廓的交并比平均为 98.45%，最低为 96.74%。重合区域的 RGB 通道平均绝对差为 9.40 / 255。小面积金边、发饰、高光和薄刃边缘仍有差异。该指标只衡量两种网格在同一软件渲染器下的轮廓，不代表整体画面保真度。
+
+[Inspect the ten hero comparisons](hero-detail-comparison.png). Each row shows the full mesh, the compact mesh, and an amplified pixel difference for the pose with the lowest silhouette overlap. We compared 1,200 pairs across ten heroes, three motions, five animation phases and eight directions. On the same software renderer at 1280 × 720, mean silhouette intersection over union was 98.45%, with a 96.74% minimum. Highlights, fine trim and thin blades can differ. Close views and the tracked hero use the full mesh.

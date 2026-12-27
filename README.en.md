@@ -197,13 +197,13 @@ On the same HarmonyOS phone, average team-fight FPS went from 56.4 in 1.3.2 to 5
 
 Start any match as a player or spectator. Pause using the top-right button or Esc to switch between **3D 标准** (standard), **3D 近景** (1.8× close-up) and **2D 经典** (classic). The match continues from the same point. The game saves your selection locally.
 
-Three.js and WebGL 2 render terrain, water, trees, heroes, troops, jungle monsters, towers, cores and projectiles. A separate overlay displays health bars, fog of war and targeting cues. If WebGL 2 is unavailable or the graphics context is lost, the match falls back to 2D. You can retry from the pause menu.
+Three.js drives the camera, models and animation. Hardware-accelerated browsers use WebGL 2. When the game detects a software graphics driver, 10v10 can rasterize 3D geometry with depth testing in a bundled WebAssembly module. This path simplifies the ground and shadows. WebGL remains available if the browser blocks the module. Classic 2D is available if a WebGL 2 context cannot be created.
 
 Every v1.3.3 edition includes all ten rigged 3D hero models for offline matches and spectating. Each hero has a distinctive hairstyle, costume and weapon. [Open the online gallery](https://winson-ai.github.io/OH-Game/gallery.html) to rotate and zoom, or switch between idle, walk and attack. [Browse the models and reference art](docs/models/README.md).
 
 [![All ten playable 3D heroes](docs/models/lineup.png)](https://winson-ai.github.io/OH-Game/gallery.html?sheet)
 
-Three.js r188 loads models as heroes enter view. In 10v10 power saving mode or under sustained load, the camera’s subject keeps its detailed model while the other heroes use simplified instanced figures. Run `npm run build:heroes` to regenerate the GLBs locally.
+**Desktop builds from main** keep full meshes in close-ups and on the tracked hero, with detailed weapons, projectiles and spell effects. Under load the software renderer can simplify small details on other heroes in standard view, using the original skeletons and colors. [Play online](https://winson-ai.github.io/OH-Game/) or build from source for this update. The v1.3.3 downloads above are unchanged. [Test conditions and results](desktop/README.md#test-an-installed-release)
 
 ## Build from source
 
