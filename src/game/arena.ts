@@ -52,7 +52,15 @@ function range(ctx:Ctx,u:Unit,game:Battle) {
   const gradient=ctx.createRadialGradient(0,0,r*.65,0,0,r)
   gradient.addColorStop(0,tint+'00')
   gradient.addColorStop(1,tint+(danger?'4c':'21'))
-  oval(ctx,0,0,r,r,gradient)
+  // The gradient stays fully transparent to .65r. Leave one percent of the
+  // radius as a guard band so antialiasing never clips the visible fade.
+  const inner=r*.64
+  ctx.beginPath()
+  ctx.ellipse(0,0,r,r,0,0,TAU)
+  ctx.moveTo(inner,0)
+  ctx.ellipse(0,0,inner,inner,0,0,TAU)
+  ctx.fillStyle=gradient
+  ctx.fill('evenodd')
   oval(ctx,0,0,r,r,undefined,'#1a383a45',4)
   oval(ctx,0,0,r,r,undefined,tint+(game.spectator||u.team===1?'dc':'86'),2)
   if(danger) {
@@ -61,6 +69,21 @@ function range(ctx:Ctx,u:Unit,game:Battle) {
     oval(ctx,0,0,r-7,r-7,undefined,'#ffe793c0',2)
   }
   ctx.restore()
+}
+
+// Only the small set of fixed bar dimensions goes into the cache. Health,
+// shield and label placement remain live.
+const ticks=new Map<string,Path2D>()
+function barTicks(w:number,h:number) {
+  const key=w+'x'+h
+  let path=ticks.get(key)
+  if(!path) {
+    let d=''
+    for(let j=1;j<10;j++) d+=`M${-w/2+j*w/10} ${-h/2}v${h}`
+    path=new Path2D(d)
+    ticks.set(key,path)
+  }
+  return path
 }
 
 function nameplate(ctx:Ctx,u:Unit,scale:number,selected:'player'|'observer'|undefined,teamMode:boolean,compact:boolean,locked:boolean) {
@@ -85,15 +108,9 @@ function nameplate(ctx:Ctx,u:Unit,scale:number,selected:'player'|'observer'|unde
     ctx.fillRect(-w/2,-h/2,w*Math.min(1,u.shield/u.maxHp),h)
   }
   if(hero||building||monster) {
-    ctx.beginPath()
-    for (let j=1;j<10;j++) {
-      const x=-w/2+j*w/10
-      ctx.moveTo(x,-h/2)
-      ctx.lineTo(x,h/2)
-    }
     ctx.strokeStyle='#121f364d'
     ctx.lineWidth=1
-    ctx.stroke()
+    ctx.stroke(barTicks(w,h))
     ctx.textAlign='center'
     ctx.fillStyle='#ffffff'
     ctx.lineWidth=3

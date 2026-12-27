@@ -133,6 +133,10 @@ export class HeroModels {
 
   render(renderer:WebGLRenderer,camera:Camera) {
     if(this.visible) renderer.render(this.scene,camera)
+    this.visibleScene()
+  }
+
+  visibleScene() {
     // Matches have at most twenty heroes. Retain hidden actors briefly across
     // camera pans, then release their private skeletons and mixers.
     if(this.frame%120===0) for(const [unit,actor] of this.actors) {
@@ -143,6 +147,7 @@ export class HeroModels {
       actor.root.traverse(node=>{if(node instanceof SkinnedMesh) node.skeleton.dispose()})
       this.actors.delete(unit)
     }
+    return this.scene
   }
 
   private create(template:Template,time:number):Actor {

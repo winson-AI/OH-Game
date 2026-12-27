@@ -3,10 +3,11 @@ import {
   InstancedMesh, Matrix4, MeshStandardMaterial, OctahedronGeometry, Quaternion, Scene, SphereGeometry, TorusGeometry, Vector3,
   ShaderMaterial, type BufferGeometry,
 } from 'three'
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 export type Shape = 'box'|'ball'|'gem'|'cone'|'cylinder'|'taper'|'ring'|'ribbon'
 
-function geometry(shape:Shape,light:boolean):BufferGeometry {
+export function primitiveGeometry(shape:Shape,light:boolean):BufferGeometry {
   const sides=light?7:12
   switch(shape) {
     case 'box': return new BoxGeometry()
@@ -32,6 +33,18 @@ function geometry(shape:Shape,light:boolean):BufferGeometry {
   }
 }
 
+// These primitives use instance colors and have no texture maps. Closing UV
+// seams lets caps and poles share vertices, but different normals must stay
+// separate at hard edges. Only the first allocation for a shape needs this.
+function geometry(shape:Shape,light:boolean) {
+  const source=primitiveGeometry(shape,light)
+  source.deleteAttribute('uv')
+  if(shape==='box') return source
+  const compact=mergeVertices(source,1e-8)
+  source.dispose()
+  return compact
+}
+
 const up = new Vector3(0,1,0)
 
 // Small on-screen pieces only need directional and sky light. Compute them
@@ -48,7 +61,7 @@ function vertexLight() {
         float sun=max(0.,dot(n,normalize(vec3(-.48,1.,-.38))));
         float fill=max(0.,dot(n,normalize(vec3(.65,.55,.92))));
         lit=instanceColor*(sky+sun*vec3(.69,.60,.42)+fill*vec3(.25,.35,.38));
-        gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);
+        gl_Position=projectionMatrix*(viewMatrix*(instanceMatrix*vec4(position,1.)));
       }`,
     fragmentShader:`
       varying vec3 lit;

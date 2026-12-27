@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium, expect } from '@playwright/test'
-import { measureFight } from './desktop-fight.mjs'
+import { measureFight, captureFight } from './desktop-fight.mjs'
 import { checkSiege } from './desktop-siege.mjs'
 
 const checkout = process.argv.includes('--checkout')
@@ -194,6 +194,11 @@ try {
     return result
   })
   await check('fight', false, page => measureFight(page, output))
+  // A screenshot failure must never overwrite the measured performance.
+  await check('visuals', false, async page => {
+    await captureFight(page, output)
+    return ['fight-3d.png', 'fight-close.png', 'player-close.png', 'player-cast.png']
+  })
   assert.deepEqual(failed, [], 'Failed playtests: ' + failed.join(', '))
 } finally {
   await browser.close()

@@ -6,6 +6,7 @@ import { board } from '../art.ts'
 import type { Mode } from '../map.ts'
 import type { Effect, Point, Shot, Unit } from '../types.ts'
 import { Surface } from './surface.ts'
+import { SoftwareField } from './software.ts'
 import { drawCombat } from './combat.ts'
 import { drawGrove } from './grove.ts'
 import { Batch } from './batch.ts'
@@ -32,7 +33,7 @@ export function aimCamera(camera:OrthographicCamera,center:Point,w:number,h:numb
 }
 
 type Sprite=Point & {u:Unit}
-type FieldFrame={
+export type FieldFrame={
   mode:Mode, size:number, t:number, light:boolean, lowResolution:boolean, close:boolean, center:Point, w:number, h:number
   units:Sprite[], obscured:Unit[], shots:Shot[], effects:Effect[]
   focus?:Unit, hover?:Unit, watching:boolean
@@ -65,6 +66,8 @@ export class ThreeField {
   private shadow=planarShadow()
   private lost:()=>void
   private surface?:Surface
+  private cpu?:SoftwareField
+  private keepWebGL=false
 
   constructor(ground:HTMLCanvasElement,lost:()=>void) {
     const layer=document.createElement('canvas')
@@ -95,14 +98,22 @@ export class ThreeField {
   paint(canvas:HTMLCanvasElement,frame:FieldFrame) {
     const {mode,size,t,light,close,center,w,h,units,obscured,shots,effects,focus,hover,watching}=frame
     const {renderer,camera}=this
-    const batch=light?this.lightBatch:this.batch
+    if(this.software&&size===10&&!this.keepWebGL&&!this.cpu) {
+      try {
+        this.cpu=new SoftwareField()
+        this.cpu.canvas.className='arena-3d'
+        this.cpu.canvas.dataset.backend='wasm'
+        this.cpu.canvas.setAttribute('aria-hidden','true')
+        renderer.domElement.replaceWith(this.cpu.canvas)
+      } catch { this.keepWebGL=true }
+    }
+    const batch=light&&!this.cpu?this.lightBatch:this.batch
     const {width,height}=canvas
     // Only the WebGL backing store changes. Keep HUD, labels and picking at
     // their original scale even on software renderers in large fights.
-    const budget=frame.lowResolution?460000:light?920000:close?3100000:2100000
+    const budget=this.cpu?2073600:frame.lowResolution?460000:light?920000:close?3100000:2100000
     const factor=Math.min(1,Math.sqrt(budget/(width*height)))
     const rw=Math.max(1,Math.round(width*factor)),rh=Math.max(1,Math.round(height*factor))
-    if(renderer.domElement.width!==rw||renderer.domElement.height!==rh) renderer.setSize(rw,rh,false)
     aimCamera(camera,center,w,h,mode)
     batch.begin()
     this.heroModels.beginFrame()
@@ -122,13 +133,25 @@ export class ThreeField {
         if((u.kind==='minion'||u.kind==='ranged')&&!visible(u.x,u.y,85)) continue
         // In large fights retain the followed character when adaptive
         // rendering reduces detail for the rest of the battlefield.
-        const detailed=!light || (size===10&&u===focus)
+        const detailed=this.cpu || !light || (size===10&&u===focus)
         if(u.kind==='hero'&&detailed&&this.heroModels.tryPose(u,t)) continue
         drawActor(batch,u,t,light)
       }
     }
-    drawCombat(batch,shots,effects,t,light)
+    drawCombat(batch,shots,effects,t,light&&!this.cpu)
     batch.upload()
+    if(this.cpu) {
+      try {
+        this.cpu.paint(frame,camera,batch.scene,this.heroModels.visibleScene(),rw,rh)
+        return
+      } catch {
+        // Unsupported custom geometry or a memory limit must not end a match.
+        this.cpu.canvas.replaceWith(renderer.domElement)
+        this.cpu=undefined
+        this.keepWebGL=true
+      }
+    }
+    if(renderer.domElement.width!==rw||renderer.domElement.height!==rh) renderer.setSize(rw,rh,false)
     renderer.clear()
     this.surface??=new Surface(mode)
     this.surface.setView(center,w,h)
@@ -143,6 +166,8 @@ export class ThreeField {
   }
 
   dispose() {
+    this.cpu?.canvas.remove()
+    this.cpu=undefined
     const canvas=this.renderer.domElement
     canvas.removeEventListener('webglcontextlost',this.lost)
     canvas.remove()
