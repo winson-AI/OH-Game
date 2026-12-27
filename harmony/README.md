@@ -1,6 +1,6 @@
-# 云阙战纪 · HarmonyOS 1.3.2
+# 云阙战纪 · HarmonyOS 1.3.3
 
-**[下载 v1.3.2 鸿蒙社区版](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.2)**　版本代码 `1000010`。模拟器使用[未签名 HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-HarmonyOS-emulator.hap)，手机、平板和电脑真机使用 [DevEco 自签工程](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-HarmonyOS-DevEco.zip)。社区版包名为 `com.yunque.battle.community`，内置十位英雄的 3D 模型，可离线游玩。[社区版安装步骤](../README.md#鸿蒙社区版)包含模拟器命令和真机签名方法。
+**[下载 v1.3.3 鸿蒙社区版](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.3)**　版本代码 `1000011`。模拟器使用[未签名 HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-HarmonyOS-emulator.hap)，手机、平板和电脑真机使用 [DevEco 自签工程](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-HarmonyOS-DevEco.zip)。社区版包名为 `com.yunque.battle.community`，内置十位英雄的 3D 模型，可离线游玩。[社区版安装步骤](../README.md#鸿蒙社区版)包含模拟器命令和真机签名方法。
 
 以下构建和安装命令适用于完整源码工程（`com.yunque.battle`）。启动时根据窗口显示照夜和烬羽的横版或竖版封面。点击「开始游戏」或按回车后初始化游戏服务。正式包需要通过华为登录与玩家资格验证。
 

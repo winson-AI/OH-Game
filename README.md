@@ -1,10 +1,10 @@
 # 云阙战纪 · OH-Game
 
-[English](README.en.md) · **[▶ 在线试玩](https://winson-ai.github.io/OH-Game/)** · [3D 英雄图鉴](https://winson-ai.github.io/OH-Game/gallery.html) · **[下载 v1.3.2（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.2)** · [安装说明](#下载与安装) · [▶ 播放宣传片](#宣传片) · [3D 战场](#3d-战场与分路) · [操作指南](#操作)
+[English](README.en.md) · **[▶ 在线试玩](https://winson-ai.github.io/OH-Game/)** · [3D 英雄图鉴](https://winson-ai.github.io/OH-Game/gallery.html) · **[下载 v1.3.3（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.3)** · [安装说明](#下载与安装) · [▶ 播放宣传片](#宣传片) · [3D 战场](#3d-战场与分路) · [操作指南](#操作)
 
 选一位英雄，带兵推塔、争夺河道首领、攻破敌方水晶。也可以为红蓝双方安排英雄和分路，让两支 AI 队伍交锋，跟随镜头看战局如何变化。1V1、3V3、5V5 和 10V10 均可离线游玩。默认开启 3D 战场，可在暂停菜单切换近景和经典 2D。
 
-**v1.3.2 新操作**　左手轻推加大的摇杆即可移动，松手即停。右手点「攻击」（J）打敌方英雄、小兵或野怪，点「点塔」（K）打敌塔或已解锁的水晶。两个按钮都只打射程内的目标，不会自动追击。
+**v1.3.3 · 3D 团战优化**　战场只绘制镜头附近的地形。10V10 持续掉帧时，系统会简化远处和次要物件的模型与光照，保留跟随英雄的骨骼动画。暂停后展开「10V10 性能统计」，可单独查看交战时的帧率。
 
 ## [在线试玩《云阙战纪》](https://winson-ai.github.io/OH-Game/)
 
@@ -34,29 +34,29 @@ https://github.com/user-attachments/assets/54ed0dd8-565d-451a-9881-9c2801345de9
 
 通用版使用简体中文界面，无需游戏账号或本地服务器。3D 需要 WebGL 2，设备不支持时自动切换至 2D。想直接试玩，下载第一行的离线 HTML 即可。开发者可[从源码启动](#启动)。
 
-下表为 **v1.3.2 原始发行包**。`main` 已修复松杆后被突进英雄挤动和切换攻击目标时旧提示残留的问题。系统缺少中文字体时会使用内置字体，10V10 持续掉帧时会进一步降低 3D 渲染负载。[在线试玩](https://winson-ai.github.io/OH-Game/) · [安装试玩记录](desktop/README.md#安装后试玩)
+从 1.3.2 升级后，松开摇杆的英雄不会再被敌方突进挤走。用「攻击」和「点塔」切换到有效目标会立即清除旧提示。缺少中文系统字体时，游戏使用内置字体。[查看安装与性能测试](desktop/README.md#安装后试玩)
 
-| 平台 | 下载 v1.3.2 | 安装与启动 |
+| 平台 | 下载 v1.3.3 | 安装与启动 |
 | --- | --- | --- |
-| 通用浏览器版 | [单文件 HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-offline.html) | 保存到本地，用支持打开本地 HTML 的现代浏览器打开。文件内含字体、立绘、十位英雄的 3D 模型和游戏逻辑。 |
-| Web 静态站点 | [网站 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-web.zip) | 解压后将 `index.html` 和其余文件一起部署到网站根目录或子目录，保留目录结构。离线游玩请选择上方单文件 HTML。 |
-| Windows | [安装程序 EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-windows-setup.exe) | 运行安装程序，从开始菜单或桌面的 **OH-Game** 打开。使用默认浏览器离线运行，可从系统应用列表卸载。 |
-| macOS 13 及以上 | [通用 DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-macOS-universal.dmg) | 支持 Apple Silicon 和 Intel。打开磁盘映像，将 **OH-Game.app** 拖到「应用程序」后启动。 |
-| Debian / Ubuntu 桌面 | [通用 DEB](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-linux-all.deb) | 在下载目录运行 `sudo apt install ./OH-Game-1.3.2-linux-all.deb`，从应用菜单启动。通过 `xdg-open` 在默认浏览器离线运行。 |
-| Android 9 及以上 | [签名 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-android.apk) | 在手机或平板上打开 APK，按系统提示安装「云阙战纪」。请使用较新的 Android System WebView。 |
-| 鸿蒙模拟器 | [未签名 HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-HarmonyOS-emulator.hap) | 启动 DevEco 模拟器后，按下方步骤安装。此包仅供模拟器使用。 |
-| 鸿蒙真机 | [DevEco 自签工程 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-HarmonyOS-DevEco.zip) | 工程已预置游戏资源。解压后在 DevEco Studio 中为自己的设备签名并运行，无需 npm。 |
+| 通用浏览器版 | [单文件 HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-offline.html) | 保存到本地，用支持打开本地 HTML 的现代浏览器打开。文件内含字体、立绘、十位英雄的 3D 模型和游戏逻辑。 |
+| Web 静态站点 | [网站 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-web.zip) | 解压后将 `index.html` 和其余文件一起部署到网站根目录或子目录，保留目录结构。离线游玩请选择上方单文件 HTML。 |
+| Windows | [安装程序 EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-windows-setup.exe) | 运行安装程序，从开始菜单或桌面的 **OH-Game** 打开。使用默认浏览器离线运行，可从系统应用列表卸载。 |
+| macOS 13 及以上 | [通用 DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-macOS-universal.dmg) | 支持 Apple Silicon 和 Intel。打开磁盘映像，将 **OH-Game.app** 拖到「应用程序」后启动。 |
+| Debian / Ubuntu 桌面 | [通用 DEB](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-linux-all.deb) | 在下载目录运行 `sudo apt install ./OH-Game-1.3.3-linux-all.deb`，从应用菜单启动。通过 `xdg-open` 在默认浏览器离线运行。 |
+| Android 9 及以上 | [签名 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-android.apk) | 在手机或平板上打开 APK，按系统提示安装「云阙战纪」。请使用较新的 Android System WebView。 |
+| 鸿蒙模拟器 | [未签名 HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-HarmonyOS-emulator.hap) | 启动 DevEco 模拟器后，按下方步骤安装。此包仅供模拟器使用。 |
+| 鸿蒙真机 | [DevEco 自签工程 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-HarmonyOS-DevEco.zip) | 工程已预置游戏资源。解压后在 DevEco Studio 中为自己的设备签名并运行，无需 npm。 |
 
 Windows 安装程序未使用发布者证书签名。macOS 应用采用本地临时签名，未经 Apple 公证。系统可能提示或阻止打开，此时可用单文件 HTML。浏览器版的存档随浏览器配置和文件位置而异，建议固定存放位置。各版本的本地战绩不会自动同步。
 
-可用 [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/SHA256SUMS) 核对下载文件。在下载目录用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名`、macOS 的 `shasum -a 256 文件名` 或 Linux 的 `sha256sum 文件名`，将结果与同名文件的记录比对。
+可用 [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/SHA256SUMS) 核对下载文件。在下载目录用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名`、macOS 的 `shasum -a 256 文件名` 或 Linux 的 `sha256sum 文件名`，将结果与同名文件的记录比对。
 
 ### 鸿蒙社区版
 
 **模拟器**　确认 `hdc list targets` 只列出目标模拟器后，在 HAP 下载目录执行以下命令。连接多个设备时，在两条命令的 `hdc` 后加入 `-t 目标标识`。
 
 ```sh
-hdc install -r OH-Game-1.3.2-HarmonyOS-emulator.hap
+hdc install -r OH-Game-1.3.3-HarmonyOS-emulator.hap
 hdc shell aa start -a EntryAbility -b com.yunque.battle.community
 ```
 
@@ -78,13 +78,17 @@ Web、Android 和鸿蒙版共用一张「云海三境」地图。3V3、5V5、10V
 
 ![5V5 分路选择和上路推进路线](docs/playtest/1.3.0/lanes.png)
 
-触屏参战只用摇杆走位，松开后可点「集合」标记目标。电脑可用鼠标点击小地图自动寻路。观战时，拖动小地图可移动镜头。[查看鸿蒙手机 10V10 河道团战实机画面](docs/playtest/1.3.0/river-fight.jpeg)。
+触屏参战只用摇杆走位，松开后可点「集合」标记目标。电脑可用鼠标点击小地图自动寻路。观战时，拖动小地图可移动镜头。
+
+![v1.3.3 鸿蒙手机横屏 10V10 河道团战](docs/playtest/harmony-133-10v10.jpg)
+
+同一台鸿蒙手机上，双方使用困难 AI、抱团战术和 1× 自动导播，每版观战 90 秒。1.3.2 到 1.3.3 的团战均值从 56.4 提高到 58.5 FPS，P95 帧耗时从 33 降到 17 毫秒。这是单台设备各一局的结果。[查看游戏内统计](docs/playtest/harmony-133-stats.jpg) · [桌面测试条件与结果](desktop/README.md#安装后试玩)
 
 进入任意人数的对战或观战。点击右上角暂停（键盘按 Esc），可在 **3D 标准、3D 近景、2D 经典** 之间切换，当前对局继续保留。标准视角便于观察战线，近景将画面放大到 1.8 倍。选择会保存在当前设备的本地存档中。
 
 3D 模式用 Three.js 和 WebGL 2 绘制地形、河道、树木、英雄、兵线、野怪、塔、水晶和飞行技能。血条、视野遮罩与技能指示保留在独立的界面层。设备无法创建或维持 WebGL 2 上下文时，本局会切回 2D，也可以在暂停菜单重试。
 
-v1.3.2 各平台都已内置十位原创英雄的 3D 骨骼模型，可离线参战或观战。每位英雄都有独特的发饰、服装和武器。[打开在线图鉴](https://winson-ai.github.io/OH-Game/gallery.html)，可拖动旋转、缩放，切换待机、行走和攻击动作。[查看模型源文件和建模参考](docs/models/README.md)。
+v1.3.3 各平台都已内置十位原创英雄的 3D 骨骼模型，可离线参战或观战。每位英雄都有独特的发饰、服装和武器。[打开在线图鉴](https://winson-ai.github.io/OH-Game/gallery.html)，可拖动旋转、缩放，切换待机、行走和攻击动作。[查看模型源文件和建模参考](docs/models/README.md)。
 
 [![十位英雄的实际 3D 模型](docs/models/lineup.png)](https://winson-ai.github.io/OH-Game/gallery.html?sheet)
 

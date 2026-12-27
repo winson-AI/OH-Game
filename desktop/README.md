@@ -24,17 +24,20 @@ For desktop installer builds, run `npx playwright install chromium --only-shell`
 
 ## Test an installed release
 
-In the [v1.3.2 comparison](https://github.com/winson-AI/OH-Game/actions/runs/51946570214), Windows and Ubuntu passed the four match sizes. In the duel, J targeted a minion (221 → 132 HP) and K targeted the tower (1680 → 1649 HP). Both installed copies showed a stale no-target message after switching. The [tested fix](https://github.com/winson-AI/OH-Game/commit/e5350994bc39023d5abeb9ad3105a99e75845cf5) cleared it. The same issue was reproduced and fixed on an Android 16 emulator.
+[Windows and Ubuntu upgrade tests](https://github.com/winson-AI/OH-Game/actions/runs/52066147431) installed v1.3.2, then upgraded to v1.3.3 on the same runners. Both versions loaded from the installed path in offline Chrome. In each of the four match sizes we tested movement, joystick release, map taps, and both attack buttons. A separate duel confirmed damage to a unit and a tower.
 
-| 10v10 team fights | v1.3.2 → fixed FPS | P95 frame time (ms) | Sampled frames |
+**v1.3.2 → v1.3.3**. Each pair used the same device, default lineups, 1× director, Hard AI and Group tactics. A fight requires at least three heroes on screen from each side and hero damage in the last second. Values are single-run observations.
+
+| 10v10 team fights | FPS | P95 (ms) | Frames over 50 ms / sampled frames |
 | --- | ---: | ---: | ---: |
-| Windows Server 2025, SwiftShader | 7.7 → 9.8 | 150 → 117 | 125 → 150 |
-| Ubuntu 26.04, SwiftShader | 7.1 → 9.0 | 167 → 133 | 119 → 138 |
-| Android 16 emulator, host GPU | 58.2 → 59.2 | 17 → 17 | 596 → 601 |
+| Windows Server 2025 · SwiftShader | 10.7 → 21.8 | 100 → 50 | 154/154 → 40/309 |
+| Ubuntu 26.04 · SwiftShader | 12.3 → 21.3 | 100 → 50 | 178/178 → 46/304 |
+| HarmonyOS phone | 56.4 → 58.5 | 33 → 17 | 8/1432 → 2/1489 |
+| Android 16 emulator | 59.5 → 60.0 | 17 → 17 | 0/611 → 0/616 |
 
-These are single runs of the 1× AI director with both sides set to Hard and Group. The desktop tests ran for 45 seconds each at a 1280 × 720 viewport. Under sustained load, the 3D buffer dropped to 904 × 509. Every sampled desktop fight frame still exceeded 50 ms on software rendering. The emulator used a 720 × 1600 display and the host's Apple M4 Max GPU for one minute per build. These results do not predict physical phone or gaming PC performance.
+Desktop measurements used 1280 × 720 windows and 45 seconds per build. The two hosted runners rendered in software. Frame times still exceeded 50 ms in many fights. These results do not predict gaming GPU performance. The [HarmonyOS phone](../docs/playtest/harmony-133-stats.jpg) ran 90 seconds per build at 2832 × 1316. The Android emulator used an Apple M4 Max GPU for one minute at 720 × 1600. On Apple Silicon, WebKit loaded v1.3.3 assets from the mounted universal DMG and recorded 60.0 FPS across 926 fight frames, with an 18 ms P95.
 
-Run [Test installed desktop game](https://github.com/winson-AI/OH-Game/actions/workflows/desktop-install.yml) on a revision whose `package.json` version has a published release. Each Windows or Ubuntu runner verifies the installer checksum, installs the package, resolves its shortcuts or launcher and checks the installed HTML against the released offline file. It opens that file in offline Chrome, then repeats the tests on a fresh build from the checkout. The default browser association is outside this test.
+Run [Test installed desktop game](https://github.com/winson-AI/OH-Game/actions/workflows/desktop-install.yml) to repeat the check. Enter a baseline release such as 1.3.2 or leave it empty to use the latest. The workflow builds both installers from a shared offline file, checks hashes before and after installation, and verifies the shortcuts or launcher. The default browser association is outside this test.
 
 With Google Chrome installed, run `npm run build:portable` followed by `node scripts/desktop-play.mjs --checkout`. See `test-results/checkout/` for screenshots and measurements. To check an installation, set `GAME_FILE` to its HTML path and `HTML_HASH` to the offline HTML checksum in the release manifest, then run `node scripts/desktop-play.mjs`.
 
@@ -50,17 +53,20 @@ All four match sizes use real-time keyboard, mouse and emulated multi-touch inpu
 
 ## 安装后试玩
 
-[v1.3.2 安装对照测试](https://github.com/winson-AI/OH-Game/actions/runs/51946570214)覆盖 Windows 和 Ubuntu 的四种人数模式。1V1 中，按 J 锁定小兵，生命值从 221 降至 132。按 K 锁定防御塔，塔的生命值从 1680 降至 1649。原包切换目标后仍会显示上次未命中的提示。[修复版](https://github.com/winson-AI/OH-Game/commit/e5350994bc39023d5abeb9ad3105a99e75845cf5)会清除该提示。安卓 16 模拟器也复现并验证了修复。
+[Windows 与 Ubuntu 升级测试](https://github.com/winson-AI/OH-Game/actions/runs/52066147431)在各自的同一台机器上先安装 1.3.2，再升级到 1.3.3。两次都用离线 Chrome 打开实际安装的文件，检查四种人数模式的移动、松杆、地图防误触和攻击按钮。另开 1V1 验证单位与防御塔实际扣血。
 
-| 10V10 团战 | 原版 → 修复版 FPS | P95 帧耗时（毫秒） | 采样帧数 |
+**1.3.2 → 1.3.3**。各平台每版测试一局。双方使用默认阵容、困难 AI 和抱团战术，1× 自动导播。团战指双方各至少三名英雄同屏，且最近一秒内有英雄对敌方英雄造成伤害。
+
+| 10V10 团战 | FPS | P95（毫秒） | >50 毫秒帧数 / 采样帧数 |
 | --- | ---: | ---: | ---: |
-| Windows Server 2025，软件渲染 | 7.7 → 9.8 | 150 → 117 | 125 → 150 |
-| Ubuntu 26.04，软件渲染 | 7.1 → 9.0 | 167 → 133 | 119 → 138 |
-| 安卓 16 模拟器，主机 GPU 加速 | 58.2 → 59.2 | 17 → 17 | 596 → 601 |
+| Windows Server 2025 · SwiftShader | 10.7 → 21.8 | 100 → 50 | 154/154 → 40/309 |
+| Ubuntu 26.04 · SwiftShader | 12.3 → 21.3 | 100 → 50 | 178/178 → 46/304 |
+| HarmonyOS 真机 | 56.4 → 58.5 | 33 → 17 | 8/1432 → 2/1489 |
+| Android 16 模拟器 | 59.5 → 60.0 | 17 → 17 | 0/611 → 0/616 |
 
-每版各跑一局，双方使用困难、抱团策略，1× 自动导播。桌面窗口为 1280 × 720，每局观察 45 秒。持续掉帧时，修复版将 3D 画面降至 904 × 509。两台云端机器使用 SwiftShader，所有团战采样帧耗时仍超过 50 毫秒。安卓模拟器使用 720 × 1600 屏幕和 Apple M4 Max 主机图形加速，每局观察 1 分钟。这些结果无法预测真机或配备独立显卡的电脑帧率。
+桌面使用 1280 × 720 窗口，每版观战 45 秒。两台云端机器均使用软件渲染，团战中仍有较多帧超过 50 毫秒，不能据此预测游戏显卡的表现。[鸿蒙真机](../docs/playtest/harmony-133-stats.jpg)横屏 2832 × 1316，每版观战 90 秒。安卓模拟器使用 Apple M4 Max 主机图形加速，720 × 1600，每版观战 1 分钟。Apple Silicon 上的 WebKit 从挂载的 1.3.3 通用 DMG 加载游戏，926 个团战帧平均 60.0 FPS，P95 为 18 毫秒。
 
-在 GitHub Actions 中运行 [Test installed desktop game](https://github.com/winson-AI/OH-Game/actions/workflows/desktop-install.yml)，所选提交的 `package.json` 版本需要有对应的公开发行包。Windows 和 Ubuntu 各自校验并安装发行包，读取快捷方式或启动项的目标，核对安装文件与离线 HTML 的校验值，再用离线 Chrome 试玩。随后在同一台机器上构建当前源码并重复测试。此流程未检查系统默认浏览器的文件关联。
+可运行 [Test installed desktop game](https://github.com/winson-AI/OH-Game/actions/workflows/desktop-install.yml) 复测。填写对照版本号（如 1.3.2），留空时使用最新公开版本。流程使用同一份离线文件生成两个安装包，校验安装前后的文件摘要并检查快捷方式或启动项，不检查系统默认浏览器关联。
 
 本机已安装 Google Chrome 时，依次运行 `npm run build:portable` 和 `node scripts/desktop-play.mjs --checkout`，截图和数据保存在 `test-results/checkout/`。验证已安装版本时，将 `GAME_FILE` 设为安装后的 HTML 路径，`HTML_HASH` 设为发行清单中的离线 HTML 校验值，再运行 `node scripts/desktop-play.mjs`。
 

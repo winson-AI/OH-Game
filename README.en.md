@@ -1,10 +1,10 @@
 # OH-Game · YunQue Battle (云阙战纪)
 
-[简体中文](README.md) · **[▶ Play online](https://winson-ai.github.io/OH-Game/)** · [3D heroes](https://winson-ai.github.io/OH-Game/gallery.html) · **[Download v1.3.2 (Release)](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.2)** · [Installation](#download-and-install) · [▶ Watch the trailer](#trailer) · [3D map](#3d-battlefield-and-lanes) · [Controls](#controls)
+[简体中文](README.md) · **[▶ Play online](https://winson-ai.github.io/OH-Game/)** · [3D heroes](https://winson-ai.github.io/OH-Game/gallery.html) · **[Download v1.3.3 (Release)](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.3)** · [Installation](#download-and-install) · [▶ Watch the trailer](#trailer) · [3D map](#3d-battlefield-and-lanes) · [Controls](#controls)
 
 Pick a hero, push a lane and break through to the enemy core. Or draft both teams, choose their tactics and follow the action as the AI plays. Play 1v1, 3v3, 5v5 or 10v10 offline. The game opens in 3D by default. Pause to zoom in or switch to classic 2D.
 
-**New controls in v1.3.2** — Nudge the larger left stick to move and release it to stop. Tap **攻击** (J) to hit enemy heroes, minions or monsters, or **点塔** (K) to hit an exposed tower or core. Both buttons only target enemies in range and never start a chase.
+**v1.3.3 · 3D team fights**  The renderer now draws terrain near the camera. When 10v10 frames slow down, it simplifies secondary objects and lighting while keeping the tracked hero’s skeletal animation. Pause and open **10V10 性能统计** to see separate frame rates for combat and the full match.
 
 ## [Play YunQue Battle in your browser](https://winson-ai.github.io/OH-Game/)
 
@@ -34,29 +34,29 @@ https://github.com/user-attachments/assets/54ed0dd8-565d-451a-9881-9c2801345de9
 
 Save the **offline HTML** and open it in your browser to play immediately. No game account, local server or Node.js installation is required. 3D uses WebGL 2 and falls back to 2D if unavailable. The interface is in Simplified Chinese. This guide pairs controls with their in-game labels. Developers can [build from source](#build-from-source).
 
-The downloads below are the **original v1.3.2 release**. The `main` branch fixes unwanted movement after releasing the joystick, clears stale target warnings, adds a fallback for missing Chinese fonts and reduces 3D load during sustained 10v10 stalls. [Play online](https://winson-ai.github.io/OH-Game/) or see the [installation tests](desktop/README.md#test-an-installed-release).
+Upgrading from 1.3.2 also fixes movement caused by enemy dashes after you release the stick. Switching between **攻击** (J) and **点塔** (K) clears stale warnings when a target is found. The game includes a fallback font for systems without Chinese fonts. [Installation and performance tests](desktop/README.md#test-an-installed-release)
 
-| Platform | Download v1.3.2 | How to start |
+| Platform | Download v1.3.3 | How to start |
 | --- | --- | --- |
-| Portable browser edition | [Offline HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-offline.html) | Save the single file and open it with a modern browser that supports local HTML files. It includes the game, fonts, artwork and all ten 3D hero models. |
-| Web server | [Static site ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-web.zip) | Extract `index.html` and the other files to the site root or a subdirectory. Keep the folder structure intact. For offline play, choose the HTML above. |
-| Windows | [Setup EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-windows-setup.exe) | Run the installer. Open **OH-Game** from Start or the desktop. The game runs offline in your default browser. Uninstall it from the system's installed apps list. |
-| macOS 13 or later | [Universal DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-macOS-universal.dmg) | Open the disk image, drag **OH-Game.app** into **Applications**, then launch it. Includes Apple Silicon and Intel binaries. |
-| Debian / Ubuntu desktop | [DEB for all architectures](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-linux-all.deb) | In the download directory, run `sudo apt install ./OH-Game-1.3.2-linux-all.deb`. Start **OH-Game** from the applications menu. It uses `xdg-open` to open the offline game in your default browser. |
-| Android 9 or later | [Signed APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-android.apk) | Open the APK on your phone or tablet and follow the system installer. Launch **云阙战纪**. Use an up-to-date Android System WebView. |
-| HarmonyOS emulator | [Unsigned HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-HarmonyOS-emulator.hap) | Install on a DevEco emulator with the commands below. This package is for emulators only. |
-| Physical HarmonyOS device | [DevEco project ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/OH-Game-1.3.2-HarmonyOS-DevEco.zip) | Extract the prebuilt project, sign for your own device in DevEco Studio and run the entry module. |
+| Portable browser edition | [Offline HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-offline.html) | Save the single file and open it with a modern browser that supports local HTML files. It includes the game, fonts, artwork and all ten 3D hero models. |
+| Web server | [Static site ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-web.zip) | Extract `index.html` and the other files to the site root or a subdirectory. Keep the folder structure intact. For offline play, choose the HTML above. |
+| Windows | [Setup EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-windows-setup.exe) | Run the installer. Open **OH-Game** from Start or the desktop. The game runs offline in your default browser. Uninstall it from the system's installed apps list. |
+| macOS 13 or later | [Universal DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-macOS-universal.dmg) | Open the disk image, drag **OH-Game.app** into **Applications**, then launch it. Includes Apple Silicon and Intel binaries. |
+| Debian / Ubuntu desktop | [DEB for all architectures](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-linux-all.deb) | In the download directory, run `sudo apt install ./OH-Game-1.3.3-linux-all.deb`. Start **OH-Game** from the applications menu. It uses `xdg-open` to open the offline game in your default browser. |
+| Android 9 or later | [Signed APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-android.apk) | Open the APK on your phone or tablet and follow the system installer. Launch **云阙战纪**. Use an up-to-date Android System WebView. |
+| HarmonyOS emulator | [Unsigned HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-HarmonyOS-emulator.hap) | Install on a DevEco emulator with the commands below. This package is for emulators only. |
+| Physical HarmonyOS device | [DevEco project ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-HarmonyOS-DevEco.zip) | Extract the prebuilt project, sign for your own device in DevEco Studio and run the entry module. |
 
 The Windows installer has no publisher signature. The macOS app is ad hoc signed and has no Apple notarization. If the OS blocks launch, use the portable HTML. Browser saves can depend on the browser profile and the file location, so keep the HTML in a consistent place. Saves are local to each installation.
 
-To check a download, compare its SHA-256 digest with the matching entry in [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.2/SHA256SUMS). Use `Get-FileHash -Algorithm SHA256 FILE` in PowerShell, `shasum -a 256 FILE` on macOS or `sha256sum FILE` on Linux. Replace `FILE` with the downloaded filename.
+To check a download, compare its SHA-256 digest with the matching entry in [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/SHA256SUMS). Use `Get-FileHash -Algorithm SHA256 FILE` in PowerShell, `shasum -a 256 FILE` on macOS or `sha256sum FILE` on Linux. Replace `FILE` with the downloaded filename.
 
 ### HarmonyOS community edition
 
 **Emulator.** Start a phone or PC emulator. When `hdc list targets` shows only the intended emulator, run the following in the download directory. If several devices are connected, put `-t TARGET` after `hdc` in both commands.
 
 ```sh
-hdc install -r OH-Game-1.3.2-HarmonyOS-emulator.hap
+hdc install -r OH-Game-1.3.3-HarmonyOS-emulator.hap
 hdc shell aa start -a EntryAbility -b com.yunque.battle.community
 ```
 
@@ -189,13 +189,17 @@ Web, Android and HarmonyOS share the same arena. In 3v3, 5v5 and 10v10, blue sta
 
 ![Top lane highlighted in the 5v5 draft](docs/playtest/1.3.0/lanes.png)
 
-Use the stick on a touchscreen or click the minimap with a mouse to move. Choose 集合 to rally allies. In spectator mode, drag on the minimap to pan. [See a 10v10 river fight on a HarmonyOS phone](docs/playtest/1.3.0/river-fight.jpeg).
+Use the stick on a touchscreen or click the minimap with a mouse to move. Choose 集合 to rally allies. In spectator mode, drag on the minimap to pan.
+
+![10v10 river fight on a HarmonyOS phone running v1.3.3](docs/playtest/harmony-133-10v10.jpg)
+
+On the same HarmonyOS phone, average team-fight FPS went from 56.4 in 1.3.2 to 58.5 in 1.3.3. P95 frame time fell from 33 to 17 ms. Each version ran one 90-second spectator test at 1× with the automatic camera and both teams set to Hard and Group. [In-game counters](docs/playtest/harmony-133-stats.jpg) · [Desktop measurements](desktop/README.md#test-an-installed-release)
 
 Start any match as a player or spectator. Pause using the top-right button or Esc to switch between **3D 标准** (standard), **3D 近景** (1.8× close-up) and **2D 经典** (classic). The match continues from the same point. The game saves your selection locally.
 
 Three.js and WebGL 2 render terrain, water, trees, heroes, troops, jungle monsters, towers, cores and projectiles. A separate overlay displays health bars, fog of war and targeting cues. If WebGL 2 is unavailable or the graphics context is lost, the match falls back to 2D. You can retry from the pause menu.
 
-Every v1.3.2 edition includes all ten rigged 3D hero models for offline matches and spectating. Each hero has a distinctive hairstyle, costume and weapon. [Open the online gallery](https://winson-ai.github.io/OH-Game/gallery.html) to rotate and zoom, or switch between idle, walk and attack. [Browse the models and reference art](docs/models/README.md).
+Every v1.3.3 edition includes all ten rigged 3D hero models for offline matches and spectating. Each hero has a distinctive hairstyle, costume and weapon. [Open the online gallery](https://winson-ai.github.io/OH-Game/gallery.html) to rotate and zoom, or switch between idle, walk and attack. [Browse the models and reference art](docs/models/README.md).
 
 [![All ten playable 3D heroes](docs/models/lineup.png)](https://winson-ai.github.io/OH-Game/gallery.html?sheet)
 
