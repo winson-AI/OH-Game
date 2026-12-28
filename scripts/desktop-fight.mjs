@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect } from '@playwright/test'
 
-async function startMatch(page) {
+async function startMatch(page, observerSession) {
   const click = selector => page.locator(selector).click()
   await click('.mode')
   await click('[data-size="10"]')
@@ -19,10 +19,15 @@ async function startMatch(page) {
   }
   await click('.save-plan')
   await click('.start')
+  // Attach before Playwright waits for the HUD. On a software GL driver
+  // showing that HUD can take longer than the entire three-second warmup.
+  if (observerSession) await page.locator('.pause').waitFor({state:'attached'})
+  const read = observerSession ? await observe(observerSession) : undefined
   await expect(page.locator('.watch-face')).toHaveCount(20)
   await expect(page.locator('.director')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('[data-speed="1"]')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('.scene')).toHaveAttribute('data-engine', '3d')
+  return read
 }
 
 // The release has no test API. Resolve FrameStats from the pause handler's
@@ -41,6 +46,11 @@ async function observe(cdp) {
           if (typeof this.sample !== 'function' || typeof this.report !== 'function' ||
               typeof this.fight !== 'boolean' || typeof this.warmup !== 'number') return
           const frames = []
+          // Snapshot the existing counters in the same task as the first
+          // observation. No earlier interval was visible to this observer.
+          const existing = this.report().find(r => r.speed === 1 && !r.saving)
+          const atAttach = { frames: existing?.all?.frames ?? 0,
+            ms: existing?.all?.ms ?? 0, fightFrames: existing?.fight?.frames ?? 0 }
           const sample = () => {
             // Only a new FrameStats.last is proof of a submitted frame. rAF
             // polling itself is never counted, including when drawing skips.
@@ -49,7 +59,7 @@ async function observe(cdp) {
             requestAnimationFrame(sample)
           }
           sample()
-          return { frames, stats: this }
+          return { frames, stats: this, atAttach }
         }`
       })
       if (!observer.result.objectId) continue
@@ -96,8 +106,7 @@ function windows(frames, fightsOnly) {
 export async function measureFight(page, outputDir) {
   const cdp = await page.context().newCDPSession(page)
   try {
-    await startMatch(page)
-    const read = await observe(cdp)
+    const read = await startMatch(page, cdp)
     const stats = page.locator('.frame-stats')
     // Keep the game at native speed. Wait through at least 90 seconds and
     // require 20 s of actual fighting after the game's own warm-up.
@@ -125,28 +134,29 @@ export async function measureFight(page, outputDir) {
     const clock = await page.locator('.broadcast time').textContent()
     const resolution = await page.locator('canvas.arena-3d').evaluate(c => [c.width, c.height])
     const backend = await page.locator('canvas.arena-3d').evaluate(c => c.dataset.backend || 'webgl')
-    const { samples, counters } = await read(function() {
-      return { samples: this.frames, counters: this.stats.report() }
+    const { samples, counters, atAttach } = await read(function() {
+      return { samples: this.frames, counters: this.stats.report(), atAttach: this.atAttach }
     })
     const sample = counters.find(r => r.speed === 1 && !r.saving)
     await stats.screenshot({ path: join(outputDir, 'fight-stats.png') })
     writeFileSync(join(outputDir, 'fight-frames.json'), JSON.stringify({
-      columns: ['drawTimestampMs', 'inTeamFight'], samples, counters
+      columns: ['drawTimestampMs', 'inTeamFight'], samples, counters, atAttach
     }))
     assert(all && fight && sample?.fight && fight.fps > 0, 'Missing normal-speed fight data')
     assert.equal(sample.all.frames, all.frames)
     assert.equal(sample.fight.frames, fight.frames)
     const continuity = { all: windows(samples, false), fight: windows(samples, true) }
     // The final draw has no completed interval. Only compare covered intervals.
-    const missed = all.frames - Math.max(0, samples.length - 1)
+    const missed = all.frames - atAttach.frames - Math.max(0, samples.length - 1)
     const missedFight = fight.frames - samples.slice(0, -1).filter(([, active]) => active).length
     const stableOver30 = continuity.fight.seconds > 0 && continuity.fight.minFps > 30 &&
       fight.fps > 30 && fight.p95ms <= 33 && missedFight === 0
     const result = { clock, resolution, backend, all, fight, allMs: sample.all.ms, fightMs: sample.fight.ms,
-      continuity, missed, missedFight, stableOver30 }
-    console.log('10v10 1x hard/group', { clock, resolution, all, fight, missed, missedFight, stableOver30 })
+      continuity, atAttach, missed, missedFight, stableOver30 }
+    console.log('10v10 1x hard/group', { clock, resolution, all, fight, atAttach, missed, missedFight, stableOver30 })
     writeFileSync(join(outputDir, 'fight-summary.json'), JSON.stringify(result, null, 2))
-    assert(sample.all.ms >= 86000 && sample.fight.ms >= 20000, 'Insufficient actual play or fight samples')
+    assert.equal(atAttach.fightFrames, 0, 'Observation started after combat')
+    assert(sample.all.ms-atAttach.ms >= 86000 && sample.fight.ms >= 20000, 'Insufficient actual play or fight samples')
     assert(Math.abs(missed) <= 2 && Math.abs(missedFight) <= 2, 'Observed draws do not match FrameStats')
     return result
   } finally {
