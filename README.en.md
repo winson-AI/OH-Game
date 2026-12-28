@@ -207,6 +207,8 @@ Use the stick on a touchscreen or click the minimap with a mouse to move. Choose
 
 On the same HarmonyOS phone, average team-fight FPS went from 56.4 in 1.3.2 to 58.5 in 1.3.3. P95 frame time fell from 33 to 17 ms. Each version ran one 90-second spectator test at 1× with the automatic camera and both teams set to Hard and Group. [In-game counters](docs/playtest/harmony-133-stats.jpg) · [Desktop measurements](desktop/README.md#test-an-installed-release)
 
+**HarmonyOS phone test on main.** On one 2832 × 1316 phone, the offline debug build ran for 130 seconds in landscape with Hard AI, Group tactics, 1× automatic camera, standard 3D and adaptive quality. Team fights averaged 59.0 FPS. The lowest full second was 56 FPS, with all 24 complete fight seconds above 30 FPS. Each match size was checked for individual stats, actual damage, stick release and two-thumb input. [Frame counters](docs/playtest/harmony-main-fps.jpg) · [Hero stats](docs/playtest/harmony-main-hero.jpg) · [Movement checks](docs/playtest/harmony-main-movement.jpg)
+
 Start any match as a player or spectator. Pause using the top-right button or Esc to switch between **3D 标准** (standard), **3D 近景** (1.8× close-up) and **2D 经典** (classic). The match continues from the same point. The game saves your selection locally.
 
 Three.js drives the camera, models and animation. Hardware-accelerated browsers use WebGL 2. When the source build detects a software graphics driver, all match sizes can rasterize 3D geometry with depth testing in a bundled WebAssembly module. This path simplifies the ground and shadows. WebGL remains available if the browser blocks the module. Classic 2D is available if a WebGL 2 context cannot be created.
