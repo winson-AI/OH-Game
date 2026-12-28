@@ -34,6 +34,16 @@ adb -s SERIAL shell am start -n com.yunque.battle/.MainActivity
 
 For an offline smoke test, start a 5v5 match in airplane mode, steer and cast a skill. Press Back, rotate the display and resume. Then try a 10v10 spectator match at 4× speed and open the live stats panel.
 
+### Check for duplicated controls on Android
+
+The original v1.3.4 APK can repeat parts of the match settings or draw the attack buttons over the scoreboard on SwiftShader. Build from `main` for the fix. The Android host checks the WebView graphics driver at startup and uses software compositing only for recognized software drivers. Hardware GPUs keep their usual rendering path.
+
+For a regression check, use a 720 × 1600 portrait emulator at 280 dpi. Check the settings dialog, enter a player match and run the command below after moving, attacking and targeting a tower. Repeat with both SwiftShader and host graphics. The [check](check-hud.mjs) reads one raw display frame from standard input and fails if the combat buttons repeat near the top or the pause icon is missing. It saves no image.
+
+```sh
+adb -s SERIAL exec-out screencap | node android/check-hud.mjs
+```
+
 ## 安装安卓版
 
 在装有近期 Android System WebView 的 Android 9 或更高版本设备上，下载 [v1.3.4 签名 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-android.apk)。点开下载文件，按系统提示安装后启动「云阙战纪」。受管理的设备请遵循管理员的安装策略。
@@ -49,3 +59,9 @@ For an offline smoke test, start a 5v5 match in airplane mode, steer and cast a 
 在 macOS 或 Linux 上准备 Node.js 22.18 以上版本、npm、JDK 17、Android SDK Platform 36 和 Build Tools 36.0.0，设置 `ANDROID_HOME`，确保命令行能运行 `javac`、`jar`、`keytool`。在仓库根目录执行 `npm ci`。首次独立发行执行 `npm run android:build -- --init-key`，后续执行 `npm run android:build`。签名并验签后的通用 APK 位于 `release/github/`。
 
 首次构建生成的签名文件和口令保存在 `~/.config/oh-game/android-release/`。请在仓库外妥善备份并保密。重新生成的签名无法覆盖已安装的原版。更新版本时同步修改根目录包版本和 [AndroidManifest.xml](AndroidManifest.xml) 的 `versionName`，并递增 `versionCode`。上方英文构建说明附有指定调试设备安装及启动命令。
+
+### 复测安卓画面重复
+
+原版 v1.3.4 APK 在 SwiftShader 下可能重复显示对战设置，或将底部攻击按钮叠到顶部记分板上。修复已包含在 `main` 源码中，可按上文重新构建。安卓版启动时检查 WebView 的图形驱动，仅在识别出软件渲染器时启用软件合成。使用硬件 GPU 时保留原有渲染路径。
+
+使用 720 × 1600、280 dpi 的竖屏模拟器，分别选择 SwiftShader 和宿主机图形加速。先检查对战设置，再进入人机对战，分别在推杆、攻击和点塔后运行上方的检查命令。[检查脚本](check-hud.mjs)从标准输入读取一帧原始画面，检测到顶部重复显示战斗按钮或暂停图标缺失时会报错，不保存截图。

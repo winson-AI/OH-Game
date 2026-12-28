@@ -23,6 +23,20 @@ import java.util.Collections;
 /** Local, single-origin host for the same web client as the browser game. */
 public final class MainActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
+    // Probe the WebView's actual driver, including ANGLE on emulators. Only a
+    // boolean crosses the bridge. Release this tiny context before the match.
+    private static final String SOFTWARE_GL =
+        "(() => {" +
+        "  const canvas = document.createElement('canvas');" +
+        "  canvas.width = canvas.height = 1;" +
+        "  const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');" +
+        "  if (!gl) return false;" +
+        "  try {" +
+        "    const info = gl.getExtension('WEBGL_debug_renderer_info');" +
+        "    const name = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);" +
+        "    return /SwiftShader|llvmpipe|softpipe|software rasterizer/i.test(name);" +
+        "  } finally { gl.getExtension('WEBGL_lose_context')?.loseContext(); }" +
+        "})()";
     private WebView game;
 
     @Override protected void onCreate(Bundle state) {
@@ -59,6 +73,17 @@ public final class MainActivity extends Activity {
 
     // Only bundled assets may load. No server, file:// access or network permission.
     private final class Assets extends WebViewClient {
+        @Override public void onPageFinished(WebView view, String url) {
+            if (view != game || !(ORIGIN + "index.html").equals(url)) return;
+            // SwiftShader can repeat tiles across menus and the battle HUD,
+            // even when the 3D scene itself is already drawn by WebAssembly.
+            view.evaluateJavascript(SOFTWARE_GL, software -> {
+                if (view == game && "true".equals(software)) {
+                    view.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+                }
+            });
+        }
+
         @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             return true;
         }
