@@ -1,3 +1,4 @@
+import { validSummaries, type HeroSnapshot } from './game/telemetry.ts'
 import { icon } from './icons.ts'
 import { heroes } from './game/heroes.ts'
 import type { Mode, Role, TeamSize } from './game/map.ts'
@@ -43,15 +44,16 @@ export function recall(key:string) {
 }
 
 export interface RecordEntry {
-  hero: number, enemy: number, won: boolean, kills: number, deaths: number, cs: number, time: number, date: number
-  mode?:Mode, role?:Role, size?:TeamSize, scores?:[number,number]
+  hero: number, enemy: number, won: boolean, kills: number, deaths: number, assists?: number, cs: number, time: number, date: number
+  mode?:Mode, role?:Role, size?:TeamSize, scores?:[number,number], summaries?:HeroSnapshot[]
 }
 function history(key:string): RecordEntry[] {
   try {
     const list = JSON.parse(recall(key) ?? '[]')
     return list.filter((r: RecordEntry) => r && typeof r.won === 'boolean' &&
-      [r.hero, r.enemy, r.kills, r.deaths, r.cs, r.time, r.date].every(n => Number.isFinite(n) && n >= 0) &&
+      [r.hero, r.enemy, r.kills, r.deaths, r.assists??0, r.cs, r.time, r.date].every(n => Number.isFinite(n) && n >= 0) &&
       heroes[r.hero] && heroes[r.enemy])
+      .map((r:RecordEntry)=>({...r,summaries:validSummaries(r.summaries)?r.summaries:undefined}))
   } catch { return [] }
 }
 export const matches = history('matches')

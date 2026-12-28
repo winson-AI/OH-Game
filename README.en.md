@@ -100,8 +100,18 @@ Team matches have nine towers per side, fog of war, jungle objectives, rune sets
 | Rally allies | Point and press **G** | Release the stick, tap **集合**, then choose a location. |
 | Shop and crafting | **B** for the shop, **1–6** to buy upgrades | Tap your gold, then choose basic items or **装备合成** |
 | Recall | **F** | Tap **回城** |
+| Hero stats (source build) | **I** | Tap **战绩** in play, or **实时数据** and a hero when watching |
 | Scoreboard | **Tab** | Tap the score |
 | Pause | **Esc** | Tap the pause button |
+
+**[Individual stats in the source build](docs/playtest/hero-detail.jpg)** Press **I** while playing to see kills, deaths, assists, gold, damage and defenses in real time. Spectators can select a hero in the live stats list. Press **Tab** or tap the score to pause, then choose a hero or use the left and right arrows. New match records keep each hero’s final stats. Enemy economy, damage and defenses stay hidden outside team vision during play.
+
+- Each teammate who damaged the victim or their shield, healed the killer or absorbed damage for the killer in the previous eight seconds earns one assist. The killer gets no assist. Expand **击杀记录** at the end of a match to see who assisted on each kill.
+- Damage counts actual health lost, with separate totals for heroes and structures. Defense shows incoming damage, shield absorption, remaining shield and current damage reduction against basic attacks and skills. The percentages exclude structure attacks and fixed damage.
+
+**Stick and attacks in the source build.** A short pull back reverses direction even after your thumb slides outside the pad. Hold **J** or **攻击** to keep picking visible opponents in range, with priority given to enemy heroes. Hold **K** or **点塔** to hit exposed structures only. The blue ring shows the shared cooldown. Early taps allow 180 ms to acquire a target. Neither button chases.
+
+Pause and open **移动检测** to check hero separation, overlap, repeated reversals and detours. In 10v10 choose **自适应** (Adaptive) to exceed the 30 FPS power-saving cap. The minimum battle FPS uses complete seconds of continuous fights at 1×.
 
 **Two-thumb play.** Steer with your left thumb and attack or aim a skill with your right. Even if your left thumb slides past the edge of the stick, a tap on the map with your other thumb won't change your direction. Center or release the stick to stop. [Try it in your browser](https://winson-ai.github.io/OH-Game/).
 
@@ -135,6 +145,8 @@ For a repeatable 10v10 comparison, set both teams to Hard and Group, watch at 1�
 ## Team strategy
 
 ### Vision and objectives
+
+In the source build the duel map is 3,300 units long, up from 3,000. The three-lane map grew from 4,400 to 5,000 units. Attack ranges are unchanged. All [16 jungle rocks](docs/playtest/jungle-ridges.jpg) share their irregular outlines across 3D, 2D, the minimap and collision checks. Heroes pass one another or wait for space and spread out when waiting for minions outside a tower.
 
 Mouse clicks on the ground or minimap plot a path around rocks. Steer manually to cancel a route. Projectiles can cross rocks. Allies share vision from heroes, minions, towers and the core. Brush hides you unless an enemy shares the patch or you enter an enemy structure's range. Attacking or casting reveals you for 1.8 seconds to enemies with vision.
 
@@ -197,7 +209,7 @@ On the same HarmonyOS phone, average team-fight FPS went from 56.4 in 1.3.2 to 5
 
 Start any match as a player or spectator. Pause using the top-right button or Esc to switch between **3D 标准** (standard), **3D 近景** (1.8× close-up) and **2D 经典** (classic). The match continues from the same point. The game saves your selection locally.
 
-Three.js drives the camera, models and animation. Hardware-accelerated browsers use WebGL 2. When the game detects a software graphics driver, 10v10 can rasterize 3D geometry with depth testing in a bundled WebAssembly module. This path simplifies the ground and shadows. WebGL remains available if the browser blocks the module. Classic 2D is available if a WebGL 2 context cannot be created.
+Three.js drives the camera, models and animation. Hardware-accelerated browsers use WebGL 2. When the source build detects a software graphics driver, all match sizes can rasterize 3D geometry with depth testing in a bundled WebAssembly module. This path simplifies the ground and shadows. WebGL remains available if the browser blocks the module. Classic 2D is available if a WebGL 2 context cannot be created.
 
 Every v1.3.3 edition includes all ten rigged 3D hero models for offline matches and spectating. Each hero has a distinctive hairstyle, costume and weapon. [Open the online gallery](https://winson-ai.github.io/OH-Game/gallery.html) to rotate and zoom, or switch between idle, walk and attack. [Browse the models and reference art](docs/models/README.md).
 
@@ -224,6 +236,7 @@ Open the URL Vite prints, usually [http://127.0.0.1:5173](http://127.0.0.1:5173)
 | `npm run build:pages` | Build `dist/` for GitHub Pages. The [Pages workflow](.github/workflows/pages.yml) tests and deploys game, asset and build changes on `main`. You can also run it manually in Actions. |
 | `node scripts/check-pages.mjs` | Test all four match sizes as player and spectator with desktop and touch controls in Chromium. The script opens the live site by default. Append a different URL to test another deployment. |
 | `npm run test:browser` | Build and run Playwright on port 4173 with keyboard, pointer, touch, match and spectator tests. |
+| `npm run test:contacts` | Check hero separation, rock collisions, direction reversals and walk cycles in 80 matches with mixed tactics and scripted player inputs. |
 | `npm run bench:10v10` | Measure simulation cost and canvas draw calls in Node.js. |
 | `npm run build:desktop` | Generate the offline file, Windows setup and Linux DEB. See [desktop prerequisites](desktop/README.md). |
 | `npm run build:mac -- --test` | Test WebKit and package the universal macOS DMG using Xcode. |

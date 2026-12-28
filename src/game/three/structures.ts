@@ -1,5 +1,5 @@
 import { factions, TAU } from '../art.ts'
-import { brushes, obstacles, paths, width, type Mode } from '../map.ts'
+import { brushes, duelMiddle, obstacles, paths, width, type Mode } from '../map.ts'
 import type { Unit } from '../types.ts'
 import type { Batch } from './batch.ts'
 
@@ -137,7 +137,7 @@ function beacon(b:Batch,x:number,z:number,red:boolean,banner:boolean,t:number) {
 
 type Visible=(x:number,z:number,margin:number)=>boolean
 export function drawLandscape(b:Batch,mode:Mode,visible:Visible,time:number,light:boolean) {
-  const team=mode==='team', mid=team?width/2:1500
+  const team=mode==='team', mid=team?width/2:duelMiddle
   for(let i=0;i<(team?paths.length:1);i++) {
     const lane=team?paths[i][3].y:500
     for(const side of [-1,1]) for(const bank of [-1,1]) {
@@ -146,25 +146,33 @@ export function drawLandscape(b:Batch,mode:Mode,visible:Visible,time:number,ligh
     }
   }
   if(!team)return
-  for(const {x,y,w,h} of obstacles) {
-    const span=Math.max(w,h),depth=Math.min(w,h)
-    if(!visible(x+w/2,y+h/2,span/2+80))continue
-    b.pose(x+w/2,0,y+h/2,w<h?Math.PI/2:0)
-    b.part('box','#364e5a',0,14,0,span,28,depth)
-    const n=Math.round(span/83), size=span/n
-    for(let i=0;i<n;i++) {
-      const cx=(i+.5)*size-span/2
-      b.part('box',i%2?'#577477':'#65817a',cx,33,0,size-2,22,depth-2)
-      b.part('box',i%2?'#8a9a86':'#95a18a',cx,45,0,size-6,3,depth-7)
-      if(!light) b.part('ball','#749552',cx+14,47,(i%2?1:-1)*29,31,13,17)
+  for(const [i,rock] of obstacles.entries()) {
+    const {x,y,w,h}=rock
+    const cx=x+w/2,cz=y+h/2
+    if(!visible(cx,cz,Math.hypot(w,h)/2+75))continue
+    b.pose(cx,0,cz,0)
+    const profile=`ridge:${i}` as const
+    b.part(profile,'#304957',0,0,0,w,33,h)
+    b.part(profile,'#668787',0,14,0,w*.91,32,h*.91)
+    b.part(profile,'#98ab86',0,31,0,w*.75,17,h*.73)
+    // Hand-sized capstones, moss and veins break up the larger outcrops.
+    const length=Math.max(w,h), span=Math.min(w,h)
+    const n=Math.max(2,Math.round(length/91))
+    for(let j=0;j<n;j++) {
+      const along=((j+.5)/n-.5)*length*.73
+      const offset=span*.09*Math.sin(i+j*2.2)
+      const px=w>h?along:offset,pz=w>h?offset:along
+      const rise=18+8*Math.cos(j*3.2+i)
+      b.part('taper',j%2?'#758d80':'#90a292',px,42,pz,55,rise,52,.06,j*.72,-.12)
+      if(!light) {
+        b.part('ball','#719449',px+5,44+rise*.43,pz-7,38,13,29,0,j,0)
+        b.beam('gem','#bdce70',px+8,42,pz+9,px+14,56+rise*.6,pz+6,9)
+      }
     }
-    b.part('box','#3d5959',0,48,0,span-18,4,15)
-    b.part('box',gold,0,51,0,span-21,3,4)
-    for(const off of [-1,0,1]) {
-      const cx=off*(span/2-23)
-      b.part('box',slate,cx,51,0,20,6,20,0,Math.PI/4)
-      b.part('gem',edge,cx,54,0,16,13,16)
-    }
+    const band=Math.min(30,span*.24)
+    b.part('gem','#234853',0,57,0,band*1.52,14,band*1.52)
+    b.part('gem','#f2cf78',0,62,0,band,12,band)
+    b.part('gem','#4fd5c2',0,68,0,band*.56,15,band*.56)
   }
   for(const patch of brushes) {
     if(!visible(patch.x,patch.y,patch.rx+60))continue

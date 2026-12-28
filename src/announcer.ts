@@ -15,7 +15,7 @@ function sourceLabel(kill:KillEvent) {
   return '小兵'
 }
 
-function entry(kill:KillEvent) {
+function entry(kill:KillEvent,detail=false) {
   const name=sourceLabel(kill)
   const victim=heroes[kill.victim].name
   const streak=kill.first?'首杀':kill.multi>1?(['','','双杀','三杀','四杀','五杀'][kill.multi]??kill.multi+' 连杀'):'击杀'
@@ -26,13 +26,14 @@ function entry(kill:KillEvent) {
     <strong>${streak}</strong>
     <span class="victim faction-${kill.victimTeam}">${sides[kill.victimTeam]} · ${victim}</span>
     <span class="guide-face faction-${kill.victimTeam}">${portrait(kill.victim)}</span>
+    ${detail&&kill.assistants?.length?`<small class="kill-assists">助攻　${kill.assistants.map(id=>heroes[id].name).join('、')}</small>`:''}
   </div>`
 }
 
 export function killHistory(game:Battle) {
   if(!game.killLog.length) return ''
   return `<details class="kill-history"><summary>击杀记录 · ${game.killLog.length} 条</summary>
-    <div>${game.killLog.slice().reverse().map(entry).join('')}</div></details>`
+    <div>${game.killLog.slice().reverse().map(kill=>entry(kill,true)).join('')}</div></details>`
 }
 
 // Events use match time. Banner lifetimes use unpaused viewing time so each

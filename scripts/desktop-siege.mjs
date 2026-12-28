@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert'
 import { join } from 'node:path'
 
-// Duel mode has no live per-player damage table. Read the current match from
-// the attack handler's debugger scope without changing battle state.
-async function observeMatch(cdp) {
+// Read the running match through the installed control handler. The
+// observer only returns snapshots and never changes an actor or the clock.
+export async function observeMatch(cdp, snapshot) {
   const props = objectId => cdp.send('Runtime.getProperties', {objectId, ownProperties:true})
   const handler = await cdp.send('Runtime.evaluate', {expression:"document.querySelector('.attack').onpointerdown"})
   const scopes = (await props(handler.result.objectId)).internalProperties.find(p => p.name === '[[Scopes]]')
@@ -14,18 +14,25 @@ async function observeMatch(cdp) {
       const read = async () => (await cdp.send('Runtime.callFunctionOn', {
         objectId:value.objectId, returnByValue:true,
         functionDeclaration:`function() {
-          if (this.mode !== 'duel' || !this.player?.stats || !this.towers) return
-          const p = this.player, t = this.towers[1][0]
-          return {x:Math.round(p.x), y:Math.round(p.y), hp:p.hp, target:p.focus?.kind,
-            id:p.focus?.id, targetHp:p.focus?.hp, command:this.pursuit, cooldown:p.cooldown,
-            inRange:Math.hypot(t.x-p.x,t.y-p.y) < p.range-3, towerHp:t.hp,
-            heroDamage:p.stats.heroDamage, towerDamage:p.stats.towerDamage}
+          if (!this.player?.stats || !this.towers || !this.units) return
+          return (${snapshot.toString()}).call(this)
         }`
       })).result.value
       if (await read()) return read
     }
   }
-  throw new Error('Could not observe the running duel')
+  throw new Error('Could not observe the running match')
+}
+
+function duelSnapshot() {
+  const p = this.player, t = this.towers[1][0]
+  return {x:Math.round(p.x), y:Math.round(p.y), hp:p.hp, target:p.focus?.kind,
+    id:p.focus?.id, targetHp:p.focus?.hp, command:this.pursuit, cooldown:p.cooldown,
+    mid:(this.towers[0][0].x+t.x)/2,
+    canHitUnit:this.units.some(u=>u.team===1&&u.hp>0&&u.kind!=='tower'&&u.kind!=='core'
+      &&Math.hypot(u.x-p.x,u.y-p.y)<p.range-1),
+    inRange:Math.hypot(t.x-p.x,t.y-p.y) < p.range-3, towerHp:t.hp,
+    heroDamage:p.stats.heroDamage, towerDamage:p.stats.towerDamage}
 }
 
 export async function checkSiege(page, outputDir) {
@@ -39,7 +46,7 @@ export async function checkSiege(page, outputDir) {
   await page.keyboard.press('Enter')
   const cdp = await page.context().newCDPSession(page)
   try {
-    const read = await observeMatch(cdp)
+    const read = await observeMatch(cdp,duelSnapshot)
     const until = async (predicate, allowFlight = false) => {
       for (let frame = 0; ; frame++) {
         const state = await read()
@@ -57,7 +64,7 @@ export async function checkSiege(page, outputDir) {
     await until(s => s.y < 224)
     await keys.up('w')
     await page.mouse.move(228, 388)
-    await until(s => s.x >= 1420)
+    await until(s => s.x >= s.mid-80 && s.canHitUnit)
     await keys.press('k')
     assert.match(await page.locator('#status.show').textContent(), /敌塔或水晶/)
     await keys.press('j')
@@ -66,7 +73,7 @@ export async function checkSiege(page, outputDir) {
     assert.equal(unit.command, 'unit')
     assert.match(unit.target, /^(hero|minion|ranged)$/)
     const fired = await until(s => s.id === unit.id && s.cooldown > unit.cooldown)
-    const unitHit = await until(s => s.id === unit.id && s.targetHp < unit.targetHp && s.x >= 1490)
+    const unitHit = await until(s => s.id === unit.id && s.targetHp < unit.targetHp && s.x >= s.mid-10)
     // Stop firing at nearby minions during the vault to keep the next shot
     // ready for the tower. Confirm the lock again once in range.
     await keys.press('k')

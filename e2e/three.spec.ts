@@ -3,6 +3,13 @@ import { expect, test, type Page } from '@playwright/test'
 test.use({hasTouch:true,isMobile:true,viewport:{width:844,height:390}})
 test.beforeEach(({page})=>{
   page.on('pageerror',error=>{throw error})
+  // Exercise real WebGL submissions and context loss even on software
+  // drivers that would otherwise select the WASM rasterizer.
+  return page.addInitScript(()=>{
+    WebAssembly.Module=new Proxy(WebAssembly.Module,{
+      construct(){throw new WebAssembly.CompileError('testing WebGL fallback')}
+    })
+  })
 })
 
 async function expectFlat(page:Page) {

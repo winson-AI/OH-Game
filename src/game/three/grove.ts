@@ -1,5 +1,5 @@
 import { leafColors } from '../landscape.ts'
-import { coastInset, height, obstacles, width, type Mode } from '../map.ts'
+import { coastInset, duelWidth, height, obstacles, width, type Mode } from '../map.ts'
 import type { Batch } from './batch.ts'
 
 type Tree = { x:number, z:number, y:number, yaw:number, size:number, tone:number }
@@ -9,7 +9,7 @@ type Visible = (x:number,z:number,margin:number)=>boolean
 // the river and the two base terraces. The near bank gets shorter trees
 // because the camera looks across their crowns toward the last lane.
 function plant(mode:Mode) {
-  const team=mode==='team', span=team?width:3000
+  const team=mode==='team', span=team?width:duelWidth
   const coast=team?[1375,1530,1850]:[171,426,759,867,1197]
   const sides=team?[243,587,709,1066,1215,1940,2209,2307,2664,2951]:[267,733]
   const trees:Tree[]=[]
@@ -31,10 +31,10 @@ function plant(mode:Mode) {
     }
   }
   // Dwarf pines in the stone recesses of the deep jungle walls. The entire
-  // footprint, including the branches, stays inside the collision rectangle.
+  // trunk sits on the elevated crown of the vertical rock formation.
   if(team) for(const wall of obstacles) {
     if(wall.h<=wall.w) continue
-    trees.push({x:wall.x+wall.w*.35,z:wall.y+wall.h*.7,y:46,
+    trees.push({x:wall.x+wall.w*.48,z:wall.y+wall.h*.56,y:54,
       yaw:1.26,size:.51,tone:wall.y<height/2?0:2})
   }
   return trees

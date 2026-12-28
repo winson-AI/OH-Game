@@ -57,7 +57,7 @@
 .team-row {display:grid;grid-template-columns:2.85rem 1.5fr 1fr 1fr;align-items:center;gap:.6rem;border-top:1px solid #90c4da2e;padding:.52rem .4rem;font-size:.9rem}
 .team-row .guide-face {width:2.72rem;height:2.72rem}
 .team-row small {display:block;font-size:.79rem;margin:0;margin-top:.13rem}
-.team-row>div:last-child {text-align:right}
+.team-row>span:last-child {text-align:right}
 .team-row.self {background:#f4c87119;color:var(--gold)}
 .camp-status {display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:.72rem;background:#071a22a8;color:#abe9d5;font-size:.88rem;gap:.48rem}
 .camp-status span:nth-child(3n+2) {color:var(--gold)}

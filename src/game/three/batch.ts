@@ -5,11 +5,15 @@ import {
 } from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-export type Shape = 'box'|'ball'|'gem'|'cone'|'cylinder'|'taper'|'ring'|'ribbon'
+import { obstacles } from '../map.ts'
+import { rockGeometry } from './rocks.ts'
+
+export type Shape = `ridge:${number}`| 'box'|'ball'|'gem'|'cone'|'cylinder'|'taper'|'ring'|'ribbon'
 
 export function primitiveGeometry(shape:Shape,light:boolean):BufferGeometry {
   const sides=light?7:12
   switch(shape) {
+    default: return rockGeometry(obstacles[Number(shape.slice(6))])
     case 'box': return new BoxGeometry()
     case 'ball': return new SphereGeometry(.5,light?7:12,light?4:8)
     case 'gem': return new OctahedronGeometry(.5)

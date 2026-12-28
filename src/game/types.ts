@@ -19,11 +19,11 @@ export interface Unit extends Point {
   hp:number,maxHp:number,radius:number,range:number,facing:number, // radians
   moving:boolean,attackAnim:number, // remaining seconds
   shield:number, stunned:number, slowed:number, respawn:number,level:number,
-  gold:number, kills:number, deaths:number, cs:number, // creeps killed
+  gold:number, kills:number, deaths:number, assists:number, cs:number, // creeps killed
   cds:number[], upgrades:number[], // damage, hp, haste, movement, armor, lifesteal
   damage:number
   lastHeroDamageAt?:number
-  stats:{heroDamage:number,taken:number,towerDamage:number}
+  stats:{totalDamage:number,heroDamage:number,taken:number,towerDamage:number,absorbed:number}
 }
 export interface Shot extends Point {team:Team|2, target:Point, kind:string, hero:number, sourceId?:number, targetId?:number}
 export interface Effect extends Point {

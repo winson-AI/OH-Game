@@ -2,6 +2,23 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../src/game/engine.ts'
 import { heroes } from '../src/game/heroes.ts'
+import { duelBounds } from '../src/game/map.ts'
+import { reticle } from '../src/game/effects.ts'
+
+test('a duel reticle and the actual area spell reach the same expanded red-side limit',()=>{
+  const game=new Game(2,3)
+  const player=game.player
+  player.x=duelBounds.right-265
+  const target={x:duelBounds.right+50,y:player.y}
+  let circle=0
+  const ctx=new Proxy({
+    ellipse(x:number,_y:number,r:number){if(r===123)circle=player.x+x}
+  },{get:(object,key)=>Reflect.get(object,key)??(()=>{})}) as unknown as CanvasRenderingContext2D
+  reticle(ctx,player,target,1,'duel')
+  assert.equal(circle,duelBounds.right)
+  assert.ok(game.cast(1,target))
+  assert.equal(game.effects.find(e=>e.kind==='ring')?.x,circle)
+})
 
 function duel(hero: number) {
   const game = new Game(hero, 3)
@@ -12,6 +29,22 @@ function duel(hero: number) {
   game.player.cooldown = 6
   return game
 }
+
+test('subpixel pursuit corrections do not restart walking, but small joystick inputs still do',()=>{
+  const g=duel(1)
+  const p=g.player
+  const start=p.x
+  g.enemy.x=start+p.range-4+.18
+  g.attack(g.enemy)
+  g.tick(1/60)
+  assert.ok(Math.abs(p.x-start-.18)<.001)
+  assert.equal(p.moving,false)
+  const y=p.y
+  g.direction({x:0,y:1},'joystick')
+  g.tick(.001)
+  assert.ok(p.y>y&&p.y-y<.5)
+  assert.equal(p.moving,true)
+})
 
 test('the stick takes over a route or chase at its center without cancelling recall', () => {
   const g = duel(0)
@@ -59,10 +92,11 @@ test('an enemy dash deals damage without shoving a stationary joystick player', 
   Object.assign(player, { x: 705, y: 535 })
   g.attackInRange('structure')
   g.direction({ x: 0, y: 0 }, 'joystick')
-  for (let i = 0; i < 250; i++) {
+  for (let i = 0; i < 320; i++) {
     g.tick(.05)
     assert.deepEqual([player.x, player.y], [705, 535])
   }
+  assert.ok(g.enemy.cds[1]>0, 'The assassin actually dashed')
   assert.ok(player.stats.taken > 0)
   assert.ok(Math.hypot(g.enemy.x-player.x,g.enemy.y-player.y) >= player.radius+g.enemy.radius-3.01)
 })

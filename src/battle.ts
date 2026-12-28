@@ -1,4 +1,5 @@
 import { Game } from './game/engine.ts'
+import { startStick, stickOffset, type Stick } from './thumbstick.ts'
 import { Arena, type ViewMode } from './game/arena.ts'
 import { board as projections } from './game/art.ts'
 import { heroes } from './game/heroes.ts'
@@ -17,9 +18,12 @@ import { camps, campNames, boardPoint, roleNames, towerNames, recallDuration, ty
 import { drawDuelMap } from './duelMap.ts'
 import { drawTeamMap, mapName, stats } from './tactics.ts'
 import { observerHud, watch } from './spectator.ts'
+import { heroSnapshot } from './game/telemetry.ts'
+import { heroReport, kda, mountHeroReport } from './heroReport.ts'
 import { finalStats } from './liveStats.ts'
 import { killHistory } from './announcer.ts'
 import { FrameStats } from './frameStats.ts'
+import { MovementStats } from './movementStats.ts'
 import { RenderPacing } from './renderPacing.ts'
 import './renderPacing.css'
 
@@ -37,7 +41,7 @@ function hud(hero:number, enemy:number,game:Game) {
     .map(u=>`<span class="guide-face" data-id="${u.id}" title="${heroes[u.hero].name} · ${roleNames[u.role!]}">${portrait(u.hero)}<b></b><i></i></span>`).join('')
   return `<div class="battle ${game.mode}">
     <canvas class="scene" aria-label="${mapName[game.mode]}战场"></canvas>
-    <div class="scoreboard" ${team?'role="button" tabindex="0" aria-label="对战数据" title="对战数据 Tab"':''}>
+    <div class="scoreboard" role="button" tabindex="0" aria-label="对战数据" title="对战数据 Tab">
       ${playerBadge(hero,'ally')}
       <div class="score"><span><b class="kills"></b><em>VS</em><b class="deaths"></b></span><time></time></div>
       ${playerBadge(enemy,'foe')}
@@ -54,7 +58,13 @@ function hud(hero:number, enemy:number,game:Game) {
       <button class="icon-button help" aria-label="游戏攻略">${icon('book')}</button>
       <button class="icon-button pause" aria-label="暂停对战" title="暂停 Esc">${icon('pause')}</button>
     </div>
-    <div class="instructions"><span>W A S D</span> 移动　·　<span>右键</span> 移动或追击${team?'　·　<span>G</span> 集合　·　<span>Tab</span> 战况':''}</div>
+    <div class="hero-popover">
+      <button class="hero-toggle" aria-label="英雄数据" aria-expanded="false" title="查看英雄数据 I" aria-keyshortcuts="I">
+        战绩 <b></b> ${icon('right',13)}
+      </button>
+      <div class="hero-flyout" hidden>${heroReport()}</div>
+    </div>
+    <div class="instructions"><span>W A S D</span> 移动　·　<span>右键</span> 移动或追击${team?'　·　<span>G</span> 集合':''}　·　<span>Tab</span> 战况</div>
     <div class="joystick" aria-label="移动摇杆"><div></div></div>
     <div class="cancel-aim" hidden>拖到此处<br>取消施法</div>
     <div class="objective"></div>
@@ -87,7 +97,6 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
   const team = mode==='team'
   const game = new Game(hero,enemy,mode,role,team?{...preparationFor(hero,role),...options}:options)
   const watching=game.spectator
-  const showBoard=team || watching
   const rosterClass=game.size===10?' large-roster':''
   const title=mapName[mode]+` · ${game.size}V${game.size}`+(watching?' · 全 AI 观战':'')
   document.title = '云阙战纪 · '+title
@@ -101,6 +110,7 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
   const controller = new AbortController()
   const signal = controller.signal
   let timings=game.size===10 ? new FrameStats() : undefined
+  const movementStats=new MovementStats(game.units,team)
   const views:Record<ViewMode,string>={'3d':'3D 标准',close:'3D 近景','2d':'2D 经典'}
   const saved=recall('battleView')
   function updateChoices() {
@@ -114,15 +124,13 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
     notify('3D 渲染不可用，已切到 2D 经典，可在暂停菜单重试')
   }
   arena.setView(saved==='2d'||saved==='close'?saved:'3d')
-  const pacing=timings ? new RenderPacing() : undefined
-  if(pacing) {
-    pacing.reset(recall('render10')==='eco')
-    arena.light=pacing.light
-    window.addEventListener('resize',()=>{
-      timings?.interrupt()
-      pacing.reset()
-    },{signal})
-  }
+  const pacing=new RenderPacing()
+  pacing.reset(game.size===10 && recall('render10')==='eco')
+  arena.light=pacing.light
+  window.addEventListener('resize',()=>{
+    timings?.interrupt()
+    pacing.reset()
+  },{signal})
   const quit = watching?'退出观战':'退出对战'
   let stopped = false, lastTime = performance.now(), frameId = 0
   const paused = () => stopped
@@ -140,7 +148,7 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
     closePanel()
     scene.focus({preventScroll:true})
     stopped = false
-    pacing?.reset()
+    pacing.reset()
     lastTime = performance.now()
     frameId = requestAnimationFrame(render)
   }
@@ -163,11 +171,11 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
       <div class="render-choice engine-choice" role="group" aria-label="战场视角">
         ${Object.entries(views).map(([key,name])=>`<button data-engine-choice="${key}" aria-pressed="${key===arena.viewMode}">${name}</button>`).join('')}
       </div>
-      ${pacing?`<div class="render-choice" role="group" aria-label="10V10 画面设置">
+      ${timings?`<div class="render-choice" role="group" aria-label="10V10 画面设置">
         <button data-render="auto" aria-pressed="${!pacing.saving}">自适应</button>
         <button data-render="eco" aria-pressed="${pacing.saving}">省电 · 30 帧</button>
       </div><p class="render-note">自适应在持续掉帧时降低画面负载。省电模式减少特效，目标为每秒 30 帧。</p>`:''}
-      ${timings?.panel()??''}`, 'compact', resume)
+      ${timings?.panel()??''}${movementStats.panel(game.routeBends)}`, 'compact', resume)
     for(const el of overlay.querySelectorAll<HTMLButtonElement>('[data-engine-choice]')) el.onclick=()=>{
       const mode=el.dataset.engineChoice as ViewMode
       if(arena.viewMode!==mode) {
@@ -180,7 +188,7 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
       }
       if(arena.viewMode===mode) remember('battleView',mode)
     }
-    if(pacing) {
+    if(timings) {
       const choices=overlay.querySelectorAll<HTMLButtonElement>('[data-render]')
       for(const choice of choices) choice.onclick=()=>{
         pacing.reset(choice.dataset.render==='eco')
@@ -201,7 +209,8 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
   function end() {
     freeze()
     const won=game.winner===0, p=game.player
-    const result = {hero:p.hero,enemy:game.enemy.hero,mode,role,size:game.size,scores:game.scores,won,kills:p.kills,deaths:p.deaths,cs:p.cs,time:game.time,date:Date.now()}
+    const result = {hero:p.hero,enemy:game.enemy.hero,mode,role,size:game.size,scores:game.scores,won,kills:p.kills,deaths:p.deaths,assists:p.assists,cs:p.cs,time:game.time,date:Date.now(),
+      summaries:game.units.filter(u=>u.kind==='hero').map(u=>heroSnapshot(u,mode))}
     const list=watching?observations:matches
     list.unshift(result)
     list.length = Math.min(list.length,30)
@@ -209,21 +218,23 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
     sound(won || watching?'win':'lose')
     const headline=watching?sides[game.winner!]+'获胜':won?'胜利':'战败'
     const note=watching?`${game.size}V${game.size} 全 AI 观战　 ·　 ${sides[won?1:0]}水晶已被摧毁`:(won?'敌方':'我方')+'水晶已被摧毁'
-    const personal = [p.kills,p.deaths,p.cs,p.level].map((n,i)=>`<span><b>${n}</b>${['击杀','阵亡','补刀','等级'][i]}</span>`).join('')
+    const personal = [p.kills,p.deaths,p.assists,p.cs,p.level].map((n,i)=>`<span><b>${n}</b>${['击杀','阵亡','助攻','补刀','等级'][i]}</span>`).join('')
     panel(headline,`<p class="end-note">${note}　 ·　 ${clock(game.time)}</p>
       ${timings?.panel(true)??''}
       ${watching?'':`<div class="result-stats">${personal}</div>`}
-      ${showBoard?stats(game):''}
-      ${watching?finalStats(game)+killHistory(game):''}
+      ${stats(game)}
+      ${watching?finalStats(game):''}
+      ${killHistory(game)}
       <div class="end-actions"><button class="plain-btn return">选择英雄</button><button class="gold-btn again">${watching?'再看一局':'再来一局'}</button></div>`,
-      (watching?'result observed':won?'result victory':'result defeat')+(showBoard?' team-end':'')+rosterClass)
+      (watching?'result observed':won?'result victory':'result defeat')+' team-end'+rosterClass)
+    mountHeroReport(overlay,game,view.focus()??game.player)
     overlay.querySelector<HTMLButtonElement>('.return')!.onclick = () => finish(leave)
     overlay.querySelector<HTMLButtonElement>('.again')!.onclick = () => finish(replay)
   }
 
-  function board() {
+  function board(selected?:Unit) {
     freeze()
-    const p=view.focus()
+    const p=selected??view.focus()
     const timers = creatures.map((u,i)=>{
       const known = watching || (u.hp>0 ? game.visible(u) : canSeePoint(game.units,camps[i],0))
       const type=camps[i].camp
@@ -231,23 +242,46 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
     })
     panel('对战数据',`${stats(game)}
       ${team?`<div class="camp-status">${timers.join('')}</div>`:''}
-      ${team && p?`<p class="battle-build">${watching?sides[p.team]+' · '+heroes[p.hero].name+'　·　':''}${summoners[p.summoner].name}　·　${p.runes?.map((j,i)=>runeSlots[i].choices[j].name).join(' / ')}
-        ${recipes.map((r,i)=>p.crafted?.[i]?'　·　'+r.name:'').join('')}</p>`:''}
       ${watching?finalStats(game)+killHistory(game):''}
       <button class="plain-btn continue">返回战场</button>`,'team-board'+rosterClass,resume)
+    // Free camera has no selected hero. Keep the overview neutral until a
+    // portrait is chosen, then keep the build beside its owner's report.
+    const inspector=overlay.querySelector<HTMLElement>('.hero-inspector')!
+    const build=document.createElement('p')
+    inspector.append(build)
+    if(!p) build.textContent='选择下方英雄，查看个人战绩'
+    mountHeroReport(overlay,game,p,u=>{
+      if(!team) {build.remove();return}
+      build.className='battle-build'
+      build.hidden=!watching&&!game.visible(u)
+      build.textContent=build.hidden?'':[
+        sides[u.team]+' · '+heroes[u.hero].name,summoners[u.summoner].name,
+        u.runes?.map((j,i)=>runeSlots[i].choices[j].name).join(' / '),
+        ...recipes.filter((_,i)=>u.crafted?.[i]).map(r=>r.name),
+      ].filter(Boolean).join('　·　')
+    })
     overlay.querySelector<HTMLButtonElement>('.continue')!.onclick=resume
   }
-  if(showBoard) {
-    const score=select('.scoreboard')
-    score.onclick=board
-    score.onkeydown=e=>{ if(e.key==='Enter') {e.preventDefault();board()} }
+  const score=select('.scoreboard')
+  score.onclick=e=>{
+    const target=(e.target as Element).closest<HTMLElement>('[data-id],.badge')
+    const u=target?.classList.contains('foe')?game.enemy:
+      target?.dataset.id?game.units.find(u=>u.id===Number(target.dataset.id)):undefined
+    board(u)
   }
+  score.onkeydown=e=>{ if(e.key==='Enter') {e.preventDefault();board()} }
   select('.pause').onclick = pause
   select('.help').onclick = () => { freeze();guide(view.focus()?.hero ?? hero,resume) }
   window.addEventListener('keydown',e=>{
     if(ignoreKey(e)) return
     const code=keyCode(e)
-    if(showBoard && code==='Tab' && !e.shiftKey && (!stopped || overlay.classList.contains('team-board'))) {
+    if(overlay.open&&(code==='ArrowLeft'||code==='ArrowRight')&&
+        (overlay.classList.contains('team-board')||overlay.classList.contains('result'))) {
+      e.preventDefault()
+      overlay.querySelector<HTMLButtonElement>(code==='ArrowRight'?'[data-cycle="1"]':'[data-cycle="-1"]')?.click()
+      return
+    }
+    if(code==='Tab' && !e.shiftKey && (!stopped || overlay.classList.contains('team-board'))) {
       e.preventDefault()
       if(e.repeat) return
       if(stopped) resume()
@@ -260,15 +294,14 @@ export function battle(hero:number,enemy:number,leave:()=>void,replay:()=>void,m
 
   function render(now:number) {
     if(stopped) return
-    const draw=pacing?.draw(now)??true
-    if(pacing) {
-      arena.light=pacing.light
-      arena.lowResolution=pacing.lowResolution
-    }
+    const draw=pacing.draw(now)
+    arena.light=pacing.light
+    arena.lowResolution=pacing.lowResolution
     const dt=Math.max(0, Math.min(.1,(now-lastTime)/1000))
     lastTime=now
     view.frame(dt,draw)
-    if(draw || game.winner!==null) timings?.sample(now,view.speed,arena.inTeamFight,pacing?.saving)
+    if(draw || game.winner!==null) movementStats.sample()
+    if(draw || game.winner!==null) timings?.sample(now,view.speed,arena.inTeamFight,pacing.saving)
     if(game.winner!==null) return end()
     frameId=requestAnimationFrame(render)
   }
@@ -287,6 +320,15 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
   const skillKeys=team?[...keys,'T']:keys
   const actions=team?[...spells,select('.summon') as HTMLButtonElement]:spells
   const ally = select('.ally'), foe = select('.foe')
+  const toggle=select('.hero-toggle'), currentScore=select('.hero-toggle b')
+  const flyout=select('.hero-flyout')
+  const details=mountHeroReport(flyout,game,p)
+  function showReport() {
+    flyout.hidden=!flyout.hidden
+    toggle.setAttribute('aria-expanded',String(!flyout.hidden))
+    if(!flyout.hidden) details.inspect(p)
+  }
+  toggle.onclick=showReport
   const towers = game.units.filter(u=>u.kind==='tower')
   const teamMates = game.units.filter(u=>u.kind==='hero'&&u!==p&&u!==bot).map(u=>({u,el:select(`[data-id="${u.id}"]`)}))
   const fallen = new Set<number>()
@@ -311,7 +353,8 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
   if(touchOnly()) map.canvas.title = team ? '查看战况 · 点「集合」后标记位置' : '云海古道'
   const cancelAim = select('.cancel-aim')
   let cancelBounds:DOMRect|undefined
-  let grip:{id:number,x:number,y:number,travel:number}|undefined
+  const knob=stick.querySelector('div')!
+  let grip:Stick|undefined
   let spellId:number|undefined
 
   function aim():Point|undefined {
@@ -343,7 +386,7 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     release(stick,grip?.id)
     grip = undefined
     stick.classList.remove('active')
-    stick.firstElementChild!.removeAttribute('style')
+    knob.removeAttribute('style')
     direction()
   }
   function endDrag() {
@@ -352,6 +395,7 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
   }
   function clearInput() {
     held.clear()
+    endAttack()
     releaseStick()
     endDrag()
     clearAim()
@@ -434,10 +478,29 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     return marking || (e.pointerType==='mouse' && !touchOnly())
   }
   let dismissMiss:(()=>void)|undefined
-  function attack(kind:'unit'|'structure') {
+  const combat=select('.combat')
+  const attackButtons={unit:select('.attack'),structure:select('.tower-attack')}
+  type Attack=keyof typeof attackButtons
+  let hold:{button:HTMLElement,input:number|string}|undefined
+  function endAttack(input?:number|string) {
+    if(!hold || (input!==undefined && input!==hold.input))return
+    const previous=hold
+    hold=undefined
+    game.releaseAttack()
+    previous.button.classList.remove('pressed')
+    if(typeof previous.input==='number')release(previous.button,previous.input)
+  }
+  function attack(kind:Attack,input?:number|string) {
     pendingCamp=-1
-    game.attackInRange(kind)
+    endAttack()
+    game.attackInRange(kind,input!==undefined)
     if(p.hp<=0) return
+    if(input!==undefined) {
+      const button=attackButtons[kind]
+      hold={button,input}
+      if(typeof input==='number') button.setPointerCapture(input)
+      button.classList.add('pressed')
+    }
     if(p.focus) {
       dismissMiss?.()
       dismissMiss=undefined
@@ -494,8 +557,16 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     }
     button.onclick=e=>{ if(e.detail===0 && !paused()) act() }
   }
-  bindAction(select('.attack'),()=>attack('unit'))
-  bindAction(select('.tower-attack'),()=>attack('structure'))
+  for(const kind of ['unit','structure'] as const) {
+    const button=attackButtons[kind]
+    button.onpointerdown=e=>{
+      if(paused()||e.button!==0)return
+      e.preventDefault()
+      attack(kind,e.pointerId)
+    }
+    button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>endAttack(e.pointerId)
+    button.onclick=e=>{if(!e.detail&&!paused())attack(kind)}
+  }
   bindAction(recallButton,recall)
   select('.battle').oncontextmenu=e=>e.preventDefault()
 
@@ -568,21 +639,17 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
 
   function steer(e:PointerEvent) {
     if(!grip || grip.id!==e.pointerId) return
-    const dx=e.clientX-grip.x, dy=e.clientY-grip.y
-    const length=Math.hypot(dx,dy)
-    // Keep the dead zone independent of pad size. A light nudge gives full speed.
-    const moving=length>=3
-    const ratio=moving ? Math.min(1.6,grip.travel/length) : 0
-    stick.firstElementChild!.setAttribute('style',`transform:translate(${dx*ratio}px,${dy*ratio}px)`)
-    game.direction(moving ? screenVector(game.mode,dx,dy) : {x:0,y:0},'joystick')
+    const {x,y}=stickOffset(grip,e.clientX,e.clientY)
+    // Use the same attribute for updates and release. CSSOM writes can
+    // otherwise leave a pending inline style during an orientation change.
+    knob.setAttribute('style',`transform:translate(${x}px,${y}px)`)
+    game.direction(screenVector(game.mode,x,y),'joystick')
   }
   stick.onpointerdown=e=>{
     if(paused() || e.button!==0 || grip) return
     e.preventDefault()
     stick.setPointerCapture(e.pointerId)
-    // Resizing cancels the gesture, so the center stays fixed until release.
-    const r=stick.getBoundingClientRect()
-    grip={id:e.pointerId,x:r.left+r.width/2,y:r.top+r.height/2,travel:r.width*.26}
+    grip=startStick(e.pointerId,stick.getBoundingClientRect(),e.clientX,e.clientY)
     endDrag()
     held.clear()
     pendingCamp=-1
@@ -626,16 +693,18 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
       e.preventDefault()
       if(marking) toggleMarker()
       else if(slot!==undefined) clearAim()
+      else if(!flyout.hidden) showReport()
       else pause()
       return
     }
     if(movement.test(code) && !grip) {pendingCamp=-1;held.add(code);direction()}
     if(code==='KeyB') shop()
+    if(code==='KeyI') showReport()
     if(code==='KeyF') recall()
-    if(code==='KeyJ') attack('unit')
-    if(code==='KeyK') attack('structure')
+    if(code==='KeyJ') attack('unit',code)
+    if(code==='KeyK') attack('structure',code)
     if(code==='Space') {
-      if(grip || touchOnly()) attack('unit')
+      if(grip || touchOnly()) attack('unit',code)
       else { pendingCamp=-1; game.attack() }
     }
     const i=skillKeys.findIndex(key=>'Key'+key===code)
@@ -644,6 +713,7 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
   window.addEventListener('keyup',e=>{
     if(paused()) return
     const code=keyCode(e)
+    endAttack(code)
     if(held.delete(code)) direction()
     if(slot!==undefined && code==='Key'+skillKeys[slot] && spellId===undefined) {
       if(ignoreKey(e)) clearAim()
@@ -658,7 +728,16 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     root.querySelector('b')!.textContent = u.hp<=0 ? Math.ceil(u.respawn)+' 秒复活' : known?Math.ceil(u.hp)+' / '+u.maxHp:'视野外'
   }
   let lastRank=0, lastCooldown=-1
+  let recharging=false
   function update() {
+    // Attack and siege share one cooldown. Show it on both buttons.
+    if(p.cooldown>0 || recharging) {
+      recharging=p.cooldown>0
+      combat.style.setProperty('--recovery',Math.min(1,p.cooldown/game.attackInterval(p))+'turn')
+    }
+    const score=kda(p)
+    if(currentScore.textContent!==score) currentScore.textContent=score
+    if(!flyout.hidden) details.update()
     bar(ally,p)
     bar(foe,bot)
     if(team) {
@@ -732,7 +811,8 @@ function play(game:Game,arena:Arena,scene:HTMLCanvasElement,map:CanvasRenderingC
     const hp=p.hp, attack=p.attackAnim, kills=p.kills, recalls=game.completedRecalls
     const {buff,redBuff,blueBuff,bossBuff}=p
     game.tick(dt)
-    if(p.hp<=0) pendingCamp=-1
+    if(p.hp<=0) {pendingCamp=-1;endAttack()}
+    if(dismissMiss && p.focus) {dismissMiss();dismissMiss=undefined}
     if(pendingCamp!==-1) {
       const mob=creatures[pendingCamp]
       if(mob.hp>0 && game.visible(mob)) {

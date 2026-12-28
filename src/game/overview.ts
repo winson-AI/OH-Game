@@ -98,10 +98,13 @@ function terrain(ctx:Ctx,role?:Role) {
   }
   for(const o of obstacles) {
     ctx.fillStyle='#122e33'
-    ctx.fillRect(o.x,o.y,o.w,o.h)
+    ctx.beginPath()
+    for(const p of o.outline) ctx.lineTo(p.x,p.y)
+    ctx.closePath()
+    ctx.fill()
     ctx.strokeStyle='#96b7a3'
     ctx.lineWidth=13
-    ctx.strokeRect(o.x,o.y,o.w,o.h)
+    ctx.stroke()
   }
   for(const [i,path] of paths.entries()) {
     const active=highlight===i

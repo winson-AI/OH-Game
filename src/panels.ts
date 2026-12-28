@@ -1,3 +1,4 @@
+import { heroReport, mountSavedReport } from './heroReport.ts'
 import { heroes } from './game/heroes.ts'
 import { itemsFor, passives, recommendedItem, skillCooldown, skillRank } from './game/progression.ts'
 import type { Unit } from './game/types.ts'
@@ -56,8 +57,8 @@ const jungle = `<div class="rule-grid">
 </div>`
 const controls = [
   ['移动','W A S D','触屏轻推左侧摇杆走位，松手即停。点战场或小地图不会移动英雄。电脑可用方向键或鼠标点地寻路，按住右键拖动可改道。'],
-  ['攻击','J','只打射程内的敌方英雄、小兵或野怪。左手推摇杆时，右手可同时点「攻击」或「点塔」，两者都不会自动追击。'],
-  ['点塔','K','只打射程内可攻击的敌方防御塔或已解锁的敌方水晶。'],
+  ['攻击','J','按住持续攻击，优先命中射程内可见的敌方英雄，其次是小兵或野怪。可边走边打。摇杆拖出圆盘后，小幅回拉即可反向，松手或回中心停下。'],
+  ['点塔','K','按住只打射程内可攻击的防御塔或已解锁的水晶。「攻击」和「点塔」共用普攻冷却，蓝色圈消退后再次出手。两者都不自动追击。'],
   ['追击与推进','空格','电脑可用鼠标点击目标或按空格追击。远离战场时，按空格沿分路或向野区推进。'],
   ['释放技能','Q E R','鼠标指向目标，按住技能键预览，松开释放。预览时按 Esc 或右键点战场可取消。'],
   ['触屏施法','双指','一指推摇杆，另一指点技能自动瞄准，或按住技能拖动瞄准。松开释放，拖到红色取消区松开可取消。'],
@@ -65,11 +66,11 @@ const controls = [
   ['召唤师技能','T','团队战在备战中选择闪跃、回春、伏魔或净心。按住 T 或拖动图标瞄准，松开施放。'],
   ['购买装备','B','按数字键或小键盘 1 至 6 快购，1V1 仅开放前三件。团队战可在「装备合成」中购买两件材料，再花 50 金合成。'],
   ['集合信号','G','团队战中指向战场按 G，或右键点击小地图。触屏可先点「集合」再指定位置。'],
-  ['对战数据','Tab','点击战况或按 Tab 查看三路塔况、双方数据和视野内野怪的重生时间。'],
+  ['对战数据','Tab','点比分或按 Tab 打开战况，选择英雄查看击杀、阵亡、助攻、金币、伤害和防御。对局结束后可在战绩回看。'],
   ['全 AI 观战','C','选好人数后点「观战」，四种规模都可用。点头像或英雄跟随，拖动画面、按方向键或点小地图自由观察。按 C 切换自动导播，可在底部调节倍速。观众看全图，团队战 AI 仍只共享队内视野。'],
   ['自定义阵容','观战','为双方选择英雄、分路、AI 难度与战术。队内重复选择会互换。1V1 固定中路，可选均衡、推塔、追击或跟兵。团队战将追击、跟兵换成控野、抱团。'],
   ['单路观战','1V1','只有己方塔仍在，拆塔后才有强化兵线。90 秒后小兵逐渐提速，150 秒后复活时间逐步延长，最长 30 秒。亲自上场时维持普通规则。'],
-  ['实时数据','I','观战时按 I 或点「实时数据」，可看经济、装备、伤害、承伤和推塔。经济含已花金币，伤害按实际生命损失计算。点装备查看效果。'],
+  ['实时数据','I','参战按 I 或点「战绩」，观战点「实时数据」里的英雄。伤害按实际扣血计算，累计金币含已花金币。击杀前 8 秒内，伤害目标、有效治疗击杀者或为其吸收伤害的队友各记一次助攻。'],
   ['击杀播报','Tab','观战时屏幕上方会播报首杀和连杀。按 Tab 暂停并展开「击杀记录」或双方数据明细，结算页也可查看。'],
   ['暂停对战','Esc','可查阅攻略、继续对战或返回选人界面。'],
 ]
@@ -104,7 +105,7 @@ export function records(watching=(observations[0]?.date??0)>(matches[0]?.date??0
   </nav>`:''
   const totals=watching?`最近 ${list.length} 场全 AI 对战　 ·　 蓝方 ${wins} 胜　 红方 ${list.length-wins} 胜`:
     `最近 ${list.length} 场　 ·　 ${wins} 胜　 ${list.length-wins} 负　 ·　 胜率 ${Math.round(wins/(list.length||1)*100)}%`
-  const entries=list.map(r=>{
+  const entries=list.map((r,index)=>{
     const outcome=watching?(r.won?'蓝方胜':'红方胜'):(r.won?'胜利':'战败')
     const size=r.mode==='duel' || r.size===1 ? 1 : r.size===3 || r.size===10 ? r.size : 5
     const mode=`${size}V${size}`
@@ -112,16 +113,25 @@ export function records(watching=(observations[0]?.date??0)>(matches[0]?.date??0
     const hero=watching?`${mode} 观战<small>蓝方 · ${heroes[r.hero].name}</small>`:
       heroes[r.hero].name+(r.mode==='team'?`<small>${mode} · ${role}</small>`:`<small>1V1 · 对战 ${heroes[r.enemy].name}</small>`)
     const stats=watching?`${r.scores!.join(' ∶ ')}<small>蓝红击杀</small>`:
-      `${r.kills} 击杀 · ${r.deaths} 阵亡<small>补刀 ${r.cs}</small>`
+      `${r.kills} 击杀 · ${r.deaths} 阵亡${r.assists===undefined?'':' · '+r.assists+' 助攻'}<small>补刀 ${r.cs}</small>`
     return `<section class="match">
       <div class="guide-face">${portrait(r.hero)}</div>
       <h3 class="${r.won?'win':'loss'}">${outcome}</h3>
       <div>${hero}</div><div>${stats}</div>
-      <div>${clock(r.time)}<small>${new Date(r.date).toLocaleDateString()}</small></div></section>`
+      <div>${clock(r.time)}<small>${new Date(r.date).toLocaleDateString()}</small></div></section>
+      ${r.summaries?`<details class="saved-report" data-match="${index}"><summary>查看本局英雄数据</summary></details>`:''}`
   }).join('')
   const content=list.length?`<div class="totals">${totals}</div><div class="records">${entries}</div>`:
     `<div class="empty">${icon('history',58)}<h3>尚无对战记录</h3><p>完成一场对战后，这里会显示你的战绩。</p></div>`
   panel('对战记录', tabs+content,'wide records-panel',()=>{})
+  for(const detail of overlay.querySelectorAll<HTMLDetailsElement>('.saved-report')) {
+    detail.ontoggle=()=>{
+      const data=list[Number(detail.dataset.match)]?.summaries
+      if(!detail.open||!data||detail.querySelector('.hero-report')) return
+      detail.insertAdjacentHTML('beforeend',heroReport())
+      mountSavedReport(detail,data,watching)
+    }
+  }
   overlay.querySelectorAll<HTMLButtonElement>('[data-history]').forEach(b=>{
     b.onclick=()=>records(b.dataset.history==='watch')
   })

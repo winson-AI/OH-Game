@@ -30,6 +30,7 @@
     "harmony:callback": "node server/huawei-callback/index.mjs",
     "harmony:install": "npm run harmony:device && node scripts/device.mjs --install",
     "harmony:pc": "node scripts/pc-emulator.mjs",
+    "test:contacts": "node --experimental-strip-types scripts/check-contacts.mjs",
     "bench:10v10": "node --experimental-strip-types scripts/bench-10v10.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --experimental-strip-types --test test/*.test.ts",

@@ -202,17 +202,17 @@ function forest(ctx:Ctx,rng:Rng) {
   }
   // Leave unobstructed routes through the large groves between lanes.
   for(const y of [980,2220]) {
-    for(const x of [760,1330,1760,2640,3070,3640]) {
+    for(const x of [850,1450,1920,width-1920,width-1450,width-850]) {
       for(const sign of [-1,1]) {
         for(let i=0;i<4;i++) {
           const dx=x+(i-1.5)*61
           const dy=y+sign*(252+rng()*97)
-          if(dx<890||dx>3510) continue
+          if(dx<890||dx>width-890) continue
           cluster(dx,dy,38+rng()*26)
         }
       }
     }
-    for(const x of [100,246,4154,4300]) {
+    for(const x of [100,246,width-246,width-100]) {
       for(let j=0;j<5;j++) cluster(x+rng()*70,y+(j-2)*97,48+rng()*16)
     }
     for(const sign of [1,-1]) {
@@ -223,7 +223,7 @@ function forest(ctx:Ctx,rng:Rng) {
   }
   const lamps:Point[]=[]
   for(const lane of [0,1,2] as Lane[]) {
-    for(const x of [840,1360,1980,2420,3040,3560]) {
+    for(const x of [890,1490,2260,width-2260,width-1490,width-890]) {
       for(const side of [-1,1]) lamps.push({x,y:laneY(lane,x)+side*163})
     }
   }
@@ -246,44 +246,33 @@ function forest(ctx:Ctx,rng:Rng) {
 function ramparts(ctx:Ctx,rng:Rng) {
   ctx.save()
   ground(ctx)
-  for(const {x,y,w,h} of obstacles) {
-    // Ground-level border follows the collision rectangle. Top stones rise
-    // slightly toward the back of the scene and carry a common brass inlay.
-    ctx.fillStyle='#102d3866'
-    ctx.fillRect(x+11,y+10,w+6,h+5)
-    ctx.fillStyle='#334957'
-    ctx.fillRect(x,y,w,h)
-    ctx.strokeStyle='#162f37'
-    ctx.lineWidth=5
-    ctx.strokeRect(x,y,w,h)
-    const nx=Math.max(1,Math.round(w/83)),ny=Math.max(1,Math.round(h/83))
-    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) {
-      const l=x+i*w/nx,r=l+w/nx,b=y+(j+1)*h/ny
-      const t=b-h/ny,z=24+rng()*12
-      poly(ctx,[l,b,l+6,b-z,r+6,b-z,r,b],'#445967','#1f373e',2)
-      poly(ctx,[l,t,l+6,t-z,l+6,b-z,l,b],'#263f4a','#213c44',2)
-      poly(ctx,[l+6,t-z+9,l+15,t-z,r-2,t-z,r+6,t-z+9,r+6,b-z-4,
-        r-3,b-z,l+13,b-z,l+6,b-z-6],rng()<.5?'#69857c':'#617779','#233f45',2)
-      line(ctx,[l+9,t-z+11,l+18,t-z+4,r-5,t-z+4],'#a2b294',3)
-      line(ctx,[l+8,b-z+5,r-2,b-z+5],'#7a978f',2)
-      for(let j=0;j<8;j++) {
-        const cx=l+11+rng()*(r-l-16),cy=t-z+9+rng()*(b-t-18)
-        oval(ctx,cx,cy,rng()*9+2,rng()*5+2,j%3?'#a6be6e55':'#456b5c93')
+  for(const {x,y,w,h,outline} of obstacles) {
+    const cx=x+w/2,cy=y+h/2
+    const base=outline.flatMap(p=>[p.x,p.y])
+    const cap=outline.map((p,i)=>{
+      const scale=.68+.13*Math.cos(3.1*i)
+      return {x:cx+(p.x-cx)*scale+5,y:cy+(p.y-cy)*scale-24}
+    })
+    poly(ctx,outline.flatMap(p=>[p.x+8,p.y+8]),'#102d3866')
+    poly(ctx,base,'#324d5d','#182f3c',7)
+    for(const [i,p] of outline.entries()) {
+      const j=(i+1)%outline.length,q=outline[j],a=cap[i],b=cap[j]
+      poly(ctx,[p.x,p.y,q.x,q.y,b.x,b.y,a.x,a.y],i%2?'#476573':'#587a78','#274152',2)
+      line(ctx,[a.x,a.y,b.x,b.y],'#c5c898',4)
+    }
+    poly(ctx,cap.flatMap(p=>[p.x,p.y]),'#8ea383','#415e5e',3)
+    for(const [i,p] of cap.entries()) {
+      const q=cap[(i+1)%cap.length]
+      const dx=cx+3,dy=cy-25
+      poly(ctx,[p.x,p.y,q.x,q.y,dx,dy],i%2?'#4a78635c':'#e9dd9663')
+      const mx=p.x*.7+dx*.3,my=p.y*.7+dy*.3
+      if(i%2===0) {
+        oval(ctx,mx,my,16,8,'#426b4c',undefined,0,rng()*TAU)
+        grass(ctx,rng,mx,my,12+rng()*11)
       }
-      if(rng()>.48)grass(ctx,rng,l+22,t-z+23,22)
     }
-    ctx.save()
-    ctx.translate(x+w*.5+4,y+h*.5-30)
-    if(h>w)ctx.rotate(Math.PI/2)
-    const span=Math.max(w,h)*.5-22
-    line(ctx,[-span,0,span,0],'#365055',13)
-    line(ctx,[-span,0,span,0],'#cfb375',3)
-    for(const d of [-span,0,span]) {
-      poly(ctx,[d-14,0,d,-14,d+14,0,d,14],'#2a454c','#ebce85',3)
-      poly(ctx,[d-6,0,d,-6,d+6,0,d,6],'#e9b360')
-    }
-    ctx.restore()
-    line(ctx,[x+4,y+h-3,x+w-5,y+h-3],'#afad85',2)
+    poly(ctx,[cx-18,cy-27,cx+3,cy-46,cx+23,cy-28,cx+2,cy-8],'#2a4a55','#f0cb77',3)
+    poly(ctx,[cx-6,cy-29,cx+4,cy-38,cx+13,cy-29,cx+3,cy-19],'#63e4cb')
   }
   ctx.restore()
 }

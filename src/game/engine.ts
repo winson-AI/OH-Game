@@ -1,11 +1,12 @@
-import { logKill, recordDamage, type KillEvent } from './telemetry.ts'
+import { Assists, logKill, recordDamage, type KillEvent } from './telemetry.ts'
 import type { Battle, Effect, Point, Shot, Team, Unit } from './types.ts'
 import { heroes, skillWidths } from './heroes.ts'
-import { bases, camps, paths, towerSpots, boardPoint, recallDuration, type Lane, type Mode, type Role, type TeamSize, type MatchOptions } from './map.ts'
+import { bases, camps, width, duelPoint, duelCore, duelSpawn, duelTower, duelWidth, paths, towerSpots, boardPoint, recallDuration, type Lane, type Mode, type Role, type TeamSize, type MatchOptions } from './map.ts'
 import { canSeePoint, inBrush, visibleTo } from './vision.ts'
 import { afterDamage, combatPower, itemsFor, movementFactor, recommendedItem, skillCooldown } from './progression.ts'
 import { recommendedSummoner, summoners } from './summoners.ts'
 import { applyRunes, recommendedRunes, recipes, craftItem, recommendedCraft } from './loadout.ts'
+import { passHero, resolveHeroes, type Passing } from './contacts.ts'
 import { clearPath, clipMove, nearestWalkable, nextWaypoint, pathTo } from './navigation.ts'
 import { approach, laneOf, lanes, lineup, strategy, type Plan } from './strategy.ts'
 import { validPlan, type MatchPlan, type Difficulty } from './plans.ts'
@@ -33,6 +34,7 @@ type Actor = Unit & {
   focus: Actor | null
   laneY: number
   shieldTime: number
+  shieldSource?: Actor
   rapid: number
   xp: number
   life: number
@@ -44,6 +46,11 @@ type Actor = Unit & {
   decisionAt: number
   huntAfter: number
   hitAt: number
+  waitingAt?: Actor
+  passing?: Passing
+  heading?: number
+  turnedAt?: number
+  movedAt?: number
   detour?: { via: Point, goal: Point, until: number }
 }
 type Missile = Shot & { source: Actor, target: Actor, damage: number, life: number }
@@ -59,7 +66,6 @@ const angle = (a: Point, b: Point) => Math.atan2(b.y - a.y, b.x - a.x)
 const project = (a: Point, dir: number, len: number) => ({
   x: a.x + Math.cos(dir) * len, y: a.y + Math.sin(dir) * len,
 })
-const duelBounds = { left: 100, right: 2900, top: 170, bottom: 830 }
 const point = (a: Point) => ({ x: a.x, y: a.y })
 const sign = (team: Unit['team']) => team === 0 ? 1 : -1
 const creep = (a: Actor) => a.kind === 'minion' || a.kind === 'ranged'
@@ -84,6 +90,7 @@ export class Game implements Battle {
   readonly plan?: MatchPlan
   scores: [number, number] = [0, 0]
   readonly killLog: KillEvent[] = []
+  private assists=new Assists()
   units: Actor[] = []
   shots: Missile[] = []
   effects: Effect[] = []
@@ -92,6 +99,7 @@ export class Game implements Battle {
   time = 0
   nextWave = wavePeriod
   completedRecalls = 0
+  routeBends = 0
   winner: Team | null = null
 
   private towers: Actor[][]
@@ -108,6 +116,10 @@ export class Game implements Battle {
   private goal: Point | null = null
   private routeCache?: { from: Point, dest: Point, path: Point[] }
   private pursuit: 'direct' | 'lane' | AttackKind = 'direct'
+  // A tap survives the gap between input and the next few simulation steps.
+  // A held button keeps looking only for its target class, without steering.
+  private attackPressed = false
+  private acquireUntil = -Infinity
   private stick: Point = { x: 0, y: 0 }
 
   constructor(heroIndex: number, enemyIndex: number, mode: Mode = 'duel', role: Role = 'mid', loadout: Loadout & MatchOptions = {}) {
@@ -116,10 +128,10 @@ export class Game implements Battle {
     this.spectator = loadout.spectator === true
     if (this.spectator && validPlan(loadout.plan, this.size)) this.plan = structuredClone(loadout.plan)
     if (mode === 'duel') {
-      this.cores = [this.spawn(0, 'core', 200), this.spawn(1, 'core', 2800)]
-      this.towers = [[this.spawn(0, 'tower', 950)], [this.spawn(1, 'tower', 2050)]]
-      this.player = this.spawn(0, 'hero', 385, 500, this.plan?.[0].picks[0].hero ?? heroIndex)
-      this.enemy = this.spawn(1, 'hero', 2615, 500, this.plan?.[1].picks[0].hero ?? enemyIndex)
+      this.cores = [this.spawn(0, 'core', duelCore), this.spawn(1, 'core', duelWidth-duelCore)]
+      this.towers = [[this.spawn(0, 'tower', duelTower)], [this.spawn(1, 'tower', duelWidth-duelTower)]]
+      this.player = this.spawn(0, 'hero', duelSpawn, 500, this.plan?.[0].picks[0].hero ?? heroIndex)
+      this.enemy = this.spawn(1, 'hero', duelWidth-duelSpawn, 500, this.plan?.[1].picks[0].hero ?? enemyIndex)
       this.player.role = this.enemy.role = 'mid'
     } else {
       this.cores = [this.spawn(0, 'core', bases[0].x, bases[0].y), this.spawn(1, 'core', bases[1].x, bases[1].y)]
@@ -172,9 +184,7 @@ export class Game implements Battle {
   }
 
   private onMap(p: Point) {
-    if (this.mode === 'team') return boardPoint(p)
-    const bounds = duelBounds
-    return { x: clamp(p.x, bounds.left, bounds.right), y: clamp(p.y, bounds.top, bounds.bottom) }
+    return this.mode === 'team' ? boardPoint(p) : duelPoint(p)
   }
 
   private spawn(team: Unit['team'], kind: Actor['kind'], x: number, y = 500, hero = -1,
@@ -197,8 +207,8 @@ export class Game implements Battle {
       recallTime: 0, revealed: 0, hitAt: -Infinity, summoner: -1, summonerCd: 0,
       redBuff: 0, blueBuff: 0, bossBuff: 0,
       spawn: { x, y }, waypoint: team === 0 ? 1 : 5, decisionAt: 0, huntAfter: 0,
-      stats: {heroDamage: 0, taken: 0, towerDamage: 0},
-      kills: 0, deaths: 0, cs: 0, cds: [0, 0, 0], upgrades: Array(itemsFor(this.mode).length).fill(0),
+      stats: {totalDamage: 0, heroDamage: 0, taken: 0, towerDamage: 0, absorbed: 0},
+      kills: 0, deaths: 0, assists: 0, cs: 0, cds: [0, 0, 0], upgrades: Array(itemsFor(this.mode).length).fill(0),
     }
     this.units.push(a)
     return a
@@ -383,6 +393,8 @@ export class Game implements Battle {
     this.routeCache = undefined
     this.player.detour = undefined
     this.pursuit = 'direct'
+    this.attackPressed = false
+    this.acquireUntil = -Infinity
   }
 
   direction(p: Point, source: 'keyboard' | 'joystick' = 'keyboard') {
@@ -393,14 +405,20 @@ export class Game implements Battle {
     if (!this.heldAttack && (p.x || p.y || source === 'joystick')) this.cancelOrders()
   }
 
-  attackInRange(kind: AttackKind = 'unit') {
+  attackInRange(kind: AttackKind = 'unit', pressed = false) {
     const a = this.player
     if (this.spectator || this.winner !== null || !alive(a)) return
     this.interruptRecall(a)
     this.cancelOrders()
     this.pursuit = kind
+    this.attackPressed = pressed
+    this.acquireUntil = this.time + .18
     a.focus = this.nearest(a, a, a.range, 'any', kind)
     if (a.focus) this.fx(a, 'target', a.focus, 0.45, a.focus.radius + 6)
+  }
+
+  releaseAttack() {
+    this.attackPressed = false
   }
 
   attack(p?: Point) {
@@ -411,7 +429,7 @@ export class Game implements Battle {
     this.pursuit = 'direct'
     // Far from any fight, the attack key advances toward the assigned lane or jungle.
     if (this.mode === 'team' && !p && (!target || distance(a, target) > 560)) {
-      const farming = a.role === 'jungle' && distance(a, this.cores[0]) < 1950
+      const farming = a.role === 'jungle' && distance(a, this.cores[0]) < width/2-bases[0].x
       const options = this.units.filter(b => this.valid(a, b) &&
         (farming ? b.kind === 'monster' && distance(a, b) < 1750 : b.lane === a.lane && b.kind !== 'monster'))
       options.sort((b, c) => distance(a, b) - distance(a, c))
@@ -421,7 +439,7 @@ export class Game implements Battle {
       } else {
         // Proceed toward a known location without tracking a hidden unit in the fog.
         const objective = this.towers[1].find(t => t.lane === a.lane && alive(t)) ?? this.cores[1]
-        const scout = farming && camps.filter(c => !canSeePoint(this.units, c, 0) && c.x < 2250)
+        const scout = farming && camps.filter(c => !canSeePoint(this.units, c, 0) && c.x <= width/2)
           .sort((u, v) => distance(a, u) - distance(a, v))[0]
         this.move(scout || objective)
         if (!scout) this.pursuit = 'lane'
@@ -544,7 +562,7 @@ export class Game implements Battle {
       const priority = this.mode === 'team' && a !== this.human && b.kind === 'hero'
         ? (1 - b.hp / b.maxHp) * 145 + (b.stunned > 0 ? 80 : 0) : 0
       const score = mode === 'guard' && creep(b) ? d - 1000 :
-        (mode === 'basic' || mode === 'skill') && b.kind === 'hero' ? d - 1000 - priority : d
+        (mode === 'basic' || mode === 'skill' || kind === 'unit') && b.kind === 'hero' ? d - 1000 - priority : d
       if (score < best) {
         best = score
         chosen = b
@@ -651,7 +669,7 @@ export class Game implements Battle {
           this.blast(a, a, 162, 2.5, 0, 1.5)
           break
         case 5:
-          this.aid(a, skill.range, b => this.protect(b, 0.18, 4))
+          this.aid(a, skill.range, b => this.protect(b, 0.18, 4, a))
           break
         case 4:
           this.fx(a, 'ring', a, 0.45, skill.range)
@@ -668,7 +686,10 @@ export class Game implements Battle {
   private aid(a: Actor, radius: number, apply: (ally: Actor) => void) {
     this.fx(a, 'ring', a, 0.55, radius)
     for (const b of this.units) {
-      if (b.kind === 'hero' && b.team === a.team && alive(b) && distance(a, b) <= radius) apply(b)
+      if (b.kind !== 'hero' || b.team !== a.team || !alive(b) || distance(a,b)>radius) continue
+      const before=b.hp
+      apply(b)
+      if(b.hp>before) this.assists.record(a,b,this.time)
     }
   }
 
@@ -715,7 +736,8 @@ export class Game implements Battle {
     this.fields.push({ source, center, radius, pulses, delay, interval, factor, slow, stun, life: source.life })
   }
 
-  private protect(a: Actor, fraction: number, time: number) {
+  private protect(a: Actor, fraction: number, time: number, source?: Actor) {
+    a.shieldSource = source
     a.shield = Math.round(fraction * a.maxHp)
     a.shieldTime = time
     this.fx(a, 'shield', a, 0.6, a.radius * 1.7)
@@ -729,12 +751,16 @@ export class Game implements Battle {
     this.label(a, '♥' + gain)
   }
 
+  attackInterval(a:Actor) {
+    return a.interval / (1 + 0.12 * a.upgrades[2] + (a.rapid > 0 ? 0.6 : 0))
+  }
+
   private fire(a: Actor, b: Actor) {
     if (a.cooldown > 0 || distance(a, b) > a.range) return
     this.reveal(a)
     a.facing = angle(a, b)
     a.attackAnim = 0.26
-    a.cooldown = a.interval / (1 + 0.12 * a.upgrades[2] + (a.rapid > 0 ? 0.6 : 0))
+    a.cooldown = this.attackInterval(a)
     if (a.range > 120) {
       this.shots.push({ ...point(a), source: a, target: b, sourceId: a.id, targetId: b.id, team: a.team, hero: a.hero,
         kind: a.kind, damage: a.damage, life: b.life })
@@ -762,7 +788,9 @@ export class Game implements Battle {
     const absorbed = Math.min(power, b.shield)
     b.shield -= absorbed
     b.hp = Math.max(0, b.hp - power + absorbed)
-    recordDamage(a, b, oldHp - b.hp)
+    recordDamage(a, b, oldHp - b.hp, absorbed)
+    if(absorbed>0&&b.shieldSource) this.assists.record(b.shieldSource,b,this.time)
+    if(oldHp>b.hp||absorbed>0) this.assists.record(a,b,this.time)
     if (a.kind==='hero' && b.kind==='hero' && oldHp>b.hp) a.lastHeroDamageAt=this.time
     if (!fixed && this.mode === 'team') {
       const gain = afterDamage(a, b, oldHp - b.hp, basic)
@@ -808,7 +836,10 @@ export class Game implements Battle {
     }
     if (b.kind === 'hero') {
       b.deaths++
-      if (a.team === 2) logKill(this.killLog, this.time, a, b)
+      if (a.team === 2) {
+        this.assists.settle(b,undefined,this.time)
+        logKill(this.killLog, this.time, a, b)
+      }
       b.respawn = this.mode === 'team' ? 6 + b.level : Math.min(9, 5 + b.level * 0.5)
       if (this.spectator && this.mode === 'duel')
         b.respawn += clamp(Math.floor((this.time - 150) / 15) * 2, 0, 21)
@@ -832,7 +863,8 @@ export class Game implements Battle {
       // A structure or troop kill is credited only to a nearby ally.
       const victor = a.kind === 'hero' ? a : allies.length === 1 ? allies[0] :
         nearby.sort((u, v) => distance(u, b) - distance(v, b))[0]
-      logKill(this.killLog, this.time, a, b, victor)
+      const assists=this.assists.settle(b,victor,this.time)
+      logKill(this.killLog, this.time, a, b, victor,assists)
       if (victor) {
         victor.kills++
         this.reward(victor, 100, 22)
@@ -891,6 +923,7 @@ export class Game implements Battle {
     if (d && d.until > this.time && distance(dest, d.goal) < 42 && distance(a, d.via) > 0.3 &&
         clearPath(a, d.via, a.radius)) return d.via
     const next = nextWaypoint(a, dest, a.radius)
+    if (a.kind==='hero' && next!==dest && distance(next,dest)>1) this.routeBends++
     a.detour = next === dest ? undefined : { via: next, goal: point(dest), until: this.time + 0.4 }
     return next
   }
@@ -900,23 +933,58 @@ export class Game implements Battle {
     if (remaining <= 0.1) return
     const waypoint = this.mode === 'team' && !manual ? this.steer(a, dest) : dest
     const step = dt * a.speed * movementFactor(a) * (a.slowed > 0 ? 0.52 : 1)
-    a.facing = angle(a, waypoint)
+    const facing = angle(a, waypoint)
     const stride = Math.min(step, remaining, distance(a, waypoint))
-    let p = this.onMap(project(a, a.facing, stride))
+    let p = this.onMap(project(a, facing, stride))
     // Steer tangentially on contact, even when walking straight at a tower.
     for (const obstacle of this.structures) {
       const gap = a.radius + obstacle.radius
       if (Math.abs(p.x - obstacle.x) >= gap || Math.abs(p.y - obstacle.y) >= gap ||
           !alive(obstacle) || distance(p, obstacle) >= gap) continue
       const toward = angle(a, obstacle)
-      const turn = Math.sin(a.facing - toward)
-      if (Math.cos(a.facing - toward) <= 0) break
+      const turn = Math.sin(facing - toward)
+      if (Math.cos(facing - toward) <= 0) break
       const side = Math.abs(turn) < 0.001 ? sign(a.team) : Math.sign(turn)
       p = this.onMap(project(a, toward + side * Math.PI / 2, stride))
       break
     }
+    const bot=a.kind==='hero' && a!==this.human
+    if (bot) p=this.onMap(passHero(a,p,waypoint,this.roster,this.time))
     if (this.mode === 'team') p = clipMove(a, p, a.radius, manual)
-    a.moving = distance(a, p) > 0
+    // A tangent around an ally or rock can lead straight back inside the
+    // adjacent tower. Resolve this before accepting a new steering direction.
+    if(a.kind==='hero') for(const s of this.structures) {
+      const r=s.radius+a.radius
+      if(!alive(s)||Math.abs(p.x-s.x)>=r||Math.abs(p.y-s.y)>=r||distance(s,p)>=r) continue
+      const edge=project(s,angle(s,p),r)
+      p=this.mode==='team'?clipMove(a,edge,a.radius):this.onMap(edge)
+    }
+    // A drifting target can pull the player forward a fraction of a pixel
+    // each attack. Keep the exact displacement without restarting the walk
+    // cycle or changing aim on those tiny automatic corrections.
+    const precision = a===this.human && !manual && a.focus ? Math.min(.5,step*.3) : .01
+    a.moving = distance(a, p) > precision
+    if (a.moving) {
+      const heading=manual ? facing : angle(a,p)
+      if (bot) {
+        // Competing steering constraints must not reverse an AI every tick.
+        // Brake instead of undoing a just-completed turn. Direct player
+        // controls, attacks and skill casts are never delayed.
+        if(a.heading!==undefined && Math.cos(heading-a.heading)<-.35) {
+          if(this.time-(a.turnedAt??-Infinity)<.18) {
+            a.moving=false
+            a.detour=undefined
+            return
+          }
+          a.turnedAt=this.time
+        }
+        a.heading=heading
+        a.movedAt=this.time
+      }
+      // Keep a strafe independent of the strike's bearing. Turning the model
+      // back after one tick makes the swing face away from the victim.
+      if(!a.attackAnim) a.facing=heading
+    }
     a.x = p.x
     a.y = p.y
   }
@@ -924,7 +992,16 @@ export class Game implements Battle {
   private control(dt: number) {
     const a = this.player
     const held = this.heldAttack
+    const acquiring = held && (this.attackPressed || this.time <= this.acquireUntil)
     if (a.focus && !this.valid(a, a.focus)) a.focus = null
+    // Take an available shot at the position where the button was pressed,
+    // before a backwards stride can move us out of range. Cooldown and stun
+    // still apply. A target entering range during this step is checked below.
+    if (held && !a.cooldown) {
+      if (acquiring && a.focus?.kind!=='hero')
+        a.focus = this.nearest(a,a,a.range,'any',held)
+      if (a.focus && distance(a,a.focus)<=a.range) this.fire(a,a.focus)
+    }
     if (this.stick.x || this.stick.y) {
       this.walk(a, { x: a.x + this.stick.x * 100, y: a.y + this.stick.y * 100 }, dt, 0, true)
     } else if (this.goal) {
@@ -936,13 +1013,14 @@ export class Game implements Battle {
         ? approach(a, { kind: 'push', lane: a.lane, target: a.focus }) : a.focus
       this.walk(a, dest, dt, dest === a.focus ? a.range - 4 : 0)
     }
-    const inReach = a.focus && distance(a, a.focus) <= a.range
+    const inReach = a.focus && alive(a.focus) && distance(a, a.focus) <= a.range
     if (held && !inReach) a.focus = null
-    const b = inReach ? a.focus : this.nearest(a, a, a.range, 'basic', held)
+    const b = inReach ? a.focus : this.nearest(a, a, a.range, acquiring?'any':'basic', held)
+    if (acquiring && b) a.focus=b
     if (b) this.fire(a, b)
     // An empty tap or lost target must not hit the other class. Resume normal
     // automatic combat once the player has left this engagement.
-    else if (held && !this.nearest(a, a, a.range, 'basic')) this.pursuit = 'direct'
+    else if (held && !acquiring && !this.nearest(a, a, a.range, 'basic')) this.pursuit = 'direct'
   }
 
   private guard(a: Actor) {
@@ -1023,8 +1101,12 @@ export class Game implements Battle {
     a.focus = camp
     const threat = this.nearest(a, a, 480, 'skill')
     const route = marked ?? ping ?? approach(a, plan)
-    const siege = this.structures.find(t => t.team !== team && alive(t) && distance(a, t) <= t.range + 42)
+    // Hold the same siege while waiting outside tower range. The release
+    // threshold must include the waiting position, even after crowding.
+    const siege = this.structures.find(t => t.team !== team && alive(t) &&
+      distance(a, t) <= t.range + (a.waitingAt===t ? 115 : 42))
     const avoid = siege && (!this.unlocked(siege) || !this.hasAttackingWave(siege) || siege.focus === a)
+    a.waitingAt = avoid && !a.returning ? siege : undefined
     const charging = threat && threat.kind === 'hero' && threat.hp < 0.35 * threat.maxHp
     const assist = ping && !marked && distance(ping, a) > 285
     const canDive = !avoid && (!threat || !this.structures.some(t => t.team !== team && alive(t)
@@ -1041,8 +1123,10 @@ export class Game implements Battle {
       this.walk(a, home, dt, 145)
     } else if (avoid && siege) {
       // Wait on the friendly side of the objective until troops are inside its range.
-      const toward = angle(siege, home)
-      this.walk(a, project(siege, toward, siege.range + 47), dt)
+      const rank=this.roster.indexOf(a)%this.size
+      const slot=rank%2 ? (rank+1)/2 : -rank/2
+      const toward = angle(siege, home) + slot*.21
+      this.walk(a, project(siege, toward, siege.range + 56), dt, 8)
     } else if (assist) {
       this.walk(a, ping, dt, 120)
     } else if (marked && (!threat || threat.kind !== 'hero' || marked.hp < marked.maxHp * 0.3)) {
@@ -1178,22 +1262,23 @@ export class Game implements Battle {
       const a = active[i]
       for (let j = i + 1; j < active.length; j++) {
         const b = active[j]
-        const min = a.radius + b.radius - 3
+        if (a.kind === 'hero' && b.kind === 'hero') continue
+        const min = a.radius + b.radius - (building(a)&&b.kind==='hero'?0:3)
         if (Math.abs(a.x - b.x) >= min || Math.abs(a.y - b.y) >= min) continue
         const d = distance(a, b)
         if (d >= min) continue
         const dir = d > 0 ? angle(a, b) : ((b.id % 2 ? 1 : -1) * Math.PI) / 2
-        // A dash can land on the stopped player. Resolve overlap on the
-        // arriving hero, keeping enemies solid and moving allies passable.
-        if (a.kind === 'hero' && b.kind === 'hero' && (a === player || b === player)) {
-          const other = a === player ? b : a
-          if (a.team !== b.team || !other.moving) this.displace(other, dir, other === b ? min - d : d - min)
-          continue
-        }
-        const split = building(a) || (a.kind === 'hero' && creep(b)) ? 0 : 0.5
+        const split = building(a) || a.kind === 'hero' ? 0 : 0.5
         if (split) this.displace(a, dir, -(min - d) * split)
         this.displace(b, dir, (min - d) * (1 - split))
       }
+    }
+    resolveHeroes(this.roster, this.structures, player, p=>this.onMap(p), this.mode==='team')
+    // A one-frame gap between path segments should not restart walk/idle
+    // animation blends. Keep this grace period off the player's controls.
+    for(const a of this.roster) if(a!==this.human && alive(a) && !a.recallTime && !a.stunned) {
+      if(this.time-(a.movedAt??-Infinity)<.1) a.moving=true
+      else a.heading=undefined
     }
   }
 
@@ -1208,6 +1293,7 @@ export class Game implements Battle {
     a.x = this.mode === 'duel' ? this.cores[a.team as Team].x + sign(a.team) * 146 : a.spawn.x
     a.y = a.spawn.y
     a.returning = false
+    a.waitingAt = a.passing = a.detour = a.heading = a.movedAt = a.turnedAt = undefined
     a.facing = a.team === 0 ? 0 : Math.PI
     a.hp = a.maxHp
     a.shield = a.shieldTime = a.rapid = a.stunned = a.slowed = a.cooldown = a.attackAnim = 0

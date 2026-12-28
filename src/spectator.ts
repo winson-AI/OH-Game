@@ -242,7 +242,7 @@ export function watch(game:Battle,arena:Arena,scene:HTMLCanvasElement,map:Canvas
     if(label.className!==side) label.className=side
     setText(label,focus?sides[focus.team]+' · '+heroes[focus.hero].name:siege?sides[siege.team]+'水晶':'')
     setText(detail,siege?Math.ceil(100*siege.hp/siege.maxHp)+'%':!focus?'点头像跟随英雄':focus.hp<=0?`${Math.ceil(focus.respawn)} 秒后复活`:
-      `Lv.${focus.level}　${focus.kills} 杀 / ${focus.deaths} 亡`)
+      `Lv.${focus.level}　${focus.kills}杀 ${focus.deaths}亡 ${focus.assists}助`)
   }
 
   function frame(dt:number,draw=true) {

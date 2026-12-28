@@ -1,12 +1,12 @@
 import { type Ctx, TAU, fade, ground, light, line, oval, poly, project } from './art.ts'
 import { type Rng, stone, grass, tree, crown, leafColors, lantern, paving, sigil } from './landscape.ts'
 import { paintValley } from './valley.ts'
-import { type Mode } from './map.ts'
+import { duelMiddle, duelWidth, duelTower, width as teamWidth, height as teamHeight, type Mode } from './map.ts'
 
 // Terrain is painted once in projected space. Units and moving effects stay independent.
 export const terrainBounds = {
-  duel: {x:-260,y:-960,width:3700,height:2110,scale:1},
-  team: {x:-180,y:-2440,width:5760,height:4230,scale:.625},
+  duel: {x:-260,y:-1020,width:duelWidth+700,height:2170,scale:1},
+  team: {x:-180,y:-2780,width:Math.ceil((teamWidth+teamHeight)*Math.SQRT1_2)+385,height:4570,scale:.59},
 }
 let terrain: {mode:Mode,canvas:HTMLCanvasElement}|undefined
 
@@ -21,22 +21,22 @@ function land(ctx: Ctx,rng:Rng) {
   // Two islands are connected by a broad cut-stone river bridge.
   for (const reverse of [false,true]) {
     ctx.save()
-    if (reverse) ctx.transform(-1,0,0,1,3000,0)
+    if (reverse) ctx.transform(-1,0,0,1,duelWidth,0)
     const shore:number[] = [-20,110]
-    for(let x=0;x<1320;x+=55) shore.push(x,95+rng()*42)
-    shore.push(1380,146,1400,303,1440,375,1410,609,1390,733,1370,879)
-    for(let x=1330;x>=0;x-=54) shore.push(x,870+rng()*55)
+    for(let x=0;x<duelMiddle-180;x+=55) shore.push(x,95+rng()*42)
+    shore.push(duelMiddle-120,146,duelMiddle-100,303,duelMiddle-60,375,duelMiddle-90,609,duelMiddle-110,733,duelMiddle-130,879)
+    for(let x=duelMiddle-170;x>=0;x-=54) shore.push(x,870+rng()*55)
     shore.push(-18,856,-123,650,-103,310)
     poly(ctx,shore,'#19495a','#80ebe24d',52)
     poly(ctx,shore,'#19495a','#a7fff982',29)
     poly(ctx,shore,'#436f50','#345460',21)
     poly(ctx,shore,fade(ctx,130,750,'#255a4d','#48704a'),'#69967d',6)
     for (let i=0;i<760;i++) {
-      const x = rng()*1400, y = 140+rng()*730
+      const x = rng()*(duelMiddle-100), y = 140+rng()*730
       oval(ctx,x,y,rng()*48+16,rng()*32+14,['#31745455','#41754355','#7eb94529','#a1bd5230','#0e625622'][i%5])
     }
     for (let i=0;i<1900;i++) {
-      const x = rng()*1370, y = 142+rng()*721
+      const x = rng()*(duelMiddle-130), y = 142+rng()*721
       oval(ctx,x,y,rng()*7+2,rng()*3+1,rng()>.5?'#c8d96655':'#1453454a',undefined,0,rng()*TAU)
       if (i%4===0) grass(ctx,rng,x,y,6+rng()*10)
     }
@@ -45,26 +45,26 @@ function land(ctx: Ctx,rng:Rng) {
 
   // Lane shoulders, rows of irregular paving and brass side bands.
   ctx.fillStyle='#486464'
-  ctx.fillRect(104,321,2792,358)
+  ctx.fillRect(104,321,duelWidth-208,358)
   for(let i=0;i<6;i++) {
     let x=104
-    while(x<2870) {
-      const w = Math.min(2896-x,64+rng()*52)
+    while(x<duelWidth-130) {
+      const w = Math.min(duelWidth-104-x,64+rng()*52)
       paving(ctx,rng,x,332+56*i,w,56)
       x+=w
     }
   }
   for(const dir of [-1,1]) {
     const y = dir<0?314:665
-    for(let i=0;i<36;i++) paving(ctx,rng,96+i*78,y,78,21)
-    line(ctx,[112,y+10,2888,y+10],'#716f57',5)
-    line(ctx,[112,y+10,2888,y+10],'#c9bc87',2)
-    for(let x=170;x<2900;x+=156) poly(ctx,[x-15,y+10,x,y+3,x+15,y+10,x,y+17],'#507778','#d5c481',2)
+    for(let i=0;96+i*78<duelWidth-100;i++) paving(ctx,rng,96+i*78,y,78,21)
+    line(ctx,[112,y+10,duelWidth-112,y+10],'#716f57',5)
+    line(ctx,[112,y+10,duelWidth-112,y+10],'#c9bc87',2)
+    for(let x=170;x<duelWidth-100;x+=156) poly(ctx,[x-15,y+10,x,y+3,x+15,y+10,x,y+17],'#507778','#d5c481',2)
   }
 
   for(const reverse of [false,true]) {
     ctx.save()
-    if (reverse) ctx.transform(-1,0,0,1,3000,0)
+    if (reverse) ctx.transform(-1,0,0,1,duelWidth,0)
     // Courtyard at the spawn point
     oval(ctx,203,500,252,289,'#73867e','#4a6660',12)
     oval(ctx,203,500,243,280,'#98a59b','#c5c59c',4)
@@ -75,7 +75,7 @@ function land(ctx: Ctx,rng:Rng) {
     oval(ctx,203,500,215,244,undefined,'#718178',9)
     oval(ctx,203,500,211,240,undefined,'#dad3aa',2)
     sigil(ctx,200,500,151,reverse?1:0)
-    sigil(ctx,950,500,117,reverse?1:0)
+    sigil(ctx,duelTower,500,117,reverse?1:0)
     for(const x of [536, 725, 1190]) {
       for (let i=-1;i<2;i+=2) {
         poly(ctx,[x-40,500+i*136,x+24,500+i*136,x+48,500+i*101,x+3,500+i*120],
@@ -84,13 +84,13 @@ function land(ctx: Ctx,rng:Rng) {
     }
     ctx.restore()
   }
-  sigil(ctx,1500,500,137,2)
+  sigil(ctx,duelMiddle,500,137,2)
   for(const dir of [-1,1]) {
     const y=500+dir*183
-    line(ctx,[1360,y,1640,y],'#1b4556',7)
-    line(ctx,[1360,y-dir*3,1640,y-dir*3],'#c8c19a',3)
+    line(ctx,[duelMiddle-140,y,duelMiddle+140,y],'#1b4556',7)
+    line(ctx,[duelMiddle-140,y-dir*3,duelMiddle+140,y-dir*3],'#c8c19a',3)
     for (let i=0;i<10;i++) {
-      const x=1476+Math.cos(i*9)*60
+      const x=duelMiddle-24+Math.cos(i*9)*60
       const cy=y+(53+Math.sin(i*7)*58)*dir
       const r=5+rng()*17
       oval(ctx,x,cy+5,r,r*.74,'#11414f6d')
@@ -106,8 +106,8 @@ function land(ctx: Ctx,rng:Rng) {
     }
   }
   for(let i=0;i<180;i++) {
-    const x = 430+rng()*2140, y = rng()>.5?320:680
-    if (Math.abs(x-1500)<170) continue
+    const x = 430+rng()*(duelWidth-860), y = rng()>.5?320:680
+    if (Math.abs(x-duelMiddle)<170) continue
     oval(ctx,x,y,rng()*30+7,rng()*12+5,'#77935566')
     if (rng()>.45) grass(ctx,rng,x,y,10+rng()*15)
   }
@@ -157,25 +157,25 @@ function paintIsland(ctx:Ctx,rng:Rng) {
   type Item = { y:number, draw:()=>void }
   const items:Item[] = []
   for (const bottom of [false,true]) {
-    for (let i=-170;i<3200;i+=50+rng()*31) {
-      if(Math.abs(i-1500)<130) continue
+    for (let i=-170;i<duelWidth+200;i+=50+rng()*31) {
+      if(Math.abs(i-duelMiddle)<130) continue
       const {x,y} = project(i,(bottom?920:109)+rng()*48)
       items.push({y,draw:()=>stone(ctx,rng,x,y,1.8+rng()*1.5,true)})
-      if(i<0||i>3000||rng()>.33) {
+      if(i<0||i>duelWidth||rng()>.33) {
         const r=34+rng()*37
         const tone = rng()>.85?3+(rng()>.6?1:0):Math.floor(rng()*3)
         const base=y+(bottom?r*1.84:-6)
         items.push({y:base,draw:()=>tree(ctx,rng,x,base,r,tone)})
       }
     }
-    for (let i=70;i<3000;i+=28+rng()*35) {
-      if (Math.abs(i-1500)<125) continue
+    for (let i=70;i<duelWidth;i+=28+rng()*35) {
+      if (Math.abs(i-duelMiddle)<125) continue
       const {x,y} = project(i,(bottom?865:158)+(rng()-.5)*23)
       const r=11+rng()*28
       const color=leafColors[Math.floor(rng()*3)]
       items.push({y,draw:()=>crown(ctx,rng,x,y,r,color)})
     }
-    for (const bx of [0, 3000]) {
+    for (const bx of [0, duelWidth]) {
       for(let i=180;i<860;i+=55) {
         const {x,y} = project(bx+(rng()-.5)*69,i)
         items.push({y,draw:()=>stone(ctx,rng,x,y,1.7+rng()*1.7,true)})
@@ -184,15 +184,15 @@ function paintIsland(ctx:Ctx,rng:Rng) {
     }
     for(const side of [-1,1]) {
       for(let i=0;i<4;i++) {
-        const {x,y}=project(1500+side*(116+rng()*34),(bottom?735:115)+i*44)
+        const {x,y}=project(duelMiddle+side*(116+rng()*34),(bottom?735:115)+i*44)
         items.push({y,draw:()=>stone(ctx,rng,x,y,rng()*.78+1.2,i%2===0)})
       }
     }
-    for(const i of [170,446,954,1360,1640,2046,2554,2830]) {
+    for(const i of [170,446,duelTower,duelMiddle-140,duelMiddle+140,duelWidth-duelTower,duelWidth-446,duelWidth-170]) {
       const {x,y} = project(i,bottom?704:296)
-      items.push({y,draw:()=>lantern(ctx,x,y,i>1500)})
+      items.push({y,draw:()=>lantern(ctx,x,y,i>duelMiddle)})
     }
-    for(const bx of [545, 1136, 1815, 2372]) {
+    for(const bx of [545, 1170, duelWidth-1270, duelWidth-642]) {
       const y0=bottom?772:250
       for (let j=0;j<8;j++) {
         const {x,y}=project(bx+j*20,y0+rng()*29)
@@ -204,7 +204,7 @@ function paintIsland(ctx:Ctx,rng:Rng) {
   for (const item of items) item.draw()
   // Color variation from cloud shadows and scattered light through the canopy.
   for (let i=0;i<100;i++) {
-    const p = project(rng()*3000,rng()*1000)
+    const p = project(rng()*duelWidth,rng()*1000)
     light(ctx,p.x,p.y,90+rng()*210,i%3?'#173d5724':'#ffef8b36')
   }
 }

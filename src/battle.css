@@ -54,13 +54,17 @@
   background:radial-gradient(#a94b21,#572616 65%,#23141a);box-shadow:inset 0 0 8px #ffad56,0 0 0 3px #1e1313bf,0 3px 12px #071624ad}
 .attack .icon,.tower-attack .icon {width:60%;height:60%;stroke-width:1.45;filter:drop-shadow(0 0 5px #d5ffffa1)}
 .tower-attack .icon {stroke-width:1.9;filter:drop-shadow(0 0 4px #ff9424)}
+.combat :is(.attack,.tower-attack).pressed {border-color:#fff7bd;box-shadow:0 0 14px #ffce6a,inset 0 0 16px #fff8}
+.combat :is(.attack,.tower-attack)::after {content:"";pointer-events:none;position:absolute;inset:1px;border-radius:50%;
+  background:conic-gradient(#91ecff var(--recovery,0turn),transparent 0);
+  mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
 .joystick {--diameter:clamp(116px,34vmin,max(168px,10rem));display:none;align-items:center;justify-content:center;bottom:2rem;left:2.4rem;
   width:var(--diameter);height:var(--diameter);border-radius:50%;border:2px solid #cce9efa6;background:#132c466b;box-shadow:inset 0 0 2rem #0a1a2e8e;touch-action:none}
 .joystick::before {content:"";position:absolute;pointer-events:none;inset:5%;background:#d5f6ffb3;
   clip-path:polygon(41% 8%,50% 0,59% 8%,41% 8%,92% 41%,100% 50%,92% 59%,92% 41%,59% 92%,50% 100%,41% 92%,59% 92%,8% 59%,0 50%,8% 41%,8% 59%,59% 92%,92% 41%,41% 8%)}
 .joystick div {pointer-events:none;width:48%;height:48%;border-radius:50%;border:2px solid #d6f6ffdc;background:linear-gradient(#aedce9c9,#365771ce);box-shadow:0 2px 9px #0818299c,inset 0 0 8px #9ceeff7a}
 .joystick.active {border-color:#91ecff;background:#19384bc2}
-.joystick.active div {border-color:#ebfbff;box-shadow:0 0 12px #5fd9ffaf}
+.joystick.active div {will-change:transform;border-color:#ebfbff;box-shadow:0 0 12px #5fd9ffaf}
 .combat button,.joystick,.scene {-webkit-touch-callout:none;touch-action:none}
 .cancel-aim {position:absolute;bottom:calc(12rem + var(--safe-bottom,0px));right:calc(6rem + var(--safe-right,0px));width:clamp(62px,4.9rem,92px);aspect-ratio:1;border-radius:50%;border:2px dashed #ffbbaa;color:#ffddce;background:#421519dd;text-align:center;font-size:clamp(12px,.92rem,17px);line-height:1.3;pointer-events:none;z-index:1}
 .cancel-aim:not([hidden]) {display:grid;place-content:center}

@@ -109,7 +109,8 @@
 .kill-history {margin:.54rem 0;text-align:left}
 .kill-history summary {cursor:pointer;text-align:center;color:var(--gold);font-size:.9rem;padding:.54rem;background:#0a2137b3;border:1px solid #c2dbea36}
 .kill-history>div {max-height:36dvh;overflow:auto;overscroll-behavior:contain}
-.kill-history .kill-entry {border:0;border-bottom:1px solid #bcddf126;border-radius:0}
+.kill-history .kill-entry {border:0;border-bottom:1px solid #bcddf126;border-radius:0;flex-wrap:wrap;row-gap:.12rem}
+.kill-assists {flex-basis:100%;text-align:center;white-space:normal;color:#c6d6e0;line-height:1.45}
 @media(max-width:880px),(max-height:570px) {
  .kill-feed {top:5.2rem}
  .broadcast-faction {min-width:2.92rem}

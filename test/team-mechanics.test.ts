@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../src/game/engine.ts'
-import { obstacles } from '../src/game/map.ts'
+import { obstacles, brushes } from '../src/game/map.ts'
 import { heroes } from '../src/game/heroes.ts'
-import { clearPath, walkable } from '../src/game/navigation.ts'
+import { clearPath, clipMove, walkable } from '../src/game/navigation.ts'
 import { strategy } from '../src/game/strategy.ts'
 
 function training(hero = 0, summoner = 2) {
@@ -20,7 +20,7 @@ test('terrain blocks straight travel, while click movement follows a valid route
   const g = training()
   const a = g.player
   const wall = obstacles[0]
-  Object.assign(a, { x: wall.x + 15, y: wall.y - 94 })
+  Object.assign(a, { x: wall.x + 85, y: wall.y - 94 })
   const goal = { x: a.x, y: wall.y + wall.h + 78 }
   g.move(goal)
   const route = g.route
@@ -37,7 +37,7 @@ test('terrain blocks straight travel, while click movement follows a valid route
   assert.equal(g.destination, undefined)
   assert.equal(g.route.length, 0)
   assert.ok(Math.hypot(goal.x - a.x, goal.y - a.y) < 1)
-  g.move({ x: wall.x + 15, y: wall.y + 40 })
+  g.move({ x: wall.x + 85, y: wall.y + 40 })
   assert.ok(walkable(g.destination!))
 })
 
@@ -45,19 +45,19 @@ test('manual movement slides along walls, dash hitboxes and summoner blinks stop
   const g = training(0, 0)
   const a = g.player
   const wall = obstacles[0]
-  Object.assign(a, { x: wall.x + 15, y: wall.y - 94 })
-  const limit = wall.y - a.radius
+  Object.assign(a, { x: wall.x + 85, y: wall.y - 94 })
   Object.assign(g.enemy, { x: a.x, y: wall.y + wall.h + 53 })
+  const contact = clipMove(a, g.enemy, a.radius)
   g.cast(1, g.enemy)
-  assert.ok(a.y <= limit && a.y > limit - 1)
+  assert.ok(Math.abs(a.y - contact.y) < .01 && a.y < wall.y && walkable(a))
   assert.equal(g.enemy.hp, g.enemy.maxHp)
   g.direction({ x: 1, y: 1 })
   g.tick(0.25)
-  assert.ok(a.x > wall.x + 45 && a.y <= limit && walkable(a))
+  assert.ok(a.x > wall.x + 105 && a.y < wall.y && walkable(a))
   g.direction({ x: 0, y: 0 })
   a.y = wall.y - 94
   assert.ok(g.summon({ x: a.x, y: g.enemy.y }))
-  assert.ok(a.y <= limit && walkable(a))
+  assert.ok(a.y < wall.y && walkable(a))
   assert.equal(a.summonerCd, 32)
   assert.equal(g.summon({ x: a.x, y: 350 }), false)
 })
@@ -221,8 +221,9 @@ test('junglers can approach via brush and abandon the ambush when the target dis
   const jungler = g.units.find(u => u.role === 'jungle' && u.team === 0)!
   const towers = [0, 1].map(t => g.units.filter(u => u.team === t && u.kind === 'tower'))
   const bases = g.units.filter(u => u.kind === 'core')
-  Object.assign(jungler, { x: 1600, y: 1398 })
-  Object.assign(g.enemy, { x: 2160, y: 1360 })
+  const bush=brushes.find(p=>p.y===1360)!
+  Object.assign(jungler, { x: bush.x-240, y: bush.y+38 })
+  Object.assign(g.enemy, { x: bush.x+320, y: bush.y })
   const decide = () => strategy(jungler, g.units.filter(u => g.visible(u)), towers, bases, 26, false, () => true)
   assert.equal(decide().kind, 'ambush')
   g.enemy.x = 3800

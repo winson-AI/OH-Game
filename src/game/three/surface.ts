@@ -4,7 +4,7 @@ import {
 } from 'three'
 import { board } from '../art.ts'
 import { terrainAtlas, terrainBounds } from '../terrain.ts'
-import { coastRadius, height, paths, width, type Mode } from '../map.ts'
+import { coastRadius, duelMiddle, duelWidth, height, paths, width, type Mode } from '../map.ts'
 import type { Point, Unit } from '../types.ts'
 
 function ramp(x:number) { return Math.max(0,Math.min(1,x)) }
@@ -13,7 +13,7 @@ function ramp(x:number) { return Math.max(0,Math.min(1,x)) }
 // shelves drop toward the sea. Keep the three bridges and camp pads dry.
 export function surfaceAt(mode:Mode,x:number,z:number) {
   const team=mode==='team'
-  const edge=team?Math.min(x,width-x,z-96,height-96-z,coastRadius+70-Math.abs(x-width/2)-Math.abs(z-height/2)):Math.min(x,3000-x,z-114,886-z)
+  const edge=team?Math.min(x,width-x,z-96,height-96-z,coastRadius+70-Math.abs(x-width/2)-Math.abs(z-height/2)):Math.min(x,duelWidth-x,z-114,886-z)
   const sea=ramp(-edge/90)
   let river=0
   if(team) {
@@ -21,7 +21,7 @@ export function surfaceAt(mode:Mode,x:number,z:number) {
     for(const lane of paths) river*=ramp((Math.abs(z-lane[3].y)-151)/45)
     river*=ramp((Math.min(Math.abs(z-980),Math.abs(z-2220))-146)/59)
   } else {
-    river=ramp((115-Math.abs(x-1500))/38)*ramp((Math.abs(z-500)-187)/45)
+    river=ramp((115-Math.abs(x-duelMiddle))/38)*ramp((Math.abs(z-500)-187)/45)
   }
   return {y:-sea*45,water:Math.max(sea,river)}
 }

@@ -179,7 +179,12 @@ export function approach(actor: Unit, plan: Plan): Point {
     for (const i of team === 0 ? [1, 2] : [5, 4]) {
       if ((route[i].x - actor.x) * side > 22) {
         // Pass along the inside edge of allied towers instead of running into their centers.
-        return { x: route[i].x, y: route[i].y + (plan.lane === 0 ? 100 : -100) }
+        const via={ x: route[i].x, y: route[i].y + (plan.lane === 0 ? 100 : -100) }
+        // An intruder may already be between this tower and our core.
+        // Sending the chaser out of base and immediately back to the
+        // intruder would alternate goals across the base-radius boundary.
+        if ((plan.target.x-via.x)*side<=0 || dist(via,plan.target)>=dist(actor,plan.target)) return plan.target
+        return via
       }
     }
   }

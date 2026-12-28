@@ -3,10 +3,29 @@ import assert from 'node:assert/strict'
 import { InstancedMesh, Matrix4, OrthographicCamera, Vector3 } from 'three'
 import { surfaceAt, surfaceGeometry, terrainWindow } from '../src/game/three/surface.ts'
 import { terrainBounds } from '../src/game/terrain.ts'
-import { camps, paths } from '../src/game/map.ts'
+import { width, camps, paths, obstacles } from '../src/game/map.ts'
+import { rockGeometry } from '../src/game/three/rocks.ts'
 import { board } from '../src/game/art.ts'
 import { aimCamera } from '../src/game/three/field.ts'
 import { Batch } from '../src/game/three/batch.ts'
+
+test('3D rock bases coincide with every navigation corner and the ledge faces point up',()=>{
+  for(const rock of obstacles) {
+    const mesh=rockGeometry(rock)
+    const positions=mesh.getAttribute('position'),normals=mesh.getAttribute('normal')
+    assert.equal(positions.count,rock.outline.length*9)
+    for(const [i,p] of rock.outline.entries()) {
+      const j=i*9
+      assert.equal(positions.getY(j),0)
+      assert.ok(Math.abs(rock.x+(positions.getX(j)+.5)*rock.w-p.x)<.001)
+      assert.ok(Math.abs(rock.y+(positions.getZ(j)+.5)*rock.h-p.y)<.001)
+      assert.ok(normals.getY(j+6)>0)
+      const q=rock.outline[(i+1)%rock.outline.length]
+      assert.ok(normals.getX(j)*(q.y-p.y)-normals.getZ(j)*(q.x-p.x)>0)
+    }
+    mesh.dispose()
+  }
+})
 
 for(const mode of ['team','duel'] as const) test(`3D ${mode} foot positions match picking in both orientations`,()=>{
   const {project}=board[mode]
@@ -102,7 +121,7 @@ test('the river leaves bridges and camps dry and the 3D shoreline descends to th
     assert.ok(floor.y===0)
     assert.equal(floor.water,0)
   }
-  assert.equal(surfaceAt('team',2200,1250).water,1)
+  assert.equal(surfaceAt('team',width/2,1250).water,1)
   assert.ok(surfaceAt('team',100,100).y<0)
   for(const mode of ['team','duel'] as const) {
     const mesh=surfaceGeometry(mode)

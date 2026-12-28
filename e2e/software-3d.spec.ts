@@ -10,8 +10,8 @@ test.use({
   viewport: { width: 1280, height: 720 }
 })
 
-for (const unavailable of [false, true]) {
-  test(`10v10 software 3D with WebAssembly ${unavailable ? 'blocked' : 'enabled'}`, async ({ page }) => {
+for (const size of [1,3,5,10]) for (const unavailable of size===10?[false,true]:[false]) {
+  test(`${size}v${size} software 3D with WebAssembly ${unavailable ? 'blocked' : 'enabled'}`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.addInitScript(block => {
@@ -52,7 +52,7 @@ for (const unavailable of [false, true]) {
       })
     }, unavailable)
     await page.goto('/')
-    for (const selector of ['.mode','[data-size="10"]','[data-spectator=false]','.confirm-mode','.start'])
+    for (const selector of ['.mode',`[data-size="${size}"]`,'[data-spectator=false]','.confirm-mode','.start'])
       await page.locator(selector).click()
     const canvas = page.locator('canvas.arena-3d')
     const scene = page.locator('.scene')
@@ -63,7 +63,12 @@ for (const unavailable of [false, true]) {
       expect(await canvas.evaluate((c: HTMLCanvasElement) => !!c.getContext('webgl2'))).toBe(true)
     } else {
       await expect(canvas).toHaveAttribute('data-backend','wasm')
-      await expect.poll(async () => Number(await page.locator('body').getAttribute('data-poses'))).toBeGreaterThan(20)
+      // In a duel only one rig is initially visible. Exercise its walk
+      // animation instead of counting idle poses from a crowd at spawn.
+      await page.keyboard.down('d')
+      try {
+        await expect.poll(async () => Number(await page.locator('body').getAttribute('data-poses'))).toBeGreaterThan(20)
+      } finally {await page.keyboard.up('d')}
       const checksum = () => canvas.evaluate((c: HTMLCanvasElement) => {
         const ctx = c.getContext('2d')!
         const data = ctx.getImageData(0,0,c.width,c.height).data

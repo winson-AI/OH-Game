@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { Arena } from '../src/game/arena.ts'
 import { Game } from '../src/game/engine.ts'
+import { width } from '../src/game/map.ts'
 import { defaultPlan } from '../src/game/plans.ts'
 
 function match() {
@@ -78,12 +79,12 @@ function countCommands() {
   const arena = new Arena(canvas)
   const game = match()
   for (let i = 0; i < 60; i++) batch(game)
-  arena.observe({x: 2200, y: 1600})
+  arena.observe({x: width/2, y: 1600})
   arena.draw(game)
   const heroes = game.units.filter(u => u.kind === 'hero')
   assert.equal(heroes.length, 20)
   for (const [i, hero] of heroes.entries()) {
-    hero.x = 2200 + (i%5 - 2)*94
+    hero.x = width/2 + (i%5 - 2)*94
     hero.y = 1600 + (Math.floor(i/5) - 1.5)*125
   }
   arena.draw(game) // warm caches

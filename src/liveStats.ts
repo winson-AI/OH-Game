@@ -1,4 +1,5 @@
 import './liveStats.css'
+import { heroReport, mountHeroReport } from './heroReport.ts'
 import { app, overlay, portrait } from './common.ts'
 import { icon } from './icons.ts'
 import { keyCode, ignoreKey } from './keyboard.ts'
@@ -78,6 +79,7 @@ export function liveStats(game:Battle) {
       </svg>实时数据<kbd>I</kbd>${icon('right',14)}
     </button>
     <section class="live-stats" id="live-stats" aria-label="双方实时数据" hidden>
+      <div class="live-single" hidden><button class="live-back">‹ 返回双方数据</button>${heroReport()}</div>
       <div class="live-tabs" role="group" aria-label="数据分类">
         ${Object.entries(metrics).map(([key,[label]])=>
           `<button data-metric="${key}" aria-pressed="${key==='gold'}">${label}</button>`).join('')}
@@ -88,7 +90,7 @@ export function liveStats(game:Battle) {
           <div class="live-heading">${teamLabel(game,side)}<strong class="live-total"></strong></div>
           ${roster(game,side).map(u=>`<div class="live-row" data-hero="${u.hero}" data-unit="${u.id}">
             <span class="guide-face">${portrait(u.hero)}</span>
-            <span class="live-who">${heroes[u.hero].name}<small>${roleNames[u.role!]}</small></span>
+            <button class="live-who" data-peek="${u.id}" aria-label="查看${side?'红':'蓝'}方${heroes[u.hero].name}数据">${heroes[u.hero].name}<small>${roleNames[u.role!]}</small></button>
             <span class="live-bar"><i></i></span>
             <span class="live-number"><b class="live-value"></b><span class="live-wallet"></span></span>
             <div class="live-gear"></div>
@@ -103,12 +105,15 @@ export function mountLiveStats(game:Battle,signal:AbortSignal):()=>void {
   const toggle=app.querySelector<HTMLButtonElement>('.live-toggle')!
   const panel=app.querySelector<HTMLElement>('.live-stats')!
   const note=panel.querySelector<HTMLElement>('.live-note')!
+  const single=panel.querySelector<HTMLElement>('.live-single')!
+  const inspector=mountHeroReport(single,game,game.player)
+  let previous:HTMLButtonElement|undefined
   const tabs=panel.querySelectorAll<HTMLButtonElement>('[data-metric]')
   const teams=sides.map(side=>({
     economy:app.querySelector<HTMLElement>(`.broadcast .side-${side} .team-economy`)!,
     total:panel.querySelector<HTMLElement>(`[data-side="${side}"] .live-total`)!,
     rows:roster(game,side).map(u=>{
-      const row=panel.querySelector<HTMLElement>(`[data-unit="${u.id}"]`)!
+      const row=panel.querySelector<HTMLElement>(`.live-row[data-unit="${u.id}"]`)!
       return {u,number:row.querySelector<HTMLElement>('.live-value')!,
         bar:row.querySelector<HTMLElement>('.live-bar i')!,
         wallet:row.querySelector<HTMLElement>('.live-wallet')!,
@@ -122,6 +127,7 @@ export function mountLiveStats(game:Battle,signal:AbortSignal):()=>void {
       economy.textContent=String(rows.reduce((total,{u})=>total+earnedGold(u),0))
     }
     if(panel.hidden) return
+    if(!single.hidden) return inspector.update()
     const highest=metric==='gear'?1:Math.max(1,...teams.flatMap(team=>team.rows.map(({u})=>value(u,metric))))
     for(const {rows,total} of teams) {
       let sum=0
@@ -141,7 +147,7 @@ export function mountLiveStats(game:Battle,signal:AbortSignal):()=>void {
   function setMetric(next:Metric) {
     metric=next
     panel.dataset.show=metric
-    note.textContent=metrics[metric][1]
+    note.textContent=metrics[metric][1]+' · 点英雄看详情'
     for(const tab of tabs) tab.setAttribute('aria-pressed',String(tab.dataset.metric===metric))
     update()
   }
@@ -157,6 +163,23 @@ export function mountLiveStats(game:Battle,signal:AbortSignal):()=>void {
   },{signal})
   panel.onclick=e=>{
     const button=(e.target as Element).closest('button')
+    if(button?.classList.contains('live-back')) {
+      single.hidden=true
+      setMetric(metric)
+      previous?.focus({preventScroll:true})
+      return
+    }
+    const row=(e.target as Element).closest<HTMLElement>('.live-row')
+    if(row&&!button?.hasAttribute('data-item')) {
+      const u=game.units.find(unit=>unit.id===Number(row.dataset.unit))
+      if(!u) return
+      previous=row.querySelector<HTMLButtonElement>('[data-peek]')!
+      inspector.inspect(u)
+      single.hidden=false
+      single.querySelector<HTMLButtonElement>('.live-back')!.focus({preventScroll:true})
+      panel.scrollTop=0
+      return
+    }
     if(button?.dataset.metric) setMetric(button.dataset.metric as Metric)
     if(button?.dataset.item) {
       const item=gear[Number(button.dataset.item)]

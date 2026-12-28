@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { chromium, expect } from '@playwright/test'
 import { measureFight, captureFight } from './desktop-fight.mjs'
 import { checkSiege } from './desktop-siege.mjs'
+import { checkBattle } from './desktop-battle.mjs'
 
 const checkout = process.argv.includes('--checkout')
 const candidate = checkout || process.argv.includes('--installed-candidate')
@@ -194,11 +195,15 @@ try {
     return result
   })
   await check('fight', false, page => measureFight(page, output))
+  if(candidate && !report.results.fight?.stableOver30) failed.push('10v10 sustained FPS')
   // A screenshot failure must never overwrite the measured performance.
   await check('visuals', false, async page => {
     await captureFight(page, output)
     return ['fight-3d.png', 'fight-close.png', 'player-close.png', 'player-cast.png']
   })
+  if(candidate) for (const size of [1,3,5,10]) {
+    await check(`battle-${size}v${size}`,false,page=>checkBattle(page,size,output))
+  }
   assert.deepEqual(failed, [], 'Failed playtests: ' + failed.join(', '))
 } finally {
   await browser.close()

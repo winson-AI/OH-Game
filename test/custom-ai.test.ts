@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../src/game/engine.ts'
+import { width } from '../src/game/map.ts'
 import { chooseHero, chooseRole, defaultPlan, type Tactic } from '../src/game/plans.ts'
 import { recommendedRunes } from '../src/game/loadout.ts'
 import { recommendedSummoner } from '../src/game/summoners.ts'
@@ -84,8 +85,8 @@ test('group rallies on a visible fight, siege escorts the wave, both protect the
   const towers = [0,1].map(team => game.units.filter(u => u.kind === 'tower' && u.team === team))
   const cores = game.units.filter(u => u.kind === 'core')
   const bot = game.units.find(u => u.team === 0 && u.role === 'bot')!
-  Object.assign(game.player, {x:2200, y:410})
-  Object.assign(game.enemy, {x:2200, y:236})
+  Object.assign(game.player, {x:width/2, y:410})
+  Object.assign(game.enemy, {x:width/2, y:236})
   const decide = (tactic:Tactic) => strategy(bot, game.units.filter(u => game.visible(u)), towers, cores,
     25, true, () => true, 3, tactic)
   assert.equal(decide('group').kind, 'push')

@@ -2,7 +2,7 @@ import type { Battle, Point, Unit } from './types.ts'
 import { type Ctx, TAU, campColors, board, line, oval, project, poly, light } from './art.ts'
 import { heroes } from './heroes.ts'
 import { scenery, terrainBounds } from './terrain.ts'
-import { width, height, paths, boardPoint, campNames, towerNames, brushes, type Brush } from './map.ts'
+import { width, height, duelWidth, duelMiddle, paths, boardPoint, campNames, towerNames, brushes, type Brush } from './map.ts'
 import { brushAt, canSeePoint, inBrush } from './vision.ts'
 import { Fog, recallLight, recallRunes, reeds } from './fog.ts'
 import { drawUnit, type UnitSprites } from './units.ts'
@@ -166,8 +166,9 @@ function drawLabels(ctx:Ctx,units:Sprite[],zoom:number,game:Battle,left:number,r
   }
   // Reserve the focused hero's label first. Slide nearby plates off other faces,
   // and draw a small leader if a crowded fight requires an offset.
+  // Equal-priority plates keep their order when two actors trade depth.
   const labels=units.filter(q=>q.u.hp>0).sort((a,b)=>
-    Number(b.u===focus)-Number(a.u===focus)||Number(b.u.kind==='hero')-Number(a.u.kind==='hero'))
+    Number(b.u===focus)-Number(a.u===focus)||Number(b.u.kind==='hero')-Number(a.u.kind==='hero')||a.u.id-b.u.id)
   for(const {x,y,u} of labels) {
     const hero=u.kind==='hero',monster=u.kind==='monster'
     const major=hero||monster||structure(u)
@@ -315,7 +316,7 @@ function motes(ctx:Ctx,t:number,view:Point,w:number,h:number) {
 
 function ripples(ctx:Ctx,t:number,team:boolean,visible:(p:Point,margin:number)=>boolean) {
   for(let i=0;i<28;i++) {
-    const x=(team?width/2:1500)+Math.sin(5.2*i)*(team?135:85)
+    const x=(team?width/2:duelMiddle)+Math.sin(5.2*i)*(team?135:85)
     const y=(team?paths[i%3][3].y+(i%2?237:-237):i%2===0?258:741)+Math.cos(8.7*i)*52
     if(!visible((team?board.team:board.duel).project(x,y),28)) continue
     const k=(t*.53+i*.713)%1
@@ -476,7 +477,7 @@ export class Arena {
     let target:Point
     if(game.spectator) {
       const point=team?boardPoint(view):view
-      target=project(clamp(point.x,0,team?width:3000),clamp(point.y,0,team?height:1000))
+      target=project(clamp(point.x,0,team?width:duelWidth),clamp(point.y,0,team?height:1000))
       // Center the sprite rather than its feet. Keep the full viewport inside
       // the rotated terrain texture when the observer pans to a map corner.
       if(isActor(view)) target.y-=38
@@ -487,7 +488,7 @@ export class Arena {
       // Look slightly down the lane. Near either base the camera eases to a stop.
       const edge=team?250:Math.min(595,w/this.zoom*.41)
       const lead=Math.min(112,w/this.zoom*.13)
-      target=project(clamp(game.player.x+lead,edge,(team?width:3000)-edge),team?game.player.y:500+(game.player.y-500)*.84)
+      target=project(clamp(game.player.x+lead,edge,(team?width:duelWidth)-edge),team?game.player.y:500+(game.player.y-500)*.84)
     }
     const teleport=Math.hypot(target.x-this.camera.x,target.y-this.camera.y)>850
     const k=first||teleport||this.cut?1:1-Math.exp(-elapsed*12)

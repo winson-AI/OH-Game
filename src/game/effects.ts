@@ -1,7 +1,7 @@
 import type { Effect, Point, Shot, Unit } from './types.ts'
 import { type Ctx, TAU, palette, factions, light, oval, poly, line, board } from './art.ts'
 import { heroes, skillWidths } from './heroes.ts'
-import { type Mode, boardPoint } from './map.ts'
+import { type Mode, boardPoint, duelPoint } from './map.ts'
 import { summoners } from './summoners.ts'
 import { clipMove } from './navigation.ts'
 
@@ -79,7 +79,7 @@ export function reticle(ctx: Ctx,u:Unit,aim:Point|undefined,slot:number,mode:Mod
   const length=aim?Math.min(r,Math.hypot(dx,dy)):r
   const end=(d:number)=>{
     const x=u.x+Math.cos(dir)*d,y=u.y+Math.sin(dir)*d
-    const p=mode==='team'?boardPoint({x,y}):{x:Math.max(100,Math.min(2900,x)),y:Math.max(170,Math.min(830,y))}
+    const p=mode==='team'?boardPoint({x,y}):duelPoint({x,y})
     return {x:p.x-u.x,y:p.y-u.y}
   }
   if(skill.kind==='target') {

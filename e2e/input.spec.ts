@@ -101,6 +101,27 @@ async function touchInput(page:Page) {
 
 test.describe('two-thumb controls',()=>{
   test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844}})
+  test('reverse outside the pad while holding attack, then release both fingers',async({page})=>{
+    await page.setViewportSize({width:844,height:390})
+    await page.locator('.sound').tap()
+    await page.locator('.start').tap()
+    const stick=page.locator('.joystick'),knob=stick.locator('div')
+    const origin=await center(stick,1),attack=page.locator('.attack')
+    const far={...origin,x:origin.x+150},finger=await center(attack,2)
+    const touch=await touchInput(page)
+    await touch('touchStart',origin)
+    await touch('touchMove',far)
+    await expect(knob).toHaveAttribute('style',/translate\([1-9]/)
+    await touch('touchStart',far,finger)
+    await expect(attack).toHaveClass(/pressed/)
+    await touch('touchMove',{...far,x:far.x-34},finger)
+    await expect(knob).toHaveAttribute('style',/translate\(-/)
+    await expect(attack).toHaveClass(/pressed/)
+    await touch('touchCancel')
+    await expect(knob).not.toHaveAttribute('style')
+    await expect(attack).not.toHaveClass(/pressed/)
+    await expect(stick).not.toHaveClass(/active/)
+  })
   test('the bottom edge of the duel minimap does not open the shop',async ({page})=>{
     await page.setViewportSize({width:360,height:800})
     await page.locator('.mode').tap()

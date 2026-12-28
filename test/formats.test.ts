@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../src/game/engine.ts'
 import { heroes } from '../src/game/heroes.ts'
-import { roleNames, type Role } from '../src/game/map.ts'
+import { width, roleNames, type Role } from '../src/game/map.ts'
 import { lineup } from '../src/game/strategy.ts'
 
 test('trios draft one unique hero per lane on both sides, including role fallback', () => {
@@ -81,8 +81,8 @@ for (const size of [3, 5] as const) {
 
   test(`${size}v${size} blue captain uses AI cleansing and sees only its own team's shared vision`, () => {
     const game = new Game(0, 3, 'team', 'top', {size, spectator: true})
-    Object.assign(game.player, {x: 2200, y: 405, stunned: 1, hitAt: 0})
-    Object.assign(game.enemy, {x: 2200, y: 236, stunned: 2, summonerCd: 10})
+    Object.assign(game.player, {x: width/2, y: 405, stunned: 1, hitAt: 0})
+    Object.assign(game.enemy, {x: width/2, y: 236, stunned: 2, summonerCd: 10})
     game.tick(0.05)
     assert.ok(game.player.summonerCd > 0)
     assert.equal(game.player.stunned, 0)

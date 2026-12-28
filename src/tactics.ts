@@ -1,4 +1,5 @@
-import { bases, camps, roleNames, towerSpots, width, type Mode, type Role, type TeamSize } from './game/map.ts'
+import { bases, camps, duelCore, duelMiddle, duelTower, duelWidth, roleNames, towerSpots, width, type Mode, type Role, type TeamSize } from './game/map.ts'
+import { heroReport, kda } from './heroReport.ts'
 import { coastline, drawOverview } from './game/overview.ts'
 import { canSeePoint, sightRadius } from './game/vision.ts'
 import { heroes } from './game/heroes.ts'
@@ -161,15 +162,15 @@ function pip(ctx:Ctx,p:Point,r:number,fill:string,edge='#09202e',shape:'dot'|'ti
 }
 const teamColors=['#55caff','#ff706b']
 function drawDuelPreview(ctx:Ctx) {
-  const scale=ctx.canvas.width/3000
+  const scale=ctx.canvas.width/duelWidth
   ctx.setTransform(scale,0,0,scale,0,ctx.canvas.height/2)
-  route(ctx,[{x:1410,y:-800},{x:1590,y:800}],'#206783af',285)
-  const road=[{x:200,y:0},{x:2800,y:0}]
+  route(ctx,[{x:duelMiddle-90,y:-800},{x:duelMiddle+90,y:800}],'#206783af',285)
+  const road=[{x:duelCore,y:0},{x:duelWidth-duelCore,y:0}]
   route(ctx,road,'#061c27',180)
   route(ctx,road,'#ffc36d',124)
   for (const [i,b] of road.entries()){
     pip(ctx,b,100,teamColors[i],'#fff5ca','tilted')
-    pip(ctx,{x:i?2050:950,y:0},76,teamColors[i],'#fff5ca','square')
+    pip(ctx,{x:i?duelWidth-duelTower:duelTower,y:0},76,teamColors[i],'#fff5ca','square')
   }
 }
 export function drawTeamMap(ctx:Ctx,game?:Battle,role?:Role,ping?:Point,marker?:Point) {
@@ -243,14 +244,15 @@ export function stats(game: Battle) {
     const known=seen(u)
     const state=u.hp<=0?Math.ceil(u.respawn)+'s 复活':!known?'视野外':u.recallTime?'回城中':Math.ceil(100*u.hp/u.maxHp)+'%'
     const self=!game.spectator && u===game.player
-    return `<div class="team-row ${self?'self':''}">
-      <div class="guide-face">${portrait(u.hero)}</div>
-      <div><strong>${heroes[u.hero].name}${self?' · 我':''}</strong><small>${roleNames[u.role!]}　${known?'Lv.'+u.level:''}</small></div>
-      <div>${u.kills} / ${u.deaths}<small>补刀 ${known?u.cs:'—'}</small></div>
-      <div>${state}<small>${!known?'—':u.buff?'赤金龙 '+Math.ceil(u.buff)+'s':Math.floor(u.gold)+' 金'}</small></div>
-    </div>`
+    return `<button class="team-row ${self?'self':''}" data-inspect="${u.id}" aria-pressed="false"
+       title="查看${heroes[u.hero].name}的个人数据">
+      <span class="guide-face">${portrait(u.hero)}</span>
+      <span><strong>${heroes[u.hero].name}${self?' · 我':''}</strong><small>${roleNames[u.role!]}　${known?'Lv.'+u.level:''}</small></span>
+      <span data-kda>${kda(u)}<small>补刀 ${known?u.cs:'—'}</small></span>
+      <span>${state}<small>${!known?'—':u.buff?'赤金龙 '+Math.ceil(u.buff)+'s':Math.floor(u.gold)+' 金'}</small></span>
+    </button>`
   }
-  return `<div class="teams">${[0,1].map(team=>{
+  return `<div class="hero-inspector">${heroReport()}</div><div class="teams">${[0,1].map(team=>{
     const towers=game.units.filter(u=>u.kind==='tower'&&u.team===team)
     const standing=towers.filter(t=>t.hp>0).length
     const core=game.units.find(u=>u.kind==='core'&&u.team===team)!

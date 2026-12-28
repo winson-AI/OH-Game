@@ -64,33 +64,52 @@ test('taps, paths and dashes respect all four clipped coasts and the straight ma
   for(const y of [top,bottom])assert.deepEqual(boardPoint({x:center.x,y:y===top?0:height}),{x:center.x,y})
 })
 
-test('movement respects wall clearance, tangents and nearest free tap positions',()=>{
-  for(const {x,y,w,h} of obstacles) {
+test('rock outlines are convex and leave their empty bounding-box corners open',()=>{
+  for(const {x,y,w,h,outline} of obstacles) {
+    assert.ok(outline.length>=7)
+    for(const [i,p] of outline.entries()) {
+      const q=outline[(i+1)%outline.length],r=outline[(i+2)%outline.length]
+      assert.ok((q.x-p.x)*(r.y-q.y)>(q.y-p.y)*(r.x-q.x))
+    }
+    for(const dx of [1,w-1]) for(const dy of [1,h-1])
+      assert.ok(walkable({x:x+dx,y:y+dy},0))
     const tap={x:x+w/2,y:y+h/2}
     assert.equal(walkable(tap),false)
     const p=nearestWalkable(tap)
-    assert.equal(walkable(p),true)
-    assert.equal(Math.hypot(p.x-tap.x,p.y-tap.y),Math.min(w,h)/2+28)
-    const tangent={x:x-28,y:y-28}
-    assert.ok(clearPath(tangent,{x:x+w+28,y:y-28}))
-    assert.equal(clearPath(tangent,tap),false)
+    assert.ok(walkable(p))
+    assert.ok(!walkable({x:p.x+(tap.x-p.x)*.01,y:p.y+(tap.y-p.y)*.01}))
+    assert.deepEqual(nearestWalkable(p),p)
+    assert.ok(clearPath({x:x-28,y:y-28},{x:x+w+28,y:y-28}))
+    assert.equal(clearPath({x:x-28,y:y-28},tap),false)
     assert.ok(walkable(clipMove(tap,{x:x+150,y:y+180})))
   }
 })
 
-test('a fast dash cannot tunnel through rock, while manual motion slides along its face',()=>{
+test('swept moves cannot tunnel through any rock, even with both endpoints outside',()=>{
   for(const {x,y,w,h} of obstacles) {
-    const a={x:x+w/2-20,y:y-52}
-    const b={x:x+w/2+20,y:y+h+52}
-    assert.ok(walkable(a)&&walkable(b))
-    assert.equal(clearPath(a,b),false)
-    const stopped=clipMove(a,b)
-    assert.ok(Math.abs(stopped.y-(y-28))<.01)
-    assert.ok(stopped.x<b.x&&walkable(stopped))
-    const slide=clipMove(a,b,28,true)
-    assert.ok(Math.abs(slide.x-b.x)<.01&&Math.abs(slide.y-(y-28))<.01&&walkable(slide))
-    const retreat=clipMove(stopped,a)
-    assert.deepEqual(retreat,a)
+    const from={x:x+w/2-20,y:y-52}
+    const to={x:x+w/2+20,y:y+h+52}
+    assert.ok(walkable(from)&&walkable(to))
+    assert.equal(clearPath(from,to),false)
+    const stopped=clipMove(from,to)
+    assert.ok(stopped.y<y+h/2 && stopped.x<to.x && walkable(stopped))
+    assert.equal(clearPath(stopped,to),false)
+    assert.deepEqual(clipMove(stopped,from),from)
+  }
+})
+
+test('ground movement keeps the tangent to each slanted face and exactly one radius of clearance',()=>{
+  for(const {outline} of obstacles) for(const [i,p] of outline.entries()) {
+    const q=outline[(i+1)%outline.length], length=Math.hypot(q.x-p.x,q.y-p.y)
+    const dx=(q.x-p.x)/length,dy=(q.y-p.y)/length
+    const rx=(p.x+q.x)/2,ry=(p.y+q.y)/2
+    const point=(d:number,t:number)=>({x:rx+dy*d+dx*t,y:ry-dx*d+dy*t})
+    const a=point(46,-5),b=point(6,5),edge=point(28,5)
+    assert.ok(walkable(a)&&!walkable(b))
+    const stop=clipMove(a,b,28,true)
+    assert.ok(Math.hypot(edge.x-stop.x,edge.y-stop.y)<.001&&walkable(stop))
+    assert.ok(clearPath(point(28,-8),point(28,8)))
+    assert.ok(!clearPath(point(27,-8),point(27,8)))
   }
 })
 

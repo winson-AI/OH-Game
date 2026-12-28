@@ -101,7 +101,9 @@ export class ThreeField {
   paint(canvas:HTMLCanvasElement,frame:FieldFrame) {
     const {mode,size,t,light,close,center,w,h,units,obscured,shots,effects,focus,hover,watching}=frame
     const {renderer,camera}=this
-    if(this.software&&size===10&&!this.keepWebGL&&!this.cpu) {
+    // Even a duel stutters when a desktop software GL driver rasterizes
+    // every instanced draw. Use the same depth-tested CPU path in all modes.
+    if(this.software&&!this.keepWebGL&&!this.cpu) {
       try {
         this.cpu=new SoftwareField()
         this.cpu.canvas.className='arena-3d'
@@ -113,7 +115,7 @@ export class ThreeField {
     const batch=light?this.lightBatch:this.batch
     // On desktops simplify scenery first, leaving rigs and spells intact.
     // A software driver falling back to WebGL still needs its low-cost path.
-    const fullActors=this.cpu!==undefined||(!this.software&&this.desktop.matches)
+    const fullActors=this.cpu!==undefined||(!this.software&&(size<10||this.desktop.matches))
     const effectsBatch=fullActors?this.batch:batch
     const {width,height}=canvas
     // Keep the HUD and picking independent of the 3D backing store. The CPU
@@ -139,7 +141,7 @@ export class ThreeField {
         drawStructure(batch,u,t,light,behind)
       } else if(u.hp>0) {
         if((u.kind==='minion'||u.kind==='ranged')&&!visible(u.x,u.y,85)) continue
-        const detailed=fullActors || !light || (size===10&&u===focus)
+        const detailed=fullActors || !light || u===focus
         if(u.kind==='hero'&&detailed&&this.heroModels.tryPose(u,t)) continue
         drawActor(batch,u,t,light)
       }

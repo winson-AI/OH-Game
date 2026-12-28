@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 
 // Exercise the minimap in screen space, independently of the game's inverse transform.
 function clickTeamMap(page:Page,box:{x:number,y:number,width:number,height:number},x:number,y:number,button:'left'|'right'='left') {
-  const u=.5+(x+y-3800)/4900, v=.5+(y-x+600)/4900
+  const u=.5+(x+y-4100)/5500, v=.5+(y-x+900)/5500
   return page.mouse.click(box.x+u*box.width,box.y+v*box.height,{button})
 }
 
@@ -84,11 +84,11 @@ test('5v5 respects fog on HUD, protects inner towers, covers heroes and channels
   ])
   await capture(page,'tower-status')
   await page.keyboard.press('Tab')
-  await move(4170,1600)
+  await move(4770,1600)
   await expect(page.locator('.objective')).toContainText('高地塔')
-  await move(3260,1600)
+  await move(3760,1600)
   await expect(page.locator('.objective')).toContainText('中路外塔')
-  await move(930,1020)
+  await move(1030,1020)
   await expect(page.locator('.field-status')).toHaveText('草丛 · 隐蔽',{timeout:9000})
   await page.locator('.recall').click()
   await expect(page.locator('.channel')).toBeVisible()
@@ -109,6 +109,8 @@ test('5v5 respects fog on HUD, protects inner towers, covers heroes and channels
 })
 
 test('save a per-hero loadout, check rune stats and cast a chosen summoner spell',async({page})=>{
+  // Keep this persistence check independent of the host audio device.
+  await page.locator('.sound').click()
   await page.locator('[data-hero="9"]').click()
   await expect(page.locator('.mode')).toContainText('中路')
   await capture(page,'landeng')
@@ -120,6 +122,7 @@ test('save a per-hero loadout, check rune stats and cast a chosen summoner spell
   await capture(page,'preparation')
   await page.locator('.save-build').click()
   await page.reload()
+  await expect(page.locator('.sound')).toHaveAttribute('aria-label','开启音效')
   await page.locator('[data-hero="9"]').click()
   await expect(page.locator('.prepare')).toContainText('回春')
   await page.locator('.prepare').click()
@@ -190,13 +193,13 @@ test('choose a team lane, mark the jungle and see all ten heroes', async ({ page
   await expect(page.locator('.mode')).toContainText('打野')
   await page.locator('.start').click()
   const map = (await page.locator('.mini').boundingBox())!
-  await clickTeamMap(page,map,1330,980)
+  await clickTeamMap(page,map,1450,980)
   await expect(page.locator('.summon')).toContainText('伏魔')
   await capture(page,'navigation')
   await page.keyboard.press('t')
   await expect(page.locator('.summon b')).toBeEmpty()
   await page.locator('.rally').click()
-  await clickTeamMap(page,map,2200,980)
+  await clickTeamMap(page,map,2500,980)
   await expect(page.locator('.rally')).toContainText(/\ds/)
   await page.keyboard.press('Tab')
   await expect(page.locator('.team-row')).toHaveCount(10)
@@ -225,15 +228,17 @@ test('navigate to red camp and rally at the river boss',async({page})=>{
   await page.locator('.start').click()
   const map=(await page.locator('.mini').boundingBox())!
   const visit=(x:number,button:'left'|'right'='left')=>clickTeamMap(page,map,x,2220,button)
-  await visit(1330)
+  await visit(1450)
   await expect(page.locator('time')).toHaveText(/00:0[6-8]/,{timeout:12000})
   await page.locator('.spell').first().click()
   await expect(page.locator('.boon .red')).toContainText('红',{timeout:9500})
   await capture(page,'red-buff')
-  await visit(2200)
-  await visit(2200,'right')
+  await visit(2500)
+  await visit(2500,'right')
   await expect(page.locator('.rally')).toContainText(/\ds/)
-  await expect(page.locator('time')).toHaveText(/00:1[5-7]/,{timeout:10500})
+  // Confirm that the player has actually reached the boss. The extended
+  // jungle and the curved path around the red camp can change arrival time.
+  await expect(page.locator('time')).toHaveText(/00:1[7-9]/,{timeout:12000})
   await page.locator('.spell').nth(1).click()
   await page.locator('.spell').last().click()
   await page.locator('.spell').first().click()
@@ -241,7 +246,7 @@ test('navigate to red camp and rally at the river boss',async({page})=>{
   await page.keyboard.press('Tab')
   await expect(page.locator('.camp-status .boss')).toContainText(/玄渊龙王 · \d{1,2}%/)
   await page.keyboard.press('Tab')
-  await expect(page.locator('time')).toHaveText(/00:(19|20|21)/,{timeout:9500})
+  await expect(page.locator('time')).toHaveText(/00:2[1-3]/,{timeout:9500})
   if(!await page.locator('.boon .boss').textContent()) await page.locator('.summon').click()
   await expect(page.locator('.boon .boss')).toContainText('龙王',{timeout:11500})
   await capture(page,'boss-victory')
@@ -251,6 +256,8 @@ for(const mode of ['duel','trio','team','squad'] as const) test(`full ${mode} ma
   // Software WebGL still draws thousands of full frames in this scenario.
   test.setTimeout(180_000)
   await page.setViewportSize({width:760,height:420})
+  // Mute before selecting a mode, which can already play a cue.
+  await page.locator('.sound').click()
   const size={duel:1,trio:3,team:5,squad:10}[mode]
   if(mode==='trio'||mode==='squad'){
     await page.locator('.mode').click()
@@ -270,13 +277,15 @@ for(const mode of ['duel','trio','team','squad'] as const) test(`full ${mode} ma
     const queue:FrameRequestCallback[] = []
     window.requestAnimationFrame = cb => queue.push(cb)
     const click = (selector:string) => document.querySelector<HTMLButtonElement>(selector)!.click()
-    click('.sound')
     click('.start')
     let now = performance.now()
     const key = (code:string) => {
       for (const type of ['keydown','keyup']) window.dispatchEvent(new KeyboardEvent(type,{code}))
     }
     let bought = false
+    // A full team build invests in movement for the longer route and armor
+    // for the siege. Check its actual reduction on the result card below.
+    const upgrades=mode==='team'?['1','4','2','5','6','3']:['1','2','3']
     // A 10v10 siege can still be attacking a live core at 7:30.
     const maxFrames = mode === 'squad' ? 9000 : 4500
     for (let i=0;i<maxFrames && !document.querySelector('dialog.result');i++) {
@@ -297,7 +306,7 @@ for(const mode of ['duel','trio','team','squad'] as const) test(`full ${mode} ma
             // The resumed game has requested a fresh frame. Drop the pre-pause callback.
             queue.splice(0,queue.length-1)
           } else {
-            for (const n of ['1','2','3']) key('Digit'+n)
+            for (const n of upgrades) key('Digit'+n)
           }
         }
       }
@@ -309,7 +318,12 @@ for(const mode of ['duel','trio','team','squad'] as const) test(`full ${mode} ma
     return {bought,title:document.querySelector('#modal-title')?.textContent}
   }, mode)
   expect(result).toEqual({bought:true,title:mode==='squad'?expect.stringMatching(/^(胜利|战败)$/):'胜利'})
-  await expect(page.locator('.team-row')).toHaveCount(mode==='duel'?0:size*2)
+  await expect(page.locator('.team-row')).toHaveCount(size*2)
+  if(mode==='team') {
+    await expect(page.locator('.result [data-stat=defense]')).toHaveText('28% / 0%')
+    await expect(page.locator('.result [data-stat=taken]')).toHaveText(/^[1-9]\d*$/)
+    await expect(page.locator('.result .kill-assists').first()).toContainText('助攻')
+  }
   if(mode!=='duel'){
     const losingSide=page.locator('.teams section').nth(result.title==='胜利'?1:0)
     await expect(losingSide.locator('.defenses span').filter({hasNot:page.locator('.intact')}).first()).toBeVisible()

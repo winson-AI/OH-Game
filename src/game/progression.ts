@@ -66,6 +66,13 @@ export const movementFactor = (u: Unit) => 1 + 0.06 * (u.upgrades[3] ?? 0)
 
 const structure = (u: Unit) => u.kind === 'tower' || u.kind === 'core'
 
+// Matches the two layers applied to incoming non-structure damage.
+const passiveFactor=(u:Unit)=>u.hero===3 && u.hp>0 && u.hp<u.maxHp*.4 ? .82 : 1
+const armorFactor=(u:Unit,basic:boolean)=>basic ? 1-.07*(u.upgrades[4]??0) : u.crafted?.[2] ? .86 : 1
+export function defense(u:Unit,basic:boolean) {
+  return 1-passiveFactor(u)*armorFactor(u,basic)
+}
+
 /** Team mode only. Apply modifiers together before shields absorb the rounded hit. */
 export function combatPower(a: Unit, b: Unit, power: number, basic: boolean) {
   if (structure(a) || structure(b)) return power
@@ -77,16 +84,14 @@ export function combatPower(a: Unit, b: Unit, power: number, basic: boolean) {
     case 6: if (basic && controlled) power *= 1.3; break
     case 7: if (basic && Math.hypot(a.x - b.x, a.y - b.y) > 230) power *= 1.2; break
   }
-  if (b.hero === 3 && b.hp < 0.4 * b.maxHp) power *= 0.82
+  power *= passiveFactor(b)
   if (basic) {
     if (a.crafted?.[0]) power *= 1.12
-    power *= 1 - 0.07 * (b.upgrades[4] ?? 0)
   } else {
     if (a.runes?.[0] === 1) power *= 1.1
     if (a.crafted?.[1]) power *= 1.1
-    if (b.crafted?.[2]) power *= .86
   }
-  return Math.round(power)
+  return Math.round(power*armorFactor(b,basic))
 }
 
 /** Team mode only. Damage is actual lost HP, excluding overkill and shield loss.

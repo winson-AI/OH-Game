@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../src/game/engine.ts'
 import { heroes } from '../src/game/heroes.ts'
-import { camps, paths, roleNames, towerSpots, recallDuration, type Role } from '../src/game/map.ts'
+import { width, laneY, camps, paths, roleNames, towerSpots, recallDuration, type Role } from '../src/game/map.ts'
 import { lineup } from '../src/game/strategy.ts'
 import type { Point } from '../src/game/types.ts'
 
@@ -57,8 +57,8 @@ test('three mirrored lanes advance independently, guard towers and receive reinf
       const wave = first.filter(u => u.team === team && u.lane === lane)
       assert.equal(wave.length, 3)
       for (const u of wave) {
-        assert.ok(Math.abs(u.y - path[3].y) < 125)
-        assert.ok(team === 0 ? u.x > 1400 : u.x < 3000)
+        assert.ok(Math.abs(u.y - laneY(u.lane, u.x)) < 75)
+        assert.ok(team === 0 ? u.x > 1400 : u.x < width - 1400)
       }
     }
   }
@@ -111,8 +111,8 @@ test('losing towers in different lanes never bypasses a remaining high ground to
 
 test('brush breaks lock, prevents auto-aim, but a manually aimed ground cast still connects', () => {
   const g = isolated(2)
-  Object.assign(g.player, { x: 2200, y: 460 })
-  Object.assign(g.enemy, { x: 2200, y: 355 })
+  Object.assign(g.player, { x: width/2, y: 460 })
+  Object.assign(g.enemy, { x: width/2, y: 355 })
   assert.equal(g.visible(g.enemy), true)
   g.attack(g.enemy)
   assert.equal(g.player.focus, g.enemy)
@@ -127,15 +127,15 @@ test('brush breaks lock, prevents auto-aim, but a manually aimed ground cast sti
   assert.ok(g.enemy.hp < g.enemy.maxHp)
   assert.equal(g.visible(g.enemy), false)
   const scout = g.units.find(u => u.kind === 'hero' && u.team === 0 && u !== g.player)!
-  Object.assign(scout, { x: 2200, y: 242 })
+  Object.assign(scout, { x: width/2, y: 242 })
   assert.equal(g.visible(g.enemy), true)
 })
 
 test('attacks and skills expose a concealed hero briefly, but not to a distant team', () => {
   for (const cast of [false, true]) {
     const g = isolated()
-    Object.assign(g.player, { x: 2200, y: 236 })
-    Object.assign(g.enemy, { x: 2200, y: cast ? 435 : 336 })
+    Object.assign(g.player, { x: width/2, y: 236 })
+    Object.assign(g.enemy, { x: width/2, y: cast ? 435 : 336 })
     assert.equal(g.visible(g.player, 1), false)
     if (cast) assert.ok(g.cast(0, g.enemy))
     else g.tick(0.01)
@@ -151,8 +151,8 @@ test('attacks and skills expose a concealed hero briefly, but not to a distant t
 
 test('both sides plan from shared vision, and bots cannot target unseen heroes in brush', () => {
   const g = isolated()
-  Object.assign(g.player, { x: 2200, y: 236, cooldown: 10 })
-  Object.assign(g.enemy, { x: 2200, y: 408, stunned: 0 })
+  Object.assign(g.player, { x: width/2, y: 236, cooldown: 10 })
+  Object.assign(g.enemy, { x: width/2, y: 408, stunned: 0 })
   g.tick(0.2)
   assert.ok(g.enemy.cds.every(cd => cd === 0))
   assert.notEqual(g.enemy.plan?.target, g.player)
@@ -179,7 +179,7 @@ test('recall requires four uninterrupted seconds and resets the destination', ()
 test('move, direction, attack, cast and incoming damage each interrupt recall', () => {
   for (const interrupt of ['move', 'direction', 'attack', 'cast', 'damage']) {
     const g = isolated()
-    Object.assign(g.player, { x: 1240, y: 980 })
+    Object.assign(g.player, { x: camps[0].x - 90, y: camps[0].y })
     const camp = g.units.find(u => u.kind === 'monster')!
     if (interrupt === 'damage') {
       g.attack(camp)

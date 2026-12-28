@@ -52,6 +52,10 @@ dialog.compact {width:min(92vw,25rem)}
 .frame-stats th,.frame-stats td {padding:.34rem .12rem;font-weight:500;border-top:1px solid #88afc52e}
 .frame-stats tbody tr:nth-child(even) {color:#84efe1;background:#123342}
 .frame-stats p {padding:.44rem .68rem;font-size:.8rem;line-height:1.55;color:#aac1d3}
+.movement-stats {font-variant-numeric:tabular-nums;background:#061b2bbd;border:1px solid #86b4c840;border-radius:.35rem;margin:.5rem 0;text-align:left}
+.movement-stats summary {color:#f4d69a;cursor:pointer;padding:.48rem .8rem;font-size:.92rem}
+.movement-stats p {color:#aac1d3;font-size:.8rem;padding:.3rem .8rem;line-height:1.55}
+.movement-stats p:first-of-type {display:grid;grid-template-columns:1fr 1fr;gap:.15rem 1rem;color:#cdeae7;font-size:.9rem}
 .plain-btn,.gold-btn {display:flex;align-items:center;justify-content:center;gap:.6rem;letter-spacing:.1em;background:#172938;border:1px solid #bfa678ac;min-height:2.95rem;color:#ffedca;font-weight:500}
 .gold-btn {color:#30220a;background:linear-gradient(#ffdfa0,#e3af60);border-color:#ffdf94}
 .end-actions {display:flex;justify-content:center;gap:1rem}

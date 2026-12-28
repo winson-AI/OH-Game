@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../src/game/engine.ts'
+import { duelWidth } from '../src/game/map.ts'
 import { heroes } from '../src/game/heroes.ts'
 import { chooseHero, chooseRole, defaultPlan, rolesFor, validPlan } from '../src/game/plans.ts'
 
@@ -33,7 +34,7 @@ test('duel AI mirrors movement and changes retreat decisions independently for b
     const g = new Game(0, 3, 'duel', 'mid', {spectator: true, plan})
     g.tick(2)
     assert.ok(g.player.x > g.player.spawn.x && g.enemy.x < g.enemy.spawn.x)
-    assert.ok(Math.abs(g.player.x + g.enemy.x - 3000) < 1e-6)
+    assert.ok(Math.abs(g.player.x + g.enemy.x - duelWidth) < 1e-6)
     const pair = [g.player, g.enemy]
     for (const u of pair) u.hp = u.maxHp / 4
     g.tick(0.1)
