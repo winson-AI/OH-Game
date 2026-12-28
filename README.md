@@ -1,10 +1,10 @@
 # 云阙战纪 · OH-Game
 
-[English](README.en.md) · **[▶ 在线试玩](https://winson-ai.github.io/OH-Game/)** · [3D 英雄图鉴](https://winson-ai.github.io/OH-Game/gallery.html) · **[下载 v1.3.3（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.3)** · [安装说明](#下载与安装) · [▶ 播放宣传片](#宣传片) · [3D 战场](#3d-战场与分路) · [操作指南](#操作)
+[English](README.en.md) · **[▶ 在线试玩](https://winson-ai.github.io/OH-Game/)** · [3D 英雄图鉴](https://winson-ai.github.io/OH-Game/gallery.html) · **[下载 v1.3.4（Release）](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.4)** · [安装说明](#下载与安装) · [▶ 播放宣传片](#宣传片) · [3D 战场](#3d-战场与分路) · [操作指南](#操作)
 
 选一位英雄，带兵推塔、争夺河道首领、攻破敌方水晶。也可以为红蓝双方安排英雄和分路，让两支 AI 队伍交锋，跟随镜头看战局如何变化。1V1、3V3、5V5 和 10V10 均可离线游玩。默认开启 3D 战场，可在暂停菜单切换近景和经典 2D。
 
-**v1.3.3 · 3D 团战优化**　战场只绘制镜头附近的地形。10V10 持续掉帧时，系统会简化远处和次要物件的模型与光照，保留跟随英雄的骨骼动画。暂停后展开「10V10 性能统计」，可单独查看交战时的帧率。
+**v1.3.4 · 走位与团战**　摇杆拖出圆盘后，短距离回拉即可转向。按住攻击能边走边打，按 I 可查看单英雄战绩。三路地图延长至 5000，16 处不规则岩石与自动寻路共用边界。[查看更新与下载](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.4)
 
 ## [在线试玩《云阙战纪》](https://winson-ai.github.io/OH-Game/)
 
@@ -34,31 +34,33 @@ https://github.com/user-attachments/assets/54ed0dd8-565d-451a-9881-9c2801345de9
 
 通用版使用简体中文界面，无需游戏账号或本地服务器。3D 需要 WebGL 2，设备不支持时自动切换至 2D。想直接试玩，下载第一行的离线 HTML 即可。开发者可[从源码启动](#启动)。
 
-从 1.3.2 升级后，松开摇杆的英雄不会再被敌方突进挤走。用「攻击」和「点塔」切换到有效目标会立即清除旧提示。缺少中文系统字体时，游戏使用内置字体。[查看安装与性能测试](desktop/README.md#安装后试玩)
+从 1.3.3 升级时，Windows、Linux 和 Android 可用下方安装包覆盖安装。Android 沿用相同签名。macOS 请将新版应用复制到「应用程序」。[各平台安装验证与性能结果](desktop/README.md#安装后试玩)
 
-| 平台 | 下载 v1.3.3 | 安装与启动 |
+| 平台 | 下载 v1.3.4 | 安装与启动 |
 | --- | --- | --- |
-| 通用浏览器版 | [单文件 HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-offline.html) | 保存到本地，用支持打开本地 HTML 的现代浏览器打开。文件内含字体、立绘、十位英雄的 3D 模型和游戏逻辑。 |
-| Web 静态站点 | [网站 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-web.zip) | 解压后将 `index.html` 和其余文件一起部署到网站根目录或子目录，保留目录结构。离线游玩请选择上方单文件 HTML。 |
-| Windows | [安装程序 EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-windows-setup.exe) | 运行安装程序，从开始菜单或桌面的 **OH-Game** 打开。使用默认浏览器离线运行，可从系统应用列表卸载。 |
-| macOS 13 及以上 | [通用 DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-macOS-universal.dmg) | 支持 Apple Silicon 和 Intel。打开磁盘映像，将 **OH-Game.app** 拖到「应用程序」后启动。 |
-| Debian / Ubuntu 桌面 | [通用 DEB](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-linux-all.deb) | 在下载目录运行 `sudo apt install ./OH-Game-1.3.3-linux-all.deb`，从应用菜单启动。通过 `xdg-open` 在默认浏览器离线运行。 |
-| Android 9 及以上 | [签名 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-android.apk) | 在手机或平板上打开 APK，按系统提示安装「云阙战纪」。请使用较新的 Android System WebView。 |
-| 鸿蒙模拟器 | [未签名 HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-HarmonyOS-emulator.hap) | 启动 DevEco 模拟器后，按下方步骤安装。此包仅供模拟器使用。 |
-| 鸿蒙真机 | [DevEco 自签工程 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/OH-Game-1.3.3-HarmonyOS-DevEco.zip) | 工程已预置游戏资源。解压后在 DevEco Studio 中为自己的设备签名并运行，无需 npm。 |
+| 通用浏览器版 | [单文件 HTML](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-offline.html) | 保存到本地，用支持打开本地 HTML 的现代浏览器打开。文件内含字体、立绘、十位英雄的 3D 模型和游戏逻辑。 |
+| Web 静态站点 | [网站 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-web.zip) | 解压后将 `index.html` 和其余文件一起部署到网站根目录或子目录，保留目录结构。离线游玩请选择上方单文件 HTML。 |
+| Windows | [安装程序 EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-windows-setup.exe) | 运行安装程序，从开始菜单或桌面的 **OH-Game** 打开。使用默认浏览器离线运行，可从系统应用列表卸载。 |
+| macOS 13 及以上 | [通用 DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-macOS-universal.dmg) | 支持 Apple Silicon 和 Intel。打开磁盘映像，将 **OH-Game.app** 拖到「应用程序」后启动。 |
+| Debian / Ubuntu 桌面 | [通用 DEB](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-linux-all.deb) | 在下载目录运行 `sudo apt install ./OH-Game-1.3.4-linux-all.deb`，从应用菜单启动。通过 `xdg-open` 在默认浏览器离线运行。 |
+| Android 9 及以上 | [签名 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-android.apk) | 在手机或平板上打开 APK，按系统提示安装「云阙战纪」。请使用较新的 Android System WebView。 |
+| 鸿蒙模拟器 | [未签名 HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-HarmonyOS-emulator.hap) | 启动 DevEco 模拟器后，按下方步骤安装。此包仅供模拟器使用。 |
+| 鸿蒙真机 | [DevEco 自签工程 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-HarmonyOS-DevEco.zip) | 工程已预置游戏资源。解压后在 DevEco Studio 中为自己的设备签名并运行，无需 npm。 |
 
 Windows 安装程序未使用发布者证书签名。macOS 应用采用本地临时签名，未经 Apple 公证。系统可能提示或阻止打开，此时可用单文件 HTML。浏览器版的存档随浏览器配置和文件位置而异，建议固定存放位置。各版本的本地战绩不会自动同步。
 
-可用 [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.3/SHA256SUMS) 核对下载文件。在下载目录用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名`、macOS 的 `shasum -a 256 文件名` 或 Linux 的 `sha256sum 文件名`，将结果与同名文件的记录比对。
+可用 [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/SHA256SUMS) 核对下载文件。在下载目录用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名`、macOS 的 `shasum -a 256 文件名` 或 Linux 的 `sha256sum 文件名`，将结果与同名文件的记录比对。
 
 ### 鸿蒙社区版
 
 **模拟器**　确认 `hdc list targets` 只列出目标模拟器后，在 HAP 下载目录执行以下命令。连接多个设备时，在两条命令的 `hdc` 后加入 `-t 目标标识`。
 
 ```sh
-hdc install -r OH-Game-1.3.3-HarmonyOS-emulator.hap
+hdc install -r OH-Game-1.3.4-HarmonyOS-emulator.hap
 hdc shell aa start -a EntryAbility -b com.yunque.battle.community
 ```
+
+DevEco 模拟器使用内置的 WebAssembly 3D 渲染，以兼容能创建 WebGL 上下文却不显示地图的虚拟设备。可在暂停菜单切换标准 3D、近景和经典 2D。 [1.3.4 鸿蒙 PC 模拟器实测](docs/playtest/harmony-134-emulator.jpeg)
 
 **真机**　用 DevEco Studio 打开 ZIP 中的 `harmony/`，安装 HarmonyOS 6.0.1 SDK（API 21）。连接设备并允许调试，在 **File → Project Structure → Project → Signing Configs** 为 `default` 启用自动签名，登录自己的华为开发者账号。选择 `debug`、`entry` 和目标设备后点 Run。若包名冲突，在 `AppScope/app.json5` 改用自己可签名的唯一包名。保留空的 `app_id` 和 `client_id`，点「开始游戏」离线进入。
 
@@ -84,17 +86,17 @@ Web、Android 和鸿蒙版共用一张「云海三境」地图。3V3、5V5、10V
 
 同一台鸿蒙手机上，双方使用困难 AI、抱团战术和 1× 自动导播，每版观战 90 秒。1.3.2 到 1.3.3 的团战均值从 56.4 提高到 58.5 FPS，P95 帧耗时从 33 降到 17 毫秒。这是单台设备各一局的结果。[查看游戏内统计](docs/playtest/harmony-133-stats.jpg) · [桌面测试条件与结果](desktop/README.md#安装后试玩)
 
-**main 分支鸿蒙真机复测**　离线调试版在一台 2832 × 1316 手机横屏运行 130 秒，双方困难 AI、抱团、1× 自动导播、标准 3D 和自适应画质。10V10 团战平均 59.0 FPS，最低整秒 56 FPS，24 个完整秒段均超过 30 FPS。四种人数都验证了英雄战绩、实际扣血、摇杆松手与双指操作。[帧率记录](docs/playtest/harmony-main-fps.jpg) · [单英雄战绩](docs/playtest/harmony-main-hero.jpg) · [移动检测](docs/playtest/harmony-main-movement.jpg)
+**1.3.4 发布前的鸿蒙真机实测**　离线调试版在一台 2832 × 1316 手机横屏运行 130 秒，双方困难 AI、抱团、1× 自动导播、标准 3D 和自适应画质。10V10 团战平均 59.0 FPS，最低整秒 56 FPS，24 个完整秒段均超过 30 FPS。四种人数都验证了英雄战绩、实际扣血、摇杆松手与双指操作。[帧率记录](docs/playtest/harmony-main-fps.jpg) · [单英雄战绩](docs/playtest/harmony-main-hero.jpg) · [移动检测](docs/playtest/harmony-main-movement.jpg)
 
 进入任意人数的对战或观战。点击右上角暂停（键盘按 Esc），可在 **3D 标准、3D 近景、2D 经典** 之间切换，当前对局继续保留。标准视角便于观察战线，近景将画面放大到 1.8 倍。选择会保存在当前设备的本地存档中。
 
-Three.js 负责镜头、模型和动画。支持硬件加速的浏览器使用 WebGL 2。系统识别到软件图形驱动时，源码版所有模式均可用内置 WebAssembly 模块绘制带深度遮挡的 3D 模型，地表和阴影会简化。浏览器禁止运行该模块时继续使用 WebGL。无法创建 WebGL 2 上下文时可用经典 2D。
+Three.js 负责镜头、模型和动画。支持硬件加速的浏览器使用 WebGL 2。系统识别到软件图形驱动时，所有模式均可用内置 WebAssembly 模块绘制带深度遮挡的 3D 模型，地表和阴影会简化。浏览器禁止运行该模块时继续使用 WebGL。无法创建 WebGL 2 上下文时可用经典 2D。
 
-v1.3.3 各平台都已内置十位原创英雄的 3D 骨骼模型，可离线参战或观战。每位英雄都有独特的发饰、服装和武器。[打开在线图鉴](https://winson-ai.github.io/OH-Game/gallery.html)，可拖动旋转、缩放，切换待机、行走和攻击动作。[查看模型源文件和建模参考](docs/models/README.md)。
+v1.3.4 各平台都已内置十位原创英雄的 3D 骨骼模型，可离线参战或观战。每位英雄都有独特的发饰、服装和武器。[打开在线图鉴](https://winson-ai.github.io/OH-Game/gallery.html)，可拖动旋转、缩放，切换待机、行走和攻击动作。[查看模型源文件和建模参考](docs/models/README.md)。
 
 [![十位英雄的实际 3D 模型](docs/models/lineup.png)](https://winson-ai.github.io/OH-Game/gallery.html?sheet)
 
-**桌面端 main 分支**　10V10 自动降载时，近景和当前跟随的英雄保留完整模型，飞行技能、武器和技能特效继续绘制。软件渲染可简化标准视角下其他英雄的细小轮廓，沿用原始骨骼和服装配色。此更新可在[在线版](https://winson-ai.github.io/OH-Game/)或本地源码构建中使用。上方 v1.3.3 发行包保持原版。[测试条件与结果](desktop/README.md#安装后试玩)
+**桌面版渲染**　10V10 自动降载时，近景和当前跟随的英雄保留完整模型，飞行技能、武器和技能特效继续绘制。软件渲染会简化标准视角下其他英雄的细小轮廓，保持原有骨骼动画和服装配色。[实装验证与帧率数据](desktop/README.md#安装后试玩)
 
 ## 启动
 
@@ -171,7 +173,7 @@ npm run harmony:pc -- --install
 
 ### 实时战况与结算
 
-**[源码版个人战绩](docs/playtest/hero-detail.jpg)**　参战时点右上角「战绩」或按 I，边打边看自己的击杀、阵亡、助攻和金币。观战时打开「实时数据」再点英雄。按 Tab 或点比分可暂停，在名单中选择任意英雄，左右方向键可切换。对局结束后，战绩记录会保留每名英雄的结算数据。视野外敌人的经济、伤害与防御在对战中隐藏。
+**[个人战绩](docs/playtest/hero-detail.jpg)**　参战时点右上角「战绩」或按 I，边打边看自己的击杀、阵亡、助攻和金币。观战时打开「实时数据」再点英雄。按 Tab 或点比分可暂停，在名单中选择任意英雄，左右方向键可切换。对局结束后，战绩记录会保留每名英雄的结算数据。视野外敌人的经济、伤害与防御在对战中隐藏。
 
 - 敌人阵亡前 8 秒内，对其造成伤害或打掉护盾、有效治疗击杀者、为击杀者抵挡伤害的队友各获一次助攻。击杀者本人不计助攻。结算时展开「击杀记录」可以逐条核对助攻名单。
 - 伤害按实际扣血计算，单列对英雄和建筑的伤害。防御显示承伤、护盾吸收、剩余护盾和当前普攻与技能减伤比例。建筑攻击和固定伤害不受这些减伤比例影响。
@@ -214,7 +216,7 @@ npm run harmony:pc -- --install
 
 ### 走位、战争迷雾与草丛
 
-源码版将单路地图从 3000 延长到 3300，三路地图从 4400 延长到 5000，英雄射程保持不变。[野区 16 处岩石](docs/playtest/jungle-ridges.jpg)采用不规则轮廓，3D、2D、小地图与碰撞检测共用同一条边界。队友遇到拥堵会侧身绕行或等待，兵线到达前会分散在塔外。用鼠标点击地面或小地图后会自动绕开石障，战场虚线和小地图同时显示规划路径。手动移动可取消寻路。走向墙面会沿边滑动，位移技能会在岩石前停下。石障影响移动，远程攻击和范围技能仍可越过石障。
+1.3.4 将单路地图从 3000 延长到 3300，三路地图从 4400 延长到 5000，英雄射程保持不变。[野区 16 处岩石](docs/playtest/jungle-ridges.jpg)采用不规则轮廓，3D、2D、小地图与碰撞检测共用同一条边界。队友遇到拥堵会侧身绕行或等待，兵线到达前会分散在塔外。用鼠标点击地面或小地图后会自动绕开石障，战场虚线和小地图同时显示规划路径。手动移动可取消寻路。走向墙面会沿边滑动，位移技能会在岩石前停下。石障影响移动，远程攻击和范围技能仍可越过石障。
 
 团队战中，双方各自共享己方英雄、小兵、塔与水晶提供的视野。小地图上的空心方块代表受保护的防御塔，空心野怪图标代表未探明的营地。用鼠标点击未探明的营地可前往侦察，发现野怪后自动追击。战况面板中，每路三个方格依次表示外塔、二塔和高地塔。
 
@@ -261,7 +263,7 @@ npm run harmony:pc -- --install
 
 ### 操作
 
-**源码版摇杆与攻击**　轻推即走。拇指拖出摇杆后，短距离回拉就能转身。按住「攻击」会持续寻找射程内的可见目标，优先敌方英雄。按住「点塔」只选可攻击的建筑。两键共享冷却，蓝色环退完可再次出手。提前轻点会保留 180 毫秒的选敌机会，松杆不会自动追击。
+**摇杆与攻击**　轻推即走。拇指拖出摇杆后，短距离回拉就能转身。按住「攻击」会持续寻找射程内的可见目标，优先敌方英雄。按住「点塔」只选可攻击的建筑。两键共享冷却，蓝色环退完可再次出手。提前轻点会保留 180 毫秒的选敌机会，松杆不会自动追击。
 
 暂停后展开「移动检测」，可看最小英雄间距、重叠、连续折返和绕行拐点。10V10 想超过 30 FPS 请选「自适应」，「省电」会主动限制绘制频率。性能统计中的最低帧率按 1× 连续团战的完整秒计算。
 
@@ -275,7 +277,7 @@ npm run harmony:pc -- --install
 | 追击与推进 | 鼠标点击目标或按空格追击，远离战场时按空格沿分路或向野区推进 | 两个攻击键都不追击，用摇杆靠近目标 |
 | 小地图 | 左键移动或攻击，右键集合 | 查看战况，标记集合点 |
 | 集合 | 鼠标指向战场按 G | 松开摇杆，点集合再选地点 |
-| 个人战绩（源码版） | I | 参战点「战绩」，观战点「实时数据」再选英雄 |
+| 个人战绩 | I | 参战点「战绩」，观战点「实时数据」再选英雄 |
 | 战况 | Tab | 点顶部分数 |
 | 技能 | 鼠标指向目标，按住 Q、E、R 预览，松开释放，右键或 Esc 取消 | 点按自动瞄准，拖动图标调整目标，在取消区松手取消 |
 | 召唤师技能 | T 施放战前选择的技能 | 点按或拖动召唤师技能图标 |

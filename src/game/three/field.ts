@@ -14,6 +14,11 @@ import { drawActor } from './actors.ts'
 import { HeroModels } from './heroModels.ts'
 import { drawLandscape, drawStructure } from './structures.ts'
 
+// Only the packaged ArkWeb host sets this on a DevEco virtual device. Its
+// advertised GL surface can stay blank even after a successful context setup.
+const requiresSoftware = () => import.meta.env?.MODE === 'harmony' &&
+  document.documentElement.dataset.yunqRenderer === 'software'
+
 // The board and the picking code share the same orthographic projection.
 // Three's XZ plane is the board, positive Y is height. Derive the viewing
 // direction from the actual projected axes instead of maintaining two angles.
@@ -77,7 +82,7 @@ export class ThreeField {
     const gl=layer.getContext('webgl2',{alpha:false,antialias:true,depth:true,stencil:true})
     if(!gl||gl.isContextLost()) throw new Error('WebGL 2 unavailable')
     const info=gl.getExtension('WEBGL_debug_renderer_info')
-    this.software=!!info && /SwiftShader|llvmpipe|softpipe|software rasterizer|Microsoft Basic Render/i.test(
+    this.software=requiresSoftware() || !!info && /SwiftShader|llvmpipe|softpipe|software rasterizer|Microsoft Basic Render/i.test(
       gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
     this.renderer=new WebGLRenderer({canvas:layer,context:gl,alpha:false,stencil:true})
     this.renderer.setClearColor(0x12445a)
@@ -110,7 +115,10 @@ export class ThreeField {
         this.cpu.canvas.dataset.backend='wasm'
         this.cpu.canvas.setAttribute('aria-hidden','true')
         renderer.domElement.replaceWith(this.cpu.canvas)
-      } catch { this.keepWebGL=true }
+      } catch (error) {
+        if(requiresSoftware()) throw error
+        this.keepWebGL=true
+      }
     }
     const batch=light?this.lightBatch:this.batch
     // On desktops simplify scenery first, leaving rigs and spells intact.
@@ -158,7 +166,7 @@ export class ThreeField {
         this.cpu.canvas.replaceWith(renderer.domElement)
         this.cpu=undefined
         this.keepWebGL=true
-        if(renderer.getContext().isContextLost()) throw new Error('WebGL 2 unavailable')
+        if(requiresSoftware() || renderer.getContext().isContextLost()) throw new Error('WebGL 2 unavailable')
       }
     }
     if(renderer.domElement.width!==rw||renderer.domElement.height!==rh) renderer.setSize(rw,rh,false)

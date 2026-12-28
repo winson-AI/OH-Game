@@ -24,24 +24,24 @@ For desktop installer builds, run `npx playwright install chromium --only-shell`
 
 ## Test an installed release
 
-### 10v10 on main
+### 10v10 in v1.3.4
 
-[Installation and frame logs](https://github.com/winson-AI/OH-Game/actions/runs/52218168213) compare the published v1.3.3 with the source build on each runner. We installed both versions, verified the HTML checksums and played offline in Chrome. The Windows shortcuts and Ubuntu menu entry were checked separately. Each job ran the four match sizes with keyboard, mouse and simulated touch. Visual checks for close-ups and skill casts used a separate match.
+[Installation and frame logs](https://github.com/winson-AI/OH-Game/actions/runs/52224880012) compare v1.3.3 with v1.3.4 on each runner. We installed both versions, verified the HTML checksums and played offline in Chrome. The Windows shortcuts and Ubuntu menu entry were checked separately. Each job ran the four match sizes with keyboard, mouse and simulated touch. Visual checks for close-ups and skill casts used a separate match.
 
-| Team fights | FPS, release → main | Lowest full second on main | Seconds above 30 FPS | P95 ms, release → main | Frames >50 ms on main |
+| Team fights | FPS, 1.3.3 → 1.3.4 | Lowest full second in 1.3.4 | Seconds above 30 FPS | P95 ms, 1.3.3 → 1.3.4 | Frames >50 ms in 1.3.4 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Windows Server 2025 | 20.3 → 52.2 | 45 | 18/18 | 67 → 33 | 1/1258 |
-| Ubuntu 26.04 | 16.7 → 39.5 | 34 | 19/19 | 67 → 33 | 0/965 |
+| Windows Server 2025 | 19.6 → 47.4 | 38 | 18/18 | 67 → 33 | 0/1150 |
+| Ubuntu 26.04 | 16.9 → 42.4 | 36 | 18/18 | 67 → 33 | 0/1030 |
 
 Each 1280 × 720 match used the default roster, Hard AI, Group tactics, 1× automatic spectator camera and adaptive 3D. The test ran for at least 90 seconds per build and required 20 seconds of team fights. Combat means three or more heroes on screen per side with recent hero damage. The game samples completed draw intervals after a three-second warm-up. Complete non-overlapping seconds are counted within each continuous fight. Shorter bursts still contribute to the mean and P95.
 
-Both hosts reported SwiftShader. On main the software renderer for all four match sizes uses WebAssembly with the original rig animations and full spell geometry. It simplifies ground lighting and shadows. Under load it uses native sampling instead of supersampling in the standard view and a [compact index stream](../docs/models/README.md) for untracked heroes. Hardware-accelerated browsers use WebGL. Performance varies with hardware, viewport size and power settings.
+Both hosts reported SwiftShader. In v1.3.4 the software renderer for all four match sizes uses WebAssembly with the original rig animations and full spell geometry. It simplifies ground lighting and shadows. Under load it uses native sampling instead of supersampling in the standard view and a [compact index stream](../docs/models/README.md) for untracked heroes. Hardware-accelerated browsers use WebGL. Performance varies with hardware, viewport size and power settings.
 
 Normal builds include the compiled kernel. To rebuild it after editing [arena-raster.c](../scripts/arena-raster.c), run `bash scripts/build-raster.sh` with Clang and wasm-ld on PATH. Set `CLANG` to the LLVM compiler if your system compiler lacks wasm32 support. `npm run build:hero-detail` regenerates the compact indices from the existing GLBs.
 
-The [tested build](https://github.com/winson-AI/OH-Game/commit/bcd1e57) runs a separate combat check in every match size. An observer compares actual damage, gold and K/D/A against the player card. In team modes the test clicks the minimap, follows a path with multiple turns, checks terrain clearance and requires arrival within one map unit. The single-lane duel tests direct movement. A candidate fails when the lowest complete fight second is 30 FPS or below, the mean is 30 FPS or below, P95 exceeds 33 ms or the fight frame counts disagree.
+The [tested build](https://github.com/winson-AI/OH-Game/commit/cbde6d4) runs a separate combat check in every match size. An observer compares actual damage, gold and K/D/A against the player card. In team modes the test clicks the minimap, follows a path with multiple turns, checks terrain clearance and requires arrival within one map unit. The single-lane duel tests direct movement. A candidate fails when the lowest complete fight second is 30 FPS or below, the mean is 30 FPS or below, P95 exceeds 33 ms or the fight frame counts disagree.
 
-[Previous desktop measurements](https://github.com/winson-AI/OH-Game/actions/runs/52116157231) are retained for comparison.
+[Previous desktop measurements](https://github.com/winson-AI/OH-Game/actions/runs/52218168213) are retained for comparison.
 
 ### Earlier release measurements
 
@@ -74,24 +74,24 @@ All four match sizes use real-time keyboard, mouse and emulated multi-touch inpu
 
 ## 安装后试玩
 
-### main 分支的 10V10
+### 1.3.4 的 10V10
 
-[安装与帧记录](https://github.com/winson-AI/OH-Game/actions/runs/52218168213)在各自的同一台机器上先安装公开版 1.3.3，再覆盖安装源码构建版。核对安装后 HTML 的校验值、Windows 快捷方式和 Ubuntu 启动项，用离线 Chrome 玩四种人数模式，测试键鼠和模拟触控。另开一局拍摄近景与施法画面。
+[安装与帧记录](https://github.com/winson-AI/OH-Game/actions/runs/52224880012)在各自的同一台机器上先安装公开版 1.3.3，再覆盖安装 1.3.4。核对安装后 HTML 的校验值、Windows 快捷方式和 Ubuntu 启动项，用离线 Chrome 玩四种人数模式，测试键鼠和模拟触控。另开一局拍摄近景与施法画面。
 
-| 团战 | FPS，发行版 → main | main 最低完整秒帧率 | 高于 30 FPS 的秒数 | P95 毫秒，发行版 → main | main 耗时超过 50 毫秒的帧 |
+| 团战 | FPS，1.3.3 → 1.3.4 | 1.3.4 最低完整秒帧率 | 高于 30 FPS 的秒数 | P95 毫秒，1.3.3 → 1.3.4 | 1.3.4 耗时超过 50 毫秒的帧 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Windows Server 2025 | 20.3 → 52.2 | 45 | 18/18 | 67 → 33 | 1/1258 |
-| Ubuntu 26.04 | 16.7 → 39.5 | 34 | 19/19 | 67 → 33 | 0/965 |
+| Windows Server 2025 | 19.6 → 47.4 | 38 | 18/18 | 67 → 33 | 0/1150 |
+| Ubuntu 26.04 | 16.9 → 42.4 | 36 | 18/18 | 67 → 33 | 0/1030 |
 
 窗口为 1280 × 720，使用默认阵容、困难 AI、抱团战术、1× 自动导播和 3D 自适应。每版运行至少 90 秒，要求累计团战至少 20 秒。团战指双方各至少三位英雄同屏，最近一秒有英雄间伤害。预热 3 秒后按实际绘制帧的间隔统计。在每段连续团战中独立划分不重叠的完整秒，不足一秒的交战仍计入平均帧率和 P95。
 
-两端均识别到 SwiftShader。main 分支的四种人数模式在软件渲染下都使用 WebAssembly，保留原有骨骼动画与完整技能几何，简化地表光照和阴影。降载时，标准视角按原生像素采样，非跟随英雄使用[精简索引](../docs/models/README.md)。硬件加速浏览器仍使用 WebGL。其他硬件、分辨率和省电设置下的表现会有所不同。
+两端均识别到 SwiftShader。1.3.4 的四种人数模式在软件渲染下都使用 WebAssembly，保留原有骨骼动画与完整技能几何，简化地表光照和阴影。降载时，标准视角按原生像素采样，非跟随英雄使用[精简索引](../docs/models/README.md)。硬件加速浏览器仍使用 WebGL。其他硬件、分辨率和省电设置下的表现会有所不同。
 
 普通构建直接使用随仓库提供的渲染模块。修改 [arena-raster.c](../scripts/arena-raster.c) 后，在 PATH 中配置 Clang 和 wasm-ld，执行 `bash scripts/build-raster.sh`。如系统编译器不支持 wasm32，可通过 `CLANG` 指定 LLVM 编译器。执行 `npm run build:hero-detail` 可从现有 GLB 重建精简索引。
 
-[本次验证的版本](https://github.com/winson-AI/OH-Game/commit/bcd1e57)在四种人数下另开实战对局，用实际扣血、金币和击杀 / 阵亡 / 助攻记录核对战绩卡。三路模式点击小地图，检查多拐点路径、沿途障碍和终点误差，要求距离终点不超过 1 个地图单位。单路验证直线移动。候选包的连续团战最低整秒帧率与平均帧率都须高于 30 FPS，P95 不超过 33 毫秒，团战帧计数须一致。
+[本次验证的版本](https://github.com/winson-AI/OH-Game/commit/cbde6d4)在四种人数下另开实战对局，用实际扣血、金币和击杀 / 阵亡 / 助攻记录核对战绩卡。三路模式点击小地图，检查多拐点路径、沿途障碍和终点误差，要求距离终点不超过 1 个地图单位。单路验证直线移动。候选包的连续团战最低整秒帧率与平均帧率都须高于 30 FPS，P95 不超过 33 毫秒，团战帧计数须一致。
 
-[上一轮桌面实测](https://github.com/winson-AI/OH-Game/actions/runs/52116157231)保留供对照。
+[上一轮桌面实测](https://github.com/winson-AI/OH-Game/actions/runs/52218168213)保留供对照。
 
 ### 历史版本测试
 

@@ -81,7 +81,11 @@ struct Index {
 
   private checkGame(): void {
     const source = this.controller
-    source.runJavaScript("!!document.querySelector('#app > *')")
+    // The DevEco emulator can expose WebGL 2 without presenting its layer.
+    // Select the bundled 3D rasterizer before the player can enter a match.
+    const renderHint = deviceInfo.productModel.toLowerCase() === 'emulator'
+      ? "document.documentElement.dataset.yunqRenderer='software';" : ''
+    source.runJavaScript(renderHint + "!!document.querySelector('#app > *')")
       .then((ready: string) => {
         if (source !== this.controller) return
         this.loading = false
