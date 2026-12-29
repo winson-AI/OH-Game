@@ -6,6 +6,8 @@
 
 **v1.3.4 · 走位与团战**　摇杆拖出圆盘后，短距离回拉即可转向。按住攻击能边走边打，按 I 可查看单英雄战绩。三路地图延长至 5000，16 处不规则岩石与自动寻路共用边界。[查看更新与下载](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.4)
 
+**[Android 1.3.4 修复版](#下载与安装)**　修复软件渲染时对战设置重叠、战斗按钮重复和顶部控件缺失。已安装首版 1.3.4 的玩家请重新下载 APK，直接覆盖安装即可保留本地记录。
+
 ## [在线试玩《云阙战纪》](https://winson-ai.github.io/OH-Game/)
 
 手机和电脑用浏览器打开即可，无需安装或登录。点击选人页的「5V5 人机」，可切换人数、亲自上场或全 AI 观战。
@@ -43,13 +45,15 @@ https://github.com/user-attachments/assets/54ed0dd8-565d-451a-9881-9c2801345de9
 | Windows | [安装程序 EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-windows-setup.exe) | 运行安装程序，从开始菜单或桌面的 **OH-Game** 打开。使用默认浏览器离线运行，可从系统应用列表卸载。 |
 | macOS 13 及以上 | [通用 DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-macOS-universal.dmg) | 支持 Apple Silicon 和 Intel。打开磁盘映像，将 **OH-Game.app** 拖到「应用程序」后启动。 |
 | Debian / Ubuntu 桌面 | [通用 DEB](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-linux-all.deb) | 在下载目录运行 `sudo apt install ./OH-Game-1.3.4-linux-all.deb`，从应用菜单启动。通过 `xdg-open` 在默认浏览器离线运行。 |
-| Android 9 及以上 | [签名 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-android.apk) | 在手机或平板上打开 APK，按系统提示安装「云阙战纪」。请使用较新的 Android System WebView。 |
+| Android 9 及以上 | **[下载修复版签名 APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-android.apk)** | 在手机或平板上打开 APK，按提示安装或更新「云阙战纪」。请使用较新的 Android System WebView。[安卓安装说明](android/README.md#安装安卓版) |
 | 鸿蒙模拟器 | [未签名 HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-HarmonyOS-emulator.hap) | 启动 DevEco 模拟器后，按下方步骤安装。此包仅供模拟器使用。 |
 | 鸿蒙真机 | [DevEco 自签工程 ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-HarmonyOS-DevEco.zip) | 工程已预置游戏资源。解压后在 DevEco Studio 中为自己的设备签名并运行，无需 npm。 |
 
 Windows 安装程序未使用发布者证书签名。macOS 应用采用本地临时签名，未经 Apple 公证。系统可能提示或阻止打开，此时可用单文件 HTML。浏览器版的存档随浏览器配置和文件位置而异，建议固定存放位置。各版本的本地战绩不会自动同步。
 
 可用 [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/SHA256SUMS) 核对下载文件。在下载目录用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名`、macOS 的 `shasum -a 256 文件名` 或 Linux 的 `sha256sum 文件名`，将结果与同名文件的记录比对。
+
+Android 修复包沿用原文件名、版本号和签名。修复版的 SHA-256 为 `7239529f26d467058178ba7b7ae7368dc1c7f388437847d711887e00e9f29044`，也可在[仓库校验清单](SHA256SUMS)中查看。
 
 ### 鸿蒙社区版
 

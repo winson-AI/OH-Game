@@ -6,6 +6,8 @@ Pick a hero, push a lane and break through to the enemy core. Or draft both team
 
 **v1.3.4 · Movement and team fights**  Reverse direction with a short pull even outside the stick. Hold attack while moving and press **I** for individual stats. The three-lane map now spans 5,000 units, with 16 irregular rock formations that match the paths heroes take. [Release notes and downloads](https://github.com/winson-AI/OH-Game/releases/tag/v1.3.4)
 
+The **[Android 1.3.4 update](#download-and-install)** fixes overlapping match settings, duplicated combat buttons and missing toolbar controls on software renderers. If you installed the original 1.3.4 APK, download it again and install it over the existing game to keep your local records.
+
 ## [Play YunQue Battle in your browser](https://winson-ai.github.io/OH-Game/)
 
 Open the game on your phone or computer. No installation or login is required. Select **5V5 人机** on the hero screen to change the team size, play against bots (**亲自上场**) or watch an AI match (**全 AI 观战**).
@@ -43,13 +45,15 @@ To upgrade from 1.3.3, install the new package over your existing Windows, Linux
 | Windows | [Setup EXE](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-windows-setup.exe) | Run the installer. Open **OH-Game** from Start or the desktop. The game runs offline in your default browser. Uninstall it from the system's installed apps list. |
 | macOS 13 or later | [Universal DMG](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-macOS-universal.dmg) | Open the disk image, drag **OH-Game.app** into **Applications**, then launch it. Includes Apple Silicon and Intel binaries. |
 | Debian / Ubuntu desktop | [DEB for all architectures](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-linux-all.deb) | In the download directory, run `sudo apt install ./OH-Game-1.3.4-linux-all.deb`. Start **OH-Game** from the applications menu. It uses `xdg-open` to open the offline game in your default browser. |
-| Android 9 or later | [Signed APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-android.apk) | Open the APK on your phone or tablet and follow the system installer. Launch **云阙战纪**. Use an up-to-date Android System WebView. |
+| Android 9 or later | **[Download the updated signed APK](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-android.apk)** | Open the APK on your phone or tablet and follow the prompts to install or update **云阙战纪**. Use an up-to-date Android System WebView. [Android installation guide](android/README.md#install-on-android) |
 | HarmonyOS emulator | [Unsigned HAP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-HarmonyOS-emulator.hap) | Install on a DevEco emulator with the commands below. This package is for emulators only. |
 | Physical HarmonyOS device | [DevEco project ZIP](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/OH-Game-1.3.4-HarmonyOS-DevEco.zip) | Extract the prebuilt project, sign for your own device in DevEco Studio and run the entry module. |
 
 The Windows installer has no publisher signature. The macOS app is ad hoc signed and has no Apple notarization. If the OS blocks launch, use the portable HTML. Browser saves can depend on the browser profile and the file location, so keep the HTML in a consistent place. Saves are local to each installation.
 
 To check a download, compare its SHA-256 digest with the matching entry in [SHA256SUMS](https://github.com/winson-AI/OH-Game/releases/download/v1.3.4/SHA256SUMS). Use `Get-FileHash -Algorithm SHA256 FILE` in PowerShell, `shasum -a 256 FILE` on macOS or `sha256sum FILE` on Linux. Replace `FILE` with the downloaded filename.
+
+The Android update keeps the original filename, version and signing key. Its SHA-256 digest is `7239529f26d467058178ba7b7ae7368dc1c7f388437847d711887e00e9f29044`. The [repository checksum file](SHA256SUMS) lists all eight downloads.
 
 ### HarmonyOS community edition
 
